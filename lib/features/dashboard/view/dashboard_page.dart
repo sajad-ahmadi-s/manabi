@@ -5,6 +5,7 @@ import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
 import '../../settings/view/settings_page.dart';
+import '../../exam_creation/view/exam_creation_page.dart';
 import '../cubit/dashboard_cubit.dart';
 import '../models/dashboard_exam.dart';
 import '../models/dashboard_summary.dart';
@@ -80,7 +81,11 @@ final class _DashboardContent extends StatelessWidget {
                       AppAction(
                         label: text.createExam,
                         icon: Icons.add_rounded,
-                        onPressed: () {},
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const ExamCreationPage(),
+                          ),
+                        ),
                       ),
                     ],
                   ),

@@ -136,4 +136,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retry => 'Try again';
+
+  @override
+  String get examBasics => 'Exam basics';
+
+  @override
+  String get examBasicsDescription =>
+      'Enter the main exam details. More settings can be added later.';
+
+  @override
+  String get examTitle => 'Exam title';
+
+  @override
+  String get examTitleHint => 'For example, Grade 10 final mathematics';
+
+  @override
+  String get examType => 'Exam type';
+
+  @override
+  String get multipleChoice => 'Multiple choice';
+
+  @override
+  String get descriptive => 'Descriptive';
+
+  @override
+  String get questionCount => 'Question count';
+
+  @override
+  String get duration => 'Duration';
+
+  @override
+  String get minutes => 'minutes';
+
+  @override
+  String get schedule => 'Exam schedule';
+
+  @override
+  String get scheduleDescription =>
+      'You can set the exam date and time in the next step.';
+
+  @override
+  String get saveDraft => 'Save draft';
+
+  @override
+  String get draftSavedLocally =>
+      'The exam draft was saved in this demo version.';
+
+  @override
+  String get scheduleTitle => 'Set the exam schedule';
+
+  @override
+  String get scheduleFullDescription =>
+      'Students will only be able to access the exam during this time window.';
+
+  @override
+  String get examDate => 'Exam date';
+
+  @override
+  String get examTime => 'Start time';
+
+  @override
+  String get chooseDate => 'Choose a date';
+
+  @override
+  String get chooseTime => 'Choose a time';
+
+  @override
+  String get confirmSchedule => 'Confirm schedule';
+
+  @override
+  String get splashTagline => 'Build better exams, more simply';
 }

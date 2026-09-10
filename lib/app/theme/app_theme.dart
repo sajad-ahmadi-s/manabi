@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-
 import '../../features/settings/models/app_color_scheme.dart';
 import 'tokens/app_color_tokens.dart';
 import 'tokens/app_elevation_tokens.dart';
 import 'tokens/app_radius_tokens.dart';
+import 'tokens/app_typography_tokens.dart';
 
 abstract final class AppTheme {
   static ThemeData light(AppColorScheme colorScheme) =>
@@ -38,9 +37,11 @@ abstract final class AppTheme {
         shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
       ),
-      textTheme: GoogleFonts.vazirmatnTextTheme(
-        ThemeData(brightness: brightness).textTheme,
-      ).apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface),
+      textTheme: ThemeData(brightness: brightness).textTheme.apply(
+        fontFamily: AppTypographyTokens.fontFamily,
+        bodyColor: scheme.onSurface,
+        displayColor: scheme.onSurface,
+      ),
       cardTheme: CardThemeData(
         elevation: AppElevationTokens.card,
         shape: RoundedRectangleBorder(

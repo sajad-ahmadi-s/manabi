@@ -349,6 +349,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get retry;
+
+  /// No description provided for @examBasics.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam basics'**
+  String get examBasics;
+
+  /// No description provided for @examBasicsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the main exam details. More settings can be added later.'**
+  String get examBasicsDescription;
+
+  /// No description provided for @examTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam title'**
+  String get examTitle;
+
+  /// No description provided for @examTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, Grade 10 final mathematics'**
+  String get examTitleHint;
+
+  /// No description provided for @examType.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam type'**
+  String get examType;
+
+  /// No description provided for @multipleChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple choice'**
+  String get multipleChoice;
+
+  /// No description provided for @descriptive.
+  ///
+  /// In en, this message translates to:
+  /// **'Descriptive'**
+  String get descriptive;
+
+  /// No description provided for @questionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Question count'**
+  String get questionCount;
+
+  /// No description provided for @duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get duration;
+
+  /// No description provided for @minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'minutes'**
+  String get minutes;
+
+  /// No description provided for @schedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam schedule'**
+  String get schedule;
+
+  /// No description provided for @scheduleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You can set the exam date and time in the next step.'**
+  String get scheduleDescription;
+
+  /// No description provided for @saveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get saveDraft;
+
+  /// No description provided for @draftSavedLocally.
+  ///
+  /// In en, this message translates to:
+  /// **'The exam draft was saved in this demo version.'**
+  String get draftSavedLocally;
+
+  /// No description provided for @scheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the exam schedule'**
+  String get scheduleTitle;
+
+  /// No description provided for @scheduleFullDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Students will only be able to access the exam during this time window.'**
+  String get scheduleFullDescription;
+
+  /// No description provided for @examDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam date'**
+  String get examDate;
+
+  /// No description provided for @examTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Start time'**
+  String get examTime;
+
+  /// No description provided for @chooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get chooseDate;
+
+  /// No description provided for @chooseTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time'**
+  String get chooseTime;
+
+  /// No description provided for @confirmSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm schedule'**
+  String get confirmSchedule;
+
+  /// No description provided for @splashTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Build better exams, more simply'**
+  String get splashTagline;
 }
 
 class _AppLocalizationsDelegate

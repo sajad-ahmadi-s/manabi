@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../features/settings/cubit/settings_cubit.dart';
+import 'app.dart';
+import 'l10n/app_localizations.dart';
+
+final class AppBootstrap extends StatefulWidget {
+  const AppBootstrap({
+    required this.settingsCubit,
+    required this.settingsReady,
+    super.key,
+  });
+
+  final SettingsCubit settingsCubit;
+  final Future<void> settingsReady;
+
+  @override
+  State<AppBootstrap> createState() => _AppBootstrapState();
+}
+
+final class _AppBootstrapState extends State<AppBootstrap> {
+  late final Future<void> _ready = _prepare();
+
+  Future<void> _prepare() async {
+    try {
+      await widget.settingsReady.timeout(const Duration(seconds: 8));
+    } on Object catch (error) {
+      debugPrint('App bootstrap continued before settings finished: $error');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<void>(
+      future: _ready,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const _SplashMaterialApp();
+        }
+        return BlocProvider.value(
+          value: widget.settingsCubit,
+          child: const AzmoonSazApp(),
+        );
+      },
+    );
+  }
+}
+
+final class _SplashMaterialApp extends StatelessWidget {
+  const _SplashMaterialApp();
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('fa'),
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF9C4F67)),
+      ),
+      home: const _SplashPage(),
+    );
+  }
+}
+
+final class _SplashPage extends StatelessWidget {
+  const _SplashPage();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Icon(Icons.auto_awesome_rounded, size: 56),
+                ),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                text.appTitle,
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                text.splashTagline,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+              const SizedBox(height: 32),
+              const SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(strokeWidth: 3),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -135,4 +135,73 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get retry => 'تلاش دوباره';
+
+  @override
+  String get examBasics => 'مشخصات آزمون';
+
+  @override
+  String get examBasicsDescription =>
+      'اطلاعات اصلی آزمون را وارد کنید. جزئیات بیشتر بعداً قابل ویرایش است.';
+
+  @override
+  String get examTitle => 'عنوان آزمون';
+
+  @override
+  String get examTitleHint => 'مثلاً آزمون نهایی ریاضی دهم';
+
+  @override
+  String get examType => 'نوع آزمون';
+
+  @override
+  String get multipleChoice => 'چهارگزینه‌ای';
+
+  @override
+  String get descriptive => 'تشریحی';
+
+  @override
+  String get questionCount => 'تعداد سؤال';
+
+  @override
+  String get duration => 'مدت آزمون';
+
+  @override
+  String get minutes => 'دقیقه';
+
+  @override
+  String get schedule => 'زمان‌بندی آزمون';
+
+  @override
+  String get scheduleDescription =>
+      'تاریخ و ساعت برگزاری را در مرحله بعد تنظیم می‌کنید.';
+
+  @override
+  String get saveDraft => 'ذخیره پیش‌نویس';
+
+  @override
+  String get draftSavedLocally => 'پیش‌نویس آزمون در این نسخه نمایشی ذخیره شد.';
+
+  @override
+  String get scheduleTitle => 'زمان برگزاری را مشخص کنید';
+
+  @override
+  String get scheduleFullDescription =>
+      'دانش‌آموزان فقط در بازه زمانی تعیین‌شده به آزمون دسترسی خواهند داشت.';
+
+  @override
+  String get examDate => 'تاریخ برگزاری';
+
+  @override
+  String get examTime => 'ساعت شروع';
+
+  @override
+  String get chooseDate => 'انتخاب تاریخ';
+
+  @override
+  String get chooseTime => 'انتخاب ساعت';
+
+  @override
+  String get confirmSchedule => 'تأیید زمان‌بندی';
+
+  @override
+  String get splashTagline => 'آزمون‌های بهتر را ساده‌تر بسازید';
 }
