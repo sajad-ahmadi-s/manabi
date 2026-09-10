@@ -333,4 +333,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get questionNavigation => 'Question navigation';
+
+  @override
+  String get results => 'Results';
+
+  @override
+  String get resultsTitle => 'Exam result report';
+
+  @override
+  String get resultsReleased => 'Final result has been released';
+
+  @override
+  String get finalScore => 'Final score';
+
+  @override
+  String get scorePercentage => 'Percentage: 87.5%';
+
+  @override
+  String get answerBreakdown => 'Answer breakdown';
+
+  @override
+  String get correctAnswers => 'Correct answers';
+
+  @override
+  String get wrongAnswers => 'Wrong answers';
+
+  @override
+  String get unanswered => 'Unanswered';
+
+  @override
+  String get rank => 'Exam rank';
+
+  @override
+  String get rankDescription => 'Your rank among all participants';
+
+  @override
+  String get backToDashboard => 'Back to dashboard';
+
+  @override
+  String get previewResults => 'Preview result';
+
+  @override
+  String get descriptiveExam => 'Descriptive exam';
+
+  @override
+  String get descriptiveTitle => 'Submit your descriptive answers';
+
+  @override
+  String get descriptiveDescription => 'Upload a clear image for each answer.';
+
+  @override
+  String get answerPages => 'Answer pages';
+
+  @override
+  String get answerPagesDescription =>
+      'You can add multiple images in any order.';
+
+  @override
+  String get addAnswerPage => 'Add answer page';
+
+  @override
+  String get noAnswerPages => 'No images added yet';
+
+  @override
+  String get answerPage => 'Answer page';
+
+  @override
+  String get demoImageName => 'Answer image (demo).jpg';
+
+  @override
+  String get removeAnswerPage => 'Remove answer page';
+
+  @override
+  String get submitDescriptiveAnswers => 'Submit answers';
+
+  @override
+  String get descriptiveSubmittedDemo =>
+      'Answers will be uploaded when the backend is connected.';
+
+  @override
+  String get previewDescriptive => 'Preview descriptive exam';
 }

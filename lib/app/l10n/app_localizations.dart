@@ -721,6 +721,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Question navigation'**
   String get questionNavigation;
+
+  /// No description provided for @results.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get results;
+
+  /// No description provided for @resultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam result report'**
+  String get resultsTitle;
+
+  /// No description provided for @resultsReleased.
+  ///
+  /// In en, this message translates to:
+  /// **'Final result has been released'**
+  String get resultsReleased;
+
+  /// No description provided for @finalScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Final score'**
+  String get finalScore;
+
+  /// No description provided for @scorePercentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage: 87.5%'**
+  String get scorePercentage;
+
+  /// No description provided for @answerBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer breakdown'**
+  String get answerBreakdown;
+
+  /// No description provided for @correctAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct answers'**
+  String get correctAnswers;
+
+  /// No description provided for @wrongAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong answers'**
+  String get wrongAnswers;
+
+  /// No description provided for @unanswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Unanswered'**
+  String get unanswered;
+
+  /// No description provided for @rank.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam rank'**
+  String get rank;
+
+  /// No description provided for @rankDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rank among all participants'**
+  String get rankDescription;
+
+  /// No description provided for @backToDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to dashboard'**
+  String get backToDashboard;
+
+  /// No description provided for @previewResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview result'**
+  String get previewResults;
+
+  /// No description provided for @descriptiveExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Descriptive exam'**
+  String get descriptiveExam;
+
+  /// No description provided for @descriptiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit your descriptive answers'**
+  String get descriptiveTitle;
+
+  /// No description provided for @descriptiveDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a clear image for each answer.'**
+  String get descriptiveDescription;
+
+  /// No description provided for @answerPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer pages'**
+  String get answerPages;
+
+  /// No description provided for @answerPagesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add multiple images in any order.'**
+  String get answerPagesDescription;
+
+  /// No description provided for @addAnswerPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add answer page'**
+  String get addAnswerPage;
+
+  /// No description provided for @noAnswerPages.
+  ///
+  /// In en, this message translates to:
+  /// **'No images added yet'**
+  String get noAnswerPages;
+
+  /// No description provided for @answerPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer page'**
+  String get answerPage;
+
+  /// No description provided for @demoImageName.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer image (demo).jpg'**
+  String get demoImageName;
+
+  /// No description provided for @removeAnswerPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove answer page'**
+  String get removeAnswerPage;
+
+  /// No description provided for @submitDescriptiveAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit answers'**
+  String get submitDescriptiveAnswers;
+
+  /// No description provided for @descriptiveSubmittedDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers will be uploaded when the backend is connected.'**
+  String get descriptiveSubmittedDemo;
+
+  /// No description provided for @previewDescriptive.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview descriptive exam'**
+  String get previewDescriptive;
 }
 
 class _AppLocalizationsDelegate

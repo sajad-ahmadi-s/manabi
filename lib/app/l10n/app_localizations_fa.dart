@@ -330,4 +330,85 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get questionNavigation => 'جابجایی بین سؤال‌ها';
+
+  @override
+  String get results => 'نتایج';
+
+  @override
+  String get resultsTitle => 'گزارش نتیجه آزمون';
+
+  @override
+  String get resultsReleased => 'نتیجه نهایی منتشر شده است';
+
+  @override
+  String get finalScore => 'نمره نهایی';
+
+  @override
+  String get scorePercentage => 'درصد: ۸۷٫۵٪';
+
+  @override
+  String get answerBreakdown => 'جزئیات پاسخ‌ها';
+
+  @override
+  String get correctAnswers => 'پاسخ‌های درست';
+
+  @override
+  String get wrongAnswers => 'پاسخ‌های نادرست';
+
+  @override
+  String get unanswered => 'بدون پاسخ';
+
+  @override
+  String get rank => 'رتبه در آزمون';
+
+  @override
+  String get rankDescription => 'رتبه شما بین همه شرکت‌کنندگان';
+
+  @override
+  String get backToDashboard => 'بازگشت به داشبورد';
+
+  @override
+  String get previewResults => 'پیش‌نمایش نتیجه';
+
+  @override
+  String get descriptiveExam => 'آزمون تشریحی';
+
+  @override
+  String get descriptiveTitle => 'پاسخ‌های تشریحی خود را ارسال کنید';
+
+  @override
+  String get descriptiveDescription =>
+      'پاسخ هر سؤال را به صورت تصویر واضح و خوانا بارگذاری کنید.';
+
+  @override
+  String get answerPages => 'صفحات پاسخ';
+
+  @override
+  String get answerPagesDescription =>
+      'می‌توانید چند تصویر را به ترتیب دلخواه اضافه کنید.';
+
+  @override
+  String get addAnswerPage => 'افزودن صفحه پاسخ';
+
+  @override
+  String get noAnswerPages => 'هنوز تصویری اضافه نشده است';
+
+  @override
+  String get answerPage => 'صفحه پاسخ';
+
+  @override
+  String get demoImageName => 'تصویر پاسخ (نسخه نمایشی).jpg';
+
+  @override
+  String get removeAnswerPage => 'حذف صفحه پاسخ';
+
+  @override
+  String get submitDescriptiveAnswers => 'ثبت پاسخ‌ها';
+
+  @override
+  String get descriptiveSubmittedDemo =>
+      'پاسخ‌ها در نسخه متصل به backend ارسال می‌شوند.';
+
+  @override
+  String get previewDescriptive => 'پیش‌نمایش آزمون تشریحی';
 }

@@ -4,6 +4,8 @@ import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
 import '../../exam_participation/view/exam_participation_page.dart';
+import '../../descriptive_participation/view/descriptive_participation_page.dart';
+import '../../results/view/exam_results_page.dart';
 
 final class ExamReviewPage extends StatelessWidget {
   const ExamReviewPage({super.key});
@@ -45,6 +47,28 @@ final class ExamReviewPage extends StatelessWidget {
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const ExamParticipationPage(),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              AppAction(
+                label: text.previewResults,
+                variant: AppActionVariant.quiet,
+                icon: Icons.assessment_outlined,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ExamResultsPage(),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              AppAction(
+                label: text.previewDescriptive,
+                variant: AppActionVariant.quiet,
+                icon: Icons.image_outlined,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const DescriptiveParticipationPage(),
                   ),
                 ),
               ),
