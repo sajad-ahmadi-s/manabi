@@ -1,0 +1,28 @@
+{
+  "@@locale": "fa",
+  "appTitle": "آزمون ساز",
+  "welcomeTitle": "آزمون‌های بهتر بسازید",
+  "welcomeDescription": "آزمون‌ها را در یک فضای امن ایجاد، برگزار و بررسی کنید.",
+  "theme": "پوسته",
+  "colorScheme": "رنگ‌بندی",
+  "paperScheme": "کاغذی",
+  "sandScheme": "شنی",
+  "mistScheme": "مه‌آلود",
+  "sageScheme": "مریم‌گلی",
+  "lavenderScheme": "اسطوخودوس",
+  "roseScheme": "رز",
+  "porcelainScheme": "چینی",
+  "midnightScheme": "نیمه‌شب",
+  "charcoalScheme": "زغالی",
+  "obsidianScheme": "ابسیدین",
+  "language": "زبان",
+  "lightTheme": "روشن",
+  "darkTheme": "تیره",
+  "systemTheme": "سیستم",
+  "persian": "فارسی",
+  "english": "English",
+  "settingsSaved": "تنظیمات شما ذخیره شد.",
+  "settingsError": "ذخیره‌سازی تنظیمات انجام نشد. دوباره تلاش کنید.",
+  "appearance": "نمایش"
+  ,"cancel": "لغو"
+}

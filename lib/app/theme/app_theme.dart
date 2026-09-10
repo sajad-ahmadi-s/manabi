@@ -1,0 +1,67 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../../features/settings/models/app_color_scheme.dart';
+import 'tokens/app_color_tokens.dart';
+import 'tokens/app_elevation_tokens.dart';
+import 'tokens/app_radius_tokens.dart';
+
+abstract final class AppTheme {
+  static ThemeData light(AppColorScheme colorScheme) =>
+      _theme(colorScheme, Brightness.light);
+  static ThemeData dark(AppColorScheme colorScheme) =>
+      _theme(colorScheme, Brightness.dark);
+
+  static ThemeData _theme(AppColorScheme colorScheme, Brightness brightness) {
+    final colors = AppColorTokens.resolve(colorScheme);
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: colors.seed,
+          brightness: brightness,
+        ).copyWith(
+          surface: brightness == Brightness.light
+              ? colors.lightSurface
+              : colors.darkSurface,
+        );
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: brightness == Brightness.light
+          ? colors.lightBackground
+          : colors.darkBackground,
+      textTheme: GoogleFonts.vazirmatnTextTheme(
+        ThemeData(brightness: brightness).textTheme,
+      ).apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface),
+      cardTheme: CardThemeData(
+        elevation: AppElevationTokens.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadiusTokens.medium),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadiusTokens.small),
+        ),
+      ),
+      menuTheme: MenuThemeData(
+        style: MenuStyle(
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadiusTokens.medium),
+            ),
+          ),
+        ),
+      ),
+      dropdownMenuTheme: DropdownMenuThemeData(
+        menuStyle: MenuStyle(
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadiusTokens.medium),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

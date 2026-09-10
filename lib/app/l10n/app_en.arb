@@ -1,0 +1,28 @@
+{
+  "@@locale": "en",
+  "appTitle": "Azmoon Saz",
+  "welcomeTitle": "Build better exams",
+  "welcomeDescription": "Create, deliver, and review exams from one secure place.",
+  "theme": "Theme",
+  "colorScheme": "Color scheme",
+  "paperScheme": "Paper",
+  "sandScheme": "Sand",
+  "mistScheme": "Mist",
+  "sageScheme": "Sage",
+  "lavenderScheme": "Lavender",
+  "roseScheme": "Rose",
+  "porcelainScheme": "Porcelain",
+  "midnightScheme": "Midnight",
+  "charcoalScheme": "Charcoal",
+  "obsidianScheme": "Obsidian",
+  "language": "Language",
+  "lightTheme": "Light",
+  "darkTheme": "Dark",
+  "systemTheme": "System",
+  "persian": "Persian",
+  "english": "English",
+  "settingsSaved": "Your preferences are saved.",
+  "settingsError": "We could not save your preference. Please try again.",
+  "appearance": "Appearance"
+  ,"cancel": "Cancel"
+}
