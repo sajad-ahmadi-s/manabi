@@ -96,14 +96,13 @@ final class AppIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final iconColor = color ?? Theme.of(context).colorScheme.onSurface;
     return SvgPicture.asset(
       'assets/icons/${kind._assetName}.svg',
       width: size,
       height: size,
       fit: BoxFit.contain,
-      colorFilter: color == null
-          ? null
-          : ColorFilter.mode(color!, BlendMode.srcIn),
+      colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
       semanticsLabel: kind.name,
     );
   }

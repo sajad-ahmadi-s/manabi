@@ -6,6 +6,7 @@ import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
+import '../../authentication/models/account_role.dart';
 import '../data/local_results_repository.dart';
 
 final class ExamResultsPage extends StatefulWidget {
@@ -19,6 +20,8 @@ final class ExamResultsPage extends StatefulWidget {
 
 final class _ExamResultsPageState extends State<ExamResultsPage> {
   LocalExamResult? _result;
+  List<LocalExamResult> _studentResults = const [];
+  bool _teacherView = false;
   bool _loaded = false;
 
   @override
@@ -32,9 +35,24 @@ final class _ExamResultsPageState extends State<ExamResultsPage> {
   Future<void> _loadResult() async {
     final session = context.read<AuthenticationCubit>().state.session;
     if (session == null) return;
-    final result = await LocalResultsRepository(
-      SharedPreferencesAsync(),
-    ).readForOwner(ownerId: session.userId, examId: widget.examId);
+    final repository = LocalResultsRepository(SharedPreferencesAsync());
+    if (session.role == AccountRole.organizer) {
+      final results = await repository.readForExam(
+        examOwnerId: session.userId,
+        examId: widget.examId,
+      );
+      if (mounted) {
+        setState(() {
+          _teacherView = true;
+          _studentResults = results;
+        });
+      }
+      return;
+    }
+    final result = await repository.readForOwner(
+      ownerId: session.userId,
+      examId: widget.examId,
+    );
     if (mounted) setState(() => _result = result);
   }
 
@@ -44,14 +62,7 @@ final class _ExamResultsPageState extends State<ExamResultsPage> {
     final result = _result;
     final session = context.watch<AuthenticationCubit>().state.session;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(text.results),
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const AppIcon(kind: AppIconKind.right),
-        ),
-      ),
+      appBar: AppBar(title: Text(text.results)),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 900),
@@ -60,7 +71,14 @@ final class _ExamResultsPageState extends State<ExamResultsPage> {
             children: [
               _ResultsHeader(result: result),
               const SizedBox(height: 24),
-              if (result != null && !result.released)
+              if (_teacherView)
+                _TeacherResultsCard(
+                  results: _studentResults,
+                  onFinalize: _studentResults.any((value) => !value.released)
+                      ? () => _finalizeAll(context)
+                      : null,
+                )
+              else if (result != null && !result.released)
                 _PendingResultCard(
                   onFinalize: result.examOwnerId == session?.userId
                       ? () => _finalizeResult(context)
@@ -93,6 +111,81 @@ final class _ExamResultsPageState extends State<ExamResultsPage> {
       SharedPreferencesAsync(),
     ).finalize(examOwnerId: session.userId, examId: widget.examId);
     if (result != null && mounted) setState(() => _result = result);
+  }
+
+  Future<void> _finalizeAll(BuildContext context) async {
+    final session = context.read<AuthenticationCubit>().state.session;
+    if (session == null) return;
+    final results = await LocalResultsRepository(
+      SharedPreferencesAsync(),
+    ).finalizeAll(examOwnerId: session.userId, examId: widget.examId);
+    if (results.isNotEmpty && mounted) {
+      setState(() {
+        _studentResults = [
+          for (final result in _studentResults)
+            results.firstWhere(
+              (updated) => updated.ownerId == result.ownerId,
+              orElse: () => result,
+            ),
+        ];
+      });
+    }
+  }
+}
+
+final class _TeacherResultsCard extends StatelessWidget {
+  const _TeacherResultsCard({required this.results, required this.onFinalize});
+
+  final List<LocalExamResult> results;
+  final VoidCallback? onFinalize;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context)!;
+    if (results.isEmpty) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(text.resultPendingDescription),
+        ),
+      );
+    }
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(text.results, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 12),
+            ...results.map(
+              (result) => ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.person_outline),
+                title: Text(result.ownerId),
+                subtitle: Text(
+                  '${result.correct} ${text.correctAnswers} · '
+                  '${result.wrong} ${text.wrongAnswers} · '
+                  '${result.unanswered} ${text.unanswered}',
+                ),
+                trailing: Text(
+                  '${result.percentage.toStringAsFixed(1)}٪',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ),
+            if (onFinalize != null) ...[
+              const SizedBox(height: 12),
+              AppAction(
+                label: text.finalizeResults,
+                icon: Icons.lock_open_rounded,
+                onPressed: onFinalize,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }
 

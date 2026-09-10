@@ -27,7 +27,7 @@ final class LocalAnswerKeyRepository implements AnswerKeyRepository {
     final value = LocalAnswerKey(
       ownerId: ownerId,
       examId: examId,
-      answers: answers,
+      answers: answers.map((key, value) => MapEntry('$key', value)),
     );
     final index = keys.indexWhere(
       (item) => item.ownerId == ownerId && item.examId == examId,
@@ -48,7 +48,8 @@ final class LocalAnswerKeyRepository implements AnswerKeyRepository {
     final key = (await _readKeys())
         .where((item) => item.ownerId == ownerId && item.examId == examId)
         .firstOrNull;
-    return key?.answers ?? const {};
+    return key?.answers.map((key, value) => MapEntry(int.parse(key), value)) ??
+        const {};
   }
 
   Future<List<LocalAnswerKey>> _readKeys() async {

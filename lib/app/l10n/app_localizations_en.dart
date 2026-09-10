@@ -104,6 +104,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get password => 'Password';
 
   @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
   String get accountDemoDescription =>
       'Account connection will be added with the backend phase.';
 
@@ -337,6 +343,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get duration => 'Duration';
 
   @override
+  String get examConfiguration => 'Exam settings';
+
+  @override
+  String get examConfigurationDescription =>
+      'Set the number of questions and the time limit.';
+
+  @override
   String get minutes => 'minutes';
 
   @override
@@ -457,6 +470,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get publishDemoMessage =>
       'Publishing will be connected to the backend later.';
+
+  @override
+  String get publishSuccess => 'The exam is now available to students.';
+
+  @override
+  String get startExam => 'Start exam';
 
   @override
   String get previewExam => 'Preview exam';

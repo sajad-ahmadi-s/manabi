@@ -284,6 +284,18 @@ abstract class AppLocalizations {
   /// **'Password'**
   String get password;
 
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
   /// No description provided for @accountDemoDescription.
   ///
   /// In en, this message translates to:
@@ -728,6 +740,18 @@ abstract class AppLocalizations {
   /// **'Duration'**
   String get duration;
 
+  /// No description provided for @examConfiguration.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam settings'**
+  String get examConfiguration;
+
+  /// No description provided for @examConfigurationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the number of questions and the time limit.'**
+  String get examConfigurationDescription;
+
   /// No description provided for @minutes.
   ///
   /// In en, this message translates to:
@@ -955,6 +979,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Publishing will be connected to the backend later.'**
   String get publishDemoMessage;
+
+  /// No description provided for @publishSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'The exam is now available to students.'**
+  String get publishSuccess;
+
+  /// No description provided for @startExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Start exam'**
+  String get startExam;
 
   /// No description provided for @previewExam.
   ///

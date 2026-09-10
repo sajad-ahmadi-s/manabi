@@ -11,6 +11,7 @@ final class LocalExamRecord with LocalExamRecordMappable {
     required this.type,
     required this.questionCount,
     required this.durationMinutes,
+    this.published = false,
     this.bookletFileId,
     this.scheduleLabel,
   });
@@ -21,6 +22,7 @@ final class LocalExamRecord with LocalExamRecordMappable {
   final String type;
   final int questionCount;
   final int durationMinutes;
+  final bool published;
   final String? bookletFileId;
   final String? scheduleLabel;
 }

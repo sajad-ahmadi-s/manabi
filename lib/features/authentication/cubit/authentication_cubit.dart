@@ -2,7 +2,6 @@ import 'package:dart_mappable/dart_mappable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/authentication_repository.dart';
-import '../models/account_role.dart';
 import '../models/auth_session.dart';
 
 part 'authentication_state.dart';
@@ -39,11 +38,8 @@ final class AuthenticationCubit extends Cubit<AuthenticationState> {
   Future<void> register({
     required String email,
     required String password,
-    required AccountRole role,
   }) async {
-    await _run(
-      () => _repository.register(email: email, password: password, role: role),
-    );
+    await _run(() => _repository.register(email: email, password: password));
   }
 
   Future<void> signOut() async {

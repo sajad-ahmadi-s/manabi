@@ -24,6 +24,11 @@ class DashboardExamMapper extends ClassMapperBase<DashboardExam> {
 
   static String _$id(DashboardExam v) => v.id;
   static const Field<DashboardExam, String> _f$id = Field('id', _$id);
+  static String _$ownerId(DashboardExam v) => v.ownerId;
+  static const Field<DashboardExam, String> _f$ownerId = Field(
+    'ownerId',
+    _$ownerId,
+  );
   static String _$title(DashboardExam v) => v.title;
   static const Field<DashboardExam, String> _f$title = Field('title', _$title);
   static DashboardExamStatus _$status(DashboardExam v) => v.status;
@@ -41,31 +46,48 @@ class DashboardExamMapper extends ClassMapperBase<DashboardExam> {
     'questionCount',
     _$questionCount,
   );
+  static int _$durationMinutes(DashboardExam v) => v.durationMinutes;
+  static const Field<DashboardExam, int> _f$durationMinutes = Field(
+    'durationMinutes',
+    _$durationMinutes,
+  );
   static String? _$scheduleLabel(DashboardExam v) => v.scheduleLabel;
   static const Field<DashboardExam, String> _f$scheduleLabel = Field(
     'scheduleLabel',
     _$scheduleLabel,
     opt: true,
   );
+  static String? _$bookletFileId(DashboardExam v) => v.bookletFileId;
+  static const Field<DashboardExam, String> _f$bookletFileId = Field(
+    'bookletFileId',
+    _$bookletFileId,
+    opt: true,
+  );
 
   @override
   final MappableFields<DashboardExam> fields = const {
     #id: _f$id,
+    #ownerId: _f$ownerId,
     #title: _f$title,
     #status: _f$status,
     #participantCount: _f$participantCount,
     #questionCount: _f$questionCount,
+    #durationMinutes: _f$durationMinutes,
     #scheduleLabel: _f$scheduleLabel,
+    #bookletFileId: _f$bookletFileId,
   };
 
   static DashboardExam _instantiate(DecodingData data) {
     return DashboardExam(
       id: data.dec(_f$id),
+      ownerId: data.dec(_f$ownerId),
       title: data.dec(_f$title),
       status: data.dec(_f$status),
       participantCount: data.dec(_f$participantCount),
       questionCount: data.dec(_f$questionCount),
+      durationMinutes: data.dec(_f$durationMinutes),
       scheduleLabel: data.dec(_f$scheduleLabel),
+      bookletFileId: data.dec(_f$bookletFileId),
     );
   }
 
@@ -133,11 +155,14 @@ abstract class DashboardExamCopyWith<$R, $In extends DashboardExam, $Out>
     implements ClassCopyWith<$R, $In, $Out> {
   $R call({
     String? id,
+    String? ownerId,
     String? title,
     DashboardExamStatus? status,
     int? participantCount,
     int? questionCount,
+    int? durationMinutes,
     String? scheduleLabel,
+    String? bookletFileId,
   });
   DashboardExamCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
@@ -153,29 +178,38 @@ class _DashboardExamCopyWithImpl<$R, $Out>
   @override
   $R call({
     String? id,
+    String? ownerId,
     String? title,
     DashboardExamStatus? status,
     int? participantCount,
     int? questionCount,
+    int? durationMinutes,
     Object? scheduleLabel = $none,
+    Object? bookletFileId = $none,
   }) => $apply(
     FieldCopyWithData({
       if (id != null) #id: id,
+      if (ownerId != null) #ownerId: ownerId,
       if (title != null) #title: title,
       if (status != null) #status: status,
       if (participantCount != null) #participantCount: participantCount,
       if (questionCount != null) #questionCount: questionCount,
+      if (durationMinutes != null) #durationMinutes: durationMinutes,
       if (scheduleLabel != $none) #scheduleLabel: scheduleLabel,
+      if (bookletFileId != $none) #bookletFileId: bookletFileId,
     }),
   );
   @override
   DashboardExam $make(CopyWithData data) => DashboardExam(
     id: data.get(#id, or: $value.id),
+    ownerId: data.get(#ownerId, or: $value.ownerId),
     title: data.get(#title, or: $value.title),
     status: data.get(#status, or: $value.status),
     participantCount: data.get(#participantCount, or: $value.participantCount),
     questionCount: data.get(#questionCount, or: $value.questionCount),
+    durationMinutes: data.get(#durationMinutes, or: $value.durationMinutes),
     scheduleLabel: data.get(#scheduleLabel, or: $value.scheduleLabel),
+    bookletFileId: data.get(#bookletFileId, or: $value.bookletFileId),
   );
 
   @override

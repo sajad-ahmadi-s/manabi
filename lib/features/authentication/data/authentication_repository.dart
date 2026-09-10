@@ -33,7 +33,6 @@ abstract interface class AuthenticationRepository {
   Future<AuthSession> register({
     required String email,
     required String password,
-    required AccountRole role,
   });
   Future<void> signOut();
 }
@@ -43,13 +42,22 @@ final class LocalAuthenticationRepository implements AuthenticationRepository {
 
   static const _usersKey = 'local_auth.users';
   static const _sessionKey = 'local_auth.session';
+  static const _seedPassword = 'password';
+  static const _seedAccounts = [
+    ('teacher@gmail.com', AccountRole.organizer),
+    ('student1@gmail.com', AccountRole.student),
+    ('student2@gmail.com', AccountRole.student),
+    ('student3@gmail.com', AccountRole.student),
+    ('student4@gmail.com', AccountRole.student),
+    ('student5@gmail.com', AccountRole.student),
+  ];
   final SharedPreferencesAsync _preferences;
 
   @override
   Future<AuthSession?> restoreSession() async {
+    final users = await _ensureSeedAccounts();
     final token = await _preferences.getString(_sessionKey);
     if (token == null || token.isEmpty) return null;
-    final users = await _readUsers();
     final user = users
         .where((value) => value['sessionToken'] == token)
         .firstOrNull;
@@ -66,7 +74,7 @@ final class LocalAuthenticationRepository implements AuthenticationRepository {
     required String password,
   }) async {
     final normalizedEmail = _normalizeEmail(email);
-    final users = await _readUsers();
+    final users = await _ensureSeedAccounts();
     final user = users
         .where((value) => value['email'] == normalizedEmail)
         .firstOrNull;
@@ -82,10 +90,9 @@ final class LocalAuthenticationRepository implements AuthenticationRepository {
   Future<AuthSession> register({
     required String email,
     required String password,
-    required AccountRole role,
   }) async {
     final normalizedEmail = _normalizeEmail(email);
-    final users = await _readUsers();
+    final users = await _ensureSeedAccounts();
     if (users.any((value) => value['email'] == normalizedEmail)) {
       throw const AccountAlreadyExistsFailure();
     }
@@ -93,7 +100,7 @@ final class LocalAuthenticationRepository implements AuthenticationRepository {
       'id': 'local-${DateTime.now().microsecondsSinceEpoch}',
       'email': normalizedEmail,
       'passwordHash': _hash(password),
-      'role': role.name,
+      'role': AccountRole.student.name,
       'sessionToken': _newToken(),
     };
     users.add(user);
@@ -122,6 +129,25 @@ final class LocalAuthenticationRepository implements AuthenticationRepository {
 
   Future<void> _writeUsers(List<Map<String, String>> users) =>
       _preferences.setString(_usersKey, jsonEncode(users));
+
+  Future<List<Map<String, String>>> _ensureSeedAccounts() async {
+    final users = await _readUsers();
+    var changed = false;
+    for (final (email, role) in _seedAccounts) {
+      final normalizedEmail = _normalizeEmail(email);
+      if (users.any((value) => value['email'] == normalizedEmail)) continue;
+      users.add({
+        'id': 'local-seed-${normalizedEmail.replaceAll('@', '-at-')}',
+        'email': normalizedEmail,
+        'passwordHash': _hash(_seedPassword),
+        'role': role.name,
+        'sessionToken': _newToken(),
+      });
+      changed = true;
+    }
+    if (changed) await _writeUsers(users);
+    return users;
+  }
 
   AuthSession _sessionFromUser(Map<String, String> user) => AuthSession(
     userId: user['id']!,

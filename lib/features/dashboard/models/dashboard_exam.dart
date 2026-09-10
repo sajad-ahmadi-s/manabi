@@ -8,17 +8,23 @@ enum DashboardExamStatus { draft, scheduled, active, closed }
 final class DashboardExam with DashboardExamMappable {
   const DashboardExam({
     required this.id,
+    required this.ownerId,
     required this.title,
     required this.status,
     required this.participantCount,
     required this.questionCount,
+    required this.durationMinutes,
     this.scheduleLabel,
+    this.bookletFileId,
   });
 
   final String id;
+  final String ownerId;
   final String title;
   final DashboardExamStatus status;
   final int participantCount;
   final int questionCount;
+  final int durationMinutes;
   final String? scheduleLabel;
+  final String? bookletFileId;
 }

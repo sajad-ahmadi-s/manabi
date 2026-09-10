@@ -4,9 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/settings/cubit/settings_cubit.dart';
 import '../features/authentication/cubit/authentication_cubit.dart';
-import '../features/authentication/view/authentication_page.dart';
-import '../features/authentication/view/access_denied_page.dart';
 import '../features/authentication/models/account_role.dart';
+import '../features/authentication/view/authentication_page.dart';
 import '../features/settings/models/app_theme_mode.dart';
 import '../features/dashboard/cubit/dashboard_cubit.dart';
 import '../features/dashboard/data/dashboard_repository.dart';
@@ -42,17 +41,19 @@ final class AzmoonSazApp extends StatelessWidget {
                       AuthenticationStatus.success
                           when authentication.session == null =>
                         const AuthenticationPage(),
-                      AuthenticationStatus.success
-                          when !authentication.session!.role.canManageExams =>
-                        const AccessDeniedPage(),
                       AuthenticationStatus.success => BlocProvider(
                         create: (_) => DashboardCubit(
                           LocalDashboardRepository(
                             preferences: SharedPreferencesAsync(),
                             ownerId: authentication.session!.userId,
+                            canManageExams:
+                                authentication.session!.role.canManageExams,
                           ),
                         )..load(),
-                        child: const DashboardPage(),
+                        child: DashboardPage(
+                          canManageExams:
+                              authentication.session!.role.canManageExams,
+                        ),
                       ),
                     },
               );

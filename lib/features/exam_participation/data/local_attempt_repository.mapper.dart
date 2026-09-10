@@ -8,6 +8,56 @@
 
 part of 'local_attempt_repository.dart';
 
+class LocalAttemptStatusMapper extends EnumMapper<LocalAttemptStatus> {
+  LocalAttemptStatusMapper._();
+
+  static LocalAttemptStatusMapper? _instance;
+  static LocalAttemptStatusMapper ensureInitialized() {
+    if (_instance == null) {
+      MapperContainer.globals.use(_instance = LocalAttemptStatusMapper._());
+    }
+    return _instance!;
+  }
+
+  static LocalAttemptStatus fromValue(dynamic value) {
+    ensureInitialized();
+    return MapperContainer.globals.fromValue(value);
+  }
+
+  @override
+  LocalAttemptStatus decode(dynamic value) {
+    switch (value) {
+      case r'inProgress':
+        return LocalAttemptStatus.inProgress;
+      case r'submitted':
+        return LocalAttemptStatus.submitted;
+      case r'timedOut':
+        return LocalAttemptStatus.timedOut;
+      default:
+        throw MapperException.unknownEnumValue(value);
+    }
+  }
+
+  @override
+  dynamic encode(LocalAttemptStatus self) {
+    switch (self) {
+      case LocalAttemptStatus.inProgress:
+        return r'inProgress';
+      case LocalAttemptStatus.submitted:
+        return r'submitted';
+      case LocalAttemptStatus.timedOut:
+        return r'timedOut';
+    }
+  }
+}
+
+extension LocalAttemptStatusMapperExtension on LocalAttemptStatus {
+  String toValue() {
+    LocalAttemptStatusMapper.ensureInitialized();
+    return MapperContainer.globals.toValue<LocalAttemptStatus>(this) as String;
+  }
+}
+
 class LocalAttemptRecordMapper extends ClassMapperBase<LocalAttemptRecord> {
   LocalAttemptRecordMapper._();
 
@@ -15,6 +65,7 @@ class LocalAttemptRecordMapper extends ClassMapperBase<LocalAttemptRecord> {
   static LocalAttemptRecordMapper ensureInitialized() {
     if (_instance == null) {
       MapperContainer.globals.use(_instance = LocalAttemptRecordMapper._());
+      LocalAttemptStatusMapper.ensureInitialized();
     }
     return _instance!;
   }
@@ -44,8 +95,8 @@ class LocalAttemptRecordMapper extends ClassMapperBase<LocalAttemptRecord> {
     'status',
     _$status,
   );
-  static Map<int, int> _$answers(LocalAttemptRecord v) => v.answers;
-  static const Field<LocalAttemptRecord, Map<int, int>> _f$answers = Field(
+  static Map<String, int> _$answers(LocalAttemptRecord v) => v.answers;
+  static const Field<LocalAttemptRecord, Map<String, int>> _f$answers = Field(
     'answers',
     _$answers,
     opt: true,
@@ -144,14 +195,14 @@ abstract class LocalAttemptRecordCopyWith<
   $Out
 >
     implements ClassCopyWith<$R, $In, $Out> {
-  MapCopyWith<$R, int, int, ObjectCopyWith<$R, int, int>> get answers;
+  MapCopyWith<$R, String, int, ObjectCopyWith<$R, int, int>> get answers;
   $R call({
     String? id,
     String? ownerId,
     String? examId,
     DateTime? deadlineAt,
     LocalAttemptStatus? status,
-    Map<int, int>? answers,
+    Map<String, int>? answers,
   });
   LocalAttemptRecordCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(
     Then<$Out2, $R2> t,
@@ -167,7 +218,7 @@ class _LocalAttemptRecordCopyWithImpl<$R, $Out>
   late final ClassMapperBase<LocalAttemptRecord> $mapper =
       LocalAttemptRecordMapper.ensureInitialized();
   @override
-  MapCopyWith<$R, int, int, ObjectCopyWith<$R, int, int>> get answers =>
+  MapCopyWith<$R, String, int, ObjectCopyWith<$R, int, int>> get answers =>
       MapCopyWith(
         $value.answers,
         (v, t) => ObjectCopyWith(v, $identity, t),
@@ -180,7 +231,7 @@ class _LocalAttemptRecordCopyWithImpl<$R, $Out>
     String? examId,
     DateTime? deadlineAt,
     LocalAttemptStatus? status,
-    Map<int, int>? answers,
+    Map<String, int>? answers,
   }) => $apply(
     FieldCopyWithData({
       if (id != null) #id: id,

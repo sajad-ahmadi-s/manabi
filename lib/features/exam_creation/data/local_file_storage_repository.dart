@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -30,6 +31,10 @@ final class StorageQuotaExceededFailure extends FileStorageFailure {
 abstract interface class FileStorageRepository {
   Future<StoredFile?> pickAndUploadPdf({required String ownerId});
   Future<StoredFile?> readForOwner({
+    required String ownerId,
+    required String fileId,
+  });
+  Future<Uint8List?> readBytesForOwner({
     required String ownerId,
     required String fileId,
   });
@@ -99,6 +104,21 @@ final class LocalFileStorageRepository implements FileStorageRepository {
     if (file == null) return null;
     if (file['ownerId'] != ownerId) throw const FileAccessDeniedFailure();
     return _toStoredFile(file);
+  }
+
+  @override
+  Future<Uint8List?> readBytesForOwner({
+    required String ownerId,
+    required String fileId,
+  }) async {
+    final file = (await _readFiles())
+        .where((value) => value['id'] == fileId)
+        .firstOrNull;
+    if (file == null) return null;
+    if (file['ownerId'] != ownerId) throw const FileAccessDeniedFailure();
+    final content = file['content'];
+    if (content == null || content.isEmpty) return null;
+    return Uint8List.fromList(base64Decode(content));
   }
 
   Future<List<Map<String, String>>> _readFiles() async {

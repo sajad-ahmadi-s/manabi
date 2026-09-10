@@ -5,8 +5,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
+import '../../../app/widgets/app_pressable.dart';
 import '../../../app/widgets/app_select.dart';
+import '../../../app/widgets/app_surface.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
+import '../../authentication/models/account_role.dart';
+import '../../authentication/view/access_denied_page.dart';
 import '../data/local_exam_repository.dart';
 import '../cubit/exam_creation_cubit.dart';
 import '../models/exam_creation_type.dart';
@@ -20,7 +24,9 @@ final class ExamCreationPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = context.read<AuthenticationCubit>().state.session;
-    if (session == null) return const SizedBox.shrink();
+    if (session == null || !session.role.canManageExams) {
+      return const AccessDeniedPage();
+    }
     return BlocProvider(
       create: (_) => ExamCreationCubit(
         LocalExamRepository(SharedPreferencesAsync()),
@@ -38,14 +44,7 @@ final class _ExamCreationView extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(text.createExam),
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const AppIcon(kind: AppIconKind.right),
-        ),
-      ),
+      appBar: AppBar(title: Text(text.createExam)),
       body: LayoutBuilder(
         builder: (context, constraints) => Center(
           child: ConstrainedBox(
@@ -67,6 +66,13 @@ final class _ExamCreationView extends StatelessWidget {
                 const SizedBox(height: 16),
                 const _ExamTypeField(),
                 const SizedBox(height: 16),
+                Text(
+                  text.examConfiguration,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 4),
+                Text(text.examConfigurationDescription),
+                const SizedBox(height: 12),
                 const _ExamNumbersRow(),
                 const SizedBox(height: 28),
                 _ScheduleCard(
@@ -82,6 +88,10 @@ final class _ExamCreationView extends StatelessWidget {
                     MaterialPageRoute<void>(
                       builder: (_) => ExamContentPage(
                         examId: context.read<ExamCreationCubit>().state.id,
+                        questionCount: context
+                            .read<ExamCreationCubit>()
+                            .state
+                            .questionCount,
                       ),
                     ),
                   ),
@@ -90,7 +100,20 @@ final class _ExamCreationView extends StatelessWidget {
                 _ReviewCard(
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => const ExamReviewPage(),
+                      builder: (_) {
+                        final cubit = context.read<ExamCreationCubit>();
+                        final state = context.read<ExamCreationCubit>().state;
+                        return BlocProvider.value(
+                          value: cubit,
+                          child: ExamReviewPage(
+                            examId: state.id,
+                            title: state.title,
+                            type: state.type,
+                            questionCount: state.questionCount,
+                            durationMinutes: state.durationMinutes,
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ),
@@ -142,38 +165,36 @@ final class _ContentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Row(
-            children: [
-              CircleAvatar(
-                backgroundColor: colors.tertiaryContainer,
-                child: AppIcon(
-                  kind: AppIconKind.doc,
-                  color: colors.onTertiaryContainer,
-                ),
+    return AppPressable(
+      onTap: onTap,
+      variant: AppPressableVariant.surface,
+      semanticLabel: text.contentSetup,
+      child: AppSurface(
+        child: Row(
+          children: [
+            CircleAvatar(
+              backgroundColor: colors.tertiaryContainer,
+              child: AppIcon(
+                kind: AppIconKind.doc,
+                color: colors.onTertiaryContainer,
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      text.contentSetup,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(text.contentSetupDescription),
-                  ],
-                ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    text.contentSetup,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(text.contentSetupDescription),
+                ],
               ),
-              const AppIcon(kind: AppIconKind.left),
-            ],
-          ),
+            ),
+            const AppIcon(kind: AppIconKind.left),
+          ],
         ),
       ),
     );
@@ -189,38 +210,36 @@ final class _ReviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Row(
-            children: [
-              CircleAvatar(
-                backgroundColor: colors.primaryContainer,
-                child: AppIcon(
-                  kind: AppIconKind.checkCirc,
-                  color: colors.onPrimaryContainer,
-                ),
+    return AppPressable(
+      onTap: onTap,
+      variant: AppPressableVariant.surface,
+      semanticLabel: text.reviewAndPublish,
+      child: AppSurface(
+        child: Row(
+          children: [
+            CircleAvatar(
+              backgroundColor: colors.primaryContainer,
+              child: AppIcon(
+                kind: AppIconKind.checkCirc,
+                color: colors.onPrimaryContainer,
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      text.reviewAndPublish,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(text.reviewAndPublishDescription),
-                  ],
-                ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    text.reviewAndPublish,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(text.reviewAndPublishDescription),
+                ],
               ),
-              const AppIcon(kind: AppIconKind.left),
-            ],
-          ),
+            ),
+            const AppIcon(kind: AppIconKind.left),
+          ],
         ),
       ),
     );
@@ -280,30 +299,53 @@ final class _ExamNumbersRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    return Row(
-      children: [
-        Expanded(
-          child: TextField(
-            onChanged: context.read<ExamCreationCubit>().setQuestionCount,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(
-              labelText: text.questionCount,
-              suffixText: text.questions,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final questionField = TextField(
+          onChanged: context.read<ExamCreationCubit>().setQuestionCount,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            labelText: text.questionCount,
+            suffixText: text.questions,
+            contentPadding: const EdgeInsetsDirectional.fromSTEB(
+              18,
+              15,
+              18,
+              15,
             ),
           ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: TextField(
-            onChanged: context.read<ExamCreationCubit>().setDuration,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(
-              labelText: text.duration,
-              suffixText: text.minutes,
+        );
+        final durationField = TextField(
+          onChanged: context.read<ExamCreationCubit>().setDuration,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            labelText: text.duration,
+            suffixText: text.minutes,
+            contentPadding: const EdgeInsetsDirectional.fromSTEB(
+              18,
+              15,
+              18,
+              15,
             ),
           ),
-        ),
-      ],
+        );
+        if (constraints.maxWidth < 520) {
+          return Column(
+            children: [
+              questionField,
+              const SizedBox(height: 12),
+              durationField,
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: questionField),
+            const SizedBox(width: 12),
+            Expanded(child: durationField),
+          ],
+        );
+      },
     );
   }
 }
@@ -317,38 +359,36 @@ final class _ScheduleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Row(
-            children: [
-              CircleAvatar(
-                backgroundColor: colors.secondaryContainer,
-                child: AppIcon(
-                  kind: AppIconKind.calendar,
-                  color: colors.onSecondaryContainer,
-                ),
+    return AppPressable(
+      onTap: onTap,
+      variant: AppPressableVariant.surface,
+      semanticLabel: text.schedule,
+      child: AppSurface(
+        child: Row(
+          children: [
+            CircleAvatar(
+              backgroundColor: colors.secondaryContainer,
+              child: AppIcon(
+                kind: AppIconKind.calendar,
+                color: colors.onSecondaryContainer,
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      text.schedule,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(text.scheduleDescription),
-                  ],
-                ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    text.schedule,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(text.scheduleDescription),
+                ],
               ),
-              const AppIcon(kind: AppIconKind.left),
-            ],
-          ),
+            ),
+            const AppIcon(kind: AppIconKind.left),
+          ],
         ),
       ),
     );

@@ -104,6 +104,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get password => 'رمز عبور';
 
   @override
+  String get showPassword => 'نمایش رمز عبور';
+
+  @override
+  String get hidePassword => 'پنهان کردن رمز عبور';
+
+  @override
   String get accountDemoDescription =>
       'اتصال حساب در مرحله بعد به backend متصل می‌شود.';
 
@@ -334,6 +340,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get duration => 'مدت آزمون';
 
   @override
+  String get examConfiguration => 'تنظیمات آزمون';
+
+  @override
+  String get examConfigurationDescription =>
+      'تعداد سؤال‌ها و زمان آزمون را مشخص کنید.';
+
+  @override
   String get minutes => 'دقیقه';
 
   @override
@@ -453,6 +466,12 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get publishDemoMessage =>
       'انتشار آزمون در نسخه متصل به backend انجام می‌شود.';
+
+  @override
+  String get publishSuccess => 'آزمون برای دانش‌آموزان در دسترس است.';
+
+  @override
+  String get startExam => 'شروع آزمون';
 
   @override
   String get previewExam => 'پیش‌نمایش آزمون';

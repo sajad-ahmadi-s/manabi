@@ -33,14 +33,7 @@ final class _DescriptiveMarkingPageState extends State<DescriptiveMarkingPage> {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(text.descriptiveMarking),
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const AppIcon(kind: AppIconKind.right),
-        ),
-      ),
+      appBar: AppBar(title: Text(text.descriptiveMarking)),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 900),

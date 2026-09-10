@@ -52,6 +52,10 @@ abstract interface class ResultsRepository {
     required String ownerId,
     required String examId,
   });
+  Future<List<LocalExamResult>> readForExam({
+    required String examOwnerId,
+    required String examId,
+  });
   Future<LocalExamResult?> finalize({
     required String examOwnerId,
     required String examId,
@@ -74,7 +78,7 @@ final class LocalResultsRepository implements ResultsRepository {
   }) async {
     final score = scoreMultipleChoice(
       answers: answers,
-      answerKey: await _readAnswerKey(ownerId, examId, questionCount),
+      answerKey: await _readAnswerKey(examOwnerId, examId, questionCount),
       questionCount: questionCount,
     );
     final result = LocalExamResult(
@@ -116,6 +120,44 @@ final class LocalResultsRepository implements ResultsRepository {
   }
 
   @override
+  Future<List<LocalExamResult>> readForExam({
+    required String examOwnerId,
+    required String examId,
+  }) async {
+    return (await _readResults())
+        .where(
+          (value) => value.examOwnerId == examOwnerId && value.examId == examId,
+        )
+        .toList();
+  }
+
+  Future<List<LocalExamResult>> finalizeAll({
+    required String examOwnerId,
+    required String examId,
+  }) async {
+    final results = await _readResults();
+    final updated = <LocalExamResult>[];
+    for (var index = 0; index < results.length; index++) {
+      final current = results[index];
+      if (current.examOwnerId != examOwnerId ||
+          current.examId != examId ||
+          current.released) {
+        continue;
+      }
+      final released = _copyWithReleased(current);
+      results[index] = released;
+      updated.add(released);
+    }
+    if (updated.isNotEmpty) {
+      await _preferences.setString(
+        _resultsKey,
+        LocalExamResults(results: results).toJson(),
+      );
+    }
+    return updated;
+  }
+
+  @override
   Future<LocalExamResult?> finalize({
     required String examOwnerId,
     required String examId,
@@ -126,18 +168,7 @@ final class LocalResultsRepository implements ResultsRepository {
     );
     if (index == -1) return null;
     final current = results[index];
-    final released = LocalExamResult(
-      ownerId: current.ownerId,
-      examOwnerId: current.examOwnerId,
-      examId: current.examId,
-      correct: current.correct,
-      wrong: current.wrong,
-      unanswered: current.unanswered,
-      score: current.score,
-      maxScore: current.maxScore,
-      percentage: current.percentage,
-      released: true,
-    );
+    final released = _copyWithReleased(current);
     results[index] = released;
     await _preferences.setString(
       _resultsKey,
@@ -145,6 +176,19 @@ final class LocalResultsRepository implements ResultsRepository {
     );
     return released;
   }
+
+  LocalExamResult _copyWithReleased(LocalExamResult current) => LocalExamResult(
+    ownerId: current.ownerId,
+    examOwnerId: current.examOwnerId,
+    examId: current.examId,
+    correct: current.correct,
+    wrong: current.wrong,
+    unanswered: current.unanswered,
+    score: current.score,
+    maxScore: current.maxScore,
+    percentage: current.percentage,
+    released: true,
+  );
 
   Future<List<LocalExamResult>> _readResults() async {
     final raw = await _preferences.getString(_resultsKey);
@@ -163,7 +207,11 @@ final class LocalResultsRepository implements ResultsRepository {
       final key = keys
           .where((value) => value.ownerId == ownerId && value.examId == examId)
           .firstOrNull;
-      if (key != null && key.answers.isNotEmpty) return key.answers;
+      if (key != null && key.answers.isNotEmpty) {
+        return key.answers.map(
+          (question, answer) => MapEntry(int.parse(question), answer),
+        );
+      }
     }
     return _demoAnswerKey(questionCount);
   }

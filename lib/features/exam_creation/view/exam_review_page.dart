@@ -1,27 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
 import '../../exam_participation/view/exam_participation_page.dart';
 import '../../descriptive_participation/view/descriptive_participation_page.dart';
+import '../cubit/exam_creation_cubit.dart';
+import '../data/local_exam_repository.dart';
 import '../../results/view/exam_results_page.dart';
+import '../models/exam_creation_type.dart';
 
 final class ExamReviewPage extends StatelessWidget {
-  const ExamReviewPage({super.key});
+  const ExamReviewPage({
+    super.key,
+    required this.examId,
+    required this.title,
+    required this.type,
+    required this.questionCount,
+    required this.durationMinutes,
+  });
+
+  final String examId;
+  final String title;
+  final ExamCreationType type;
+  final int questionCount;
+  final int durationMinutes;
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(text.reviewAndPublish),
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const AppIcon(kind: AppIconKind.right),
-        ),
-      ),
+      appBar: AppBar(title: Text(text.reviewAndPublish)),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
@@ -32,12 +42,29 @@ final class ExamReviewPage extends StatelessWidget {
               const SizedBox(height: 24),
               _ReadinessCard(),
               const SizedBox(height: 24),
-              _ExamSummaryCard(),
+              _ExamSummaryCard(
+                title: title,
+                type: type,
+                questionCount: questionCount,
+                durationMinutes: durationMinutes,
+              ),
               const SizedBox(height: 28),
               AppAction(
                 label: text.publishExam,
                 icon: Icons.rocket_launch_rounded,
-                onPressed: () => _showDemoMessage(context),
+                onPressed: () async {
+                  try {
+                    await context.read<ExamCreationCubit>().publish();
+                    if (context.mounted) {
+                      Navigator.of(context).popUntil((route) => route.isFirst);
+                    }
+                  } on ExamDraftFailure catch (error) {
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(error.code)));
+                  }
+                },
               ),
               const SizedBox(height: 12),
               AppAction(
@@ -46,7 +73,12 @@ final class ExamReviewPage extends StatelessWidget {
                 icon: Icons.visibility_outlined,
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => const ExamParticipationPage(),
+                    builder: (_) => ExamParticipationPage(
+                      examId: examId,
+                      questionCount: questionCount,
+                      durationMinutes: durationMinutes,
+                      isPreview: true,
+                    ),
                   ),
                 ),
               ),
@@ -57,7 +89,7 @@ final class ExamReviewPage extends StatelessWidget {
                 icon: Icons.assessment_outlined,
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => const ExamResultsPage(),
+                    builder: (_) => ExamResultsPage(examId: examId),
                   ),
                 ),
               ),
@@ -77,13 +109,6 @@ final class ExamReviewPage extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  void _showDemoMessage(BuildContext context) {
-    final text = AppLocalizations.of(context)!;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(text.publishDemoMessage)));
   }
 }
 
@@ -154,21 +179,40 @@ final class _ReadinessRow extends StatelessWidget {
 }
 
 final class _ExamSummaryCard extends StatelessWidget {
+  const _ExamSummaryCard({
+    required this.title,
+    required this.type,
+    required this.questionCount,
+    required this.durationMinutes,
+  });
+
+  final String title;
+  final ExamCreationType type;
+  final int questionCount;
+  final int durationMinutes;
+
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
+    final typeLabel = switch (type) {
+      ExamCreationType.multipleChoice => text.multipleChoice,
+      ExamCreationType.descriptive => text.descriptive,
+    };
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            _SummaryLine(label: text.examTitle, value: text.demoExamName),
-            _SummaryLine(label: text.examType, value: text.multipleChoice),
+            _SummaryLine(label: text.examTitle, value: title),
+            _SummaryLine(label: text.examType, value: typeLabel),
             _SummaryLine(
               label: text.questionCount,
-              value: '20 ${text.questions}',
+              value: '$questionCount ${text.questions}',
             ),
-            _SummaryLine(label: text.duration, value: '60 ${text.minutes}'),
+            _SummaryLine(
+              label: text.duration,
+              value: '$durationMinutes ${text.minutes}',
+            ),
           ],
         ),
       ),

@@ -3,18 +3,35 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
+import '../../authentication/view/access_denied_page.dart';
+import '../../authentication/models/account_role.dart';
 import '../data/local_attempt_repository.dart';
+import '../../exam_creation/data/local_file_storage_repository.dart';
 import '../../results/data/local_results_repository.dart';
 
 final class ExamParticipationPage extends StatefulWidget {
-  const ExamParticipationPage({super.key, this.examId = 'algebra-final'});
+  const ExamParticipationPage({
+    super.key,
+    this.examId = 'algebra-final',
+    this.examOwnerId,
+    this.bookletFileId,
+    this.questionCount = 10,
+    this.durationMinutes = 45,
+    this.isPreview = false,
+  });
 
   final String examId;
+  final String? examOwnerId;
+  final String? bookletFileId;
+  final int questionCount;
+  final int durationMinutes;
+  final bool isPreview;
 
   @override
   State<ExamParticipationPage> createState() => _ExamParticipationPageState();
@@ -31,12 +48,19 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage> {
   bool _ready = false;
   bool _locked = false;
   bool _saving = false;
+  bool _accessDenied = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_ready) return;
     _ready = true;
+    final session = context.read<AuthenticationCubit>().state.session;
+    if (session == null ||
+        (session.role == AccountRole.organizer && !widget.isPreview)) {
+      _accessDenied = true;
+      return;
+    }
     _repository = LocalAttemptRepository(SharedPreferencesAsync());
     unawaited(_restoreAttempt());
   }
@@ -49,6 +73,7 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_accessDenied) return const AccessDeniedPage();
     final text = AppLocalizations.of(context)!;
     if (_attemptId == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
@@ -56,11 +81,6 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(text.demoExamName),
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const AppIcon(kind: AppIconKind.right),
-        ),
         actions: [
           if (_saving)
             const Padding(
@@ -95,16 +115,20 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage> {
                       children: [
                         Expanded(child: content),
                         const SizedBox(width: 20),
-                        const SizedBox(width: 300, child: _BookletPreview()),
+                        SizedBox(
+                          width: 300,
+                          child: _BookletPreview(onOpen: _openBooklet),
+                        ),
                       ],
                     )
                   else ...[
-                    const _BookletPreview(),
+                    _BookletPreview(onOpen: _openBooklet),
                     const SizedBox(height: 16),
                     content,
                   ],
                   const SizedBox(height: 24),
                   _QuestionNavigation(
+                    questionCount: widget.questionCount,
                     question: _question,
                     answeredQuestions: _answers.keys,
                     onQuestionSelected: (question) =>
@@ -140,7 +164,7 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage> {
     final attempt = await _repository.startOrRestore(
       ownerId: session.userId,
       examId: widget.examId,
-      duration: const Duration(minutes: 45),
+      duration: Duration(minutes: widget.durationMinutes),
     );
     if (!mounted) return;
     setState(() {
@@ -148,7 +172,11 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage> {
       _deadlineAt = attempt.deadlineAt;
       _answers
         ..clear()
-        ..addAll(attempt.answers);
+        ..addAll(
+          attempt.answers.map(
+            (question, answer) => MapEntry(int.parse(question), answer),
+          ),
+        );
       _locked = attempt.status != LocalAttemptStatus.inProgress;
       _remaining = attempt.deadlineAt.difference(DateTime.now().toUtc());
     });
@@ -215,20 +243,41 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage> {
     final session = context.read<AuthenticationCubit>().state.session;
     try {
       await _repository.submit(attemptId: attemptId);
-      if (session != null) {
+      if (session != null && !widget.isPreview) {
         await LocalResultsRepository(
           SharedPreferencesAsync(),
         ).saveObjectiveResult(
           ownerId: session.userId,
-          examOwnerId: session.userId,
+          examOwnerId: widget.examOwnerId ?? session.userId,
           examId: widget.examId,
           answers: _answers,
-          questionCount: 10,
+          questionCount: widget.questionCount,
         );
       }
       if (context.mounted) Navigator.pop(context);
     } on AttemptFailure {
       if (context.mounted) _showAttemptMessage(context);
+    }
+  }
+
+  Future<void> _openBooklet() async {
+    final fileId = widget.bookletFileId;
+    final session = context.read<AuthenticationCubit>().state.session;
+    if (fileId == null || session == null) return;
+    final bytes = await LocalFileStorageRepository(SharedPreferencesAsync())
+        .readBytesForOwner(
+          ownerId: widget.examOwnerId ?? session.userId,
+          fileId: fileId,
+        );
+    if (bytes == null || !mounted) return;
+    final opened = await launchUrl(
+      Uri.dataFromBytes(bytes, mimeType: 'application/pdf'),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.openBooklet)),
+      );
     }
   }
 
@@ -273,7 +322,9 @@ final class _TimerBadge extends StatelessWidget {
 }
 
 final class _BookletPreview extends StatelessWidget {
-  const _BookletPreview();
+  const _BookletPreview({required this.onOpen});
+
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -303,7 +354,7 @@ final class _BookletPreview extends StatelessWidget {
             Text(text.bookletPreviewDescription, textAlign: TextAlign.center),
             const SizedBox(height: 16),
             TextButton.icon(
-              onPressed: () {},
+              onPressed: onOpen,
               icon: const AppIcon(kind: AppIconKind.external, size: 17),
               label: Text(text.openBooklet),
             ),
@@ -378,12 +429,14 @@ final class _AttemptContent extends StatelessWidget {
 
 final class _QuestionNavigation extends StatelessWidget {
   const _QuestionNavigation({
+    required this.questionCount,
     required this.question,
     required this.answeredQuestions,
     required this.onQuestionSelected,
   });
 
   final int question;
+  final int questionCount;
   final Iterable<int> answeredQuestions;
   final ValueChanged<int> onQuestionSelected;
 
@@ -406,7 +459,7 @@ final class _QuestionNavigation extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: List.generate(
-                10,
+                questionCount,
                 (index) => ChoiceChip(
                   label: Text('${index + 1}'),
                   selected: question == index + 1,

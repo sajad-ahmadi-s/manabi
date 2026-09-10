@@ -46,6 +46,13 @@ class LocalExamRecordMapper extends ClassMapperBase<LocalExamRecord> {
     'durationMinutes',
     _$durationMinutes,
   );
+  static bool _$published(LocalExamRecord v) => v.published;
+  static const Field<LocalExamRecord, bool> _f$published = Field(
+    'published',
+    _$published,
+    opt: true,
+    def: false,
+  );
   static String? _$bookletFileId(LocalExamRecord v) => v.bookletFileId;
   static const Field<LocalExamRecord, String> _f$bookletFileId = Field(
     'bookletFileId',
@@ -67,6 +74,7 @@ class LocalExamRecordMapper extends ClassMapperBase<LocalExamRecord> {
     #type: _f$type,
     #questionCount: _f$questionCount,
     #durationMinutes: _f$durationMinutes,
+    #published: _f$published,
     #bookletFileId: _f$bookletFileId,
     #scheduleLabel: _f$scheduleLabel,
   };
@@ -79,6 +87,7 @@ class LocalExamRecordMapper extends ClassMapperBase<LocalExamRecord> {
       type: data.dec(_f$type),
       questionCount: data.dec(_f$questionCount),
       durationMinutes: data.dec(_f$durationMinutes),
+      published: data.dec(_f$published),
       bookletFileId: data.dec(_f$bookletFileId),
       scheduleLabel: data.dec(_f$scheduleLabel),
     );
@@ -153,6 +162,7 @@ abstract class LocalExamRecordCopyWith<$R, $In extends LocalExamRecord, $Out>
     String? type,
     int? questionCount,
     int? durationMinutes,
+    bool? published,
     String? bookletFileId,
     String? scheduleLabel,
   });
@@ -177,6 +187,7 @@ class _LocalExamRecordCopyWithImpl<$R, $Out>
     String? type,
     int? questionCount,
     int? durationMinutes,
+    bool? published,
     Object? bookletFileId = $none,
     Object? scheduleLabel = $none,
   }) => $apply(
@@ -187,6 +198,7 @@ class _LocalExamRecordCopyWithImpl<$R, $Out>
       if (type != null) #type: type,
       if (questionCount != null) #questionCount: questionCount,
       if (durationMinutes != null) #durationMinutes: durationMinutes,
+      if (published != null) #published: published,
       if (bookletFileId != $none) #bookletFileId: bookletFileId,
       if (scheduleLabel != $none) #scheduleLabel: scheduleLabel,
     }),
@@ -199,6 +211,7 @@ class _LocalExamRecordCopyWithImpl<$R, $Out>
     type: data.get(#type, or: $value.type),
     questionCount: data.get(#questionCount, or: $value.questionCount),
     durationMinutes: data.get(#durationMinutes, or: $value.durationMinutes),
+    published: data.get(#published, or: $value.published),
     bookletFileId: data.get(#bookletFileId, or: $value.bookletFileId),
     scheduleLabel: data.get(#scheduleLabel, or: $value.scheduleLabel),
   );

@@ -8,6 +8,7 @@ final class ExamCreationState with ExamCreationStateMappable {
     this.type = ExamCreationType.multipleChoice,
     this.questionCount = 20,
     this.durationMinutes = 60,
+    this.bookletFileId,
   });
 
   final String id;
@@ -15,4 +16,5 @@ final class ExamCreationState with ExamCreationStateMappable {
   final ExamCreationType type;
   final int questionCount;
   final int durationMinutes;
+  final String? bookletFileId;
 }

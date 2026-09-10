@@ -12,7 +12,7 @@ final class LocalAnswerKey with LocalAnswerKeyMappable {
 
   final String ownerId;
   final String examId;
-  final Map<int, int> answers;
+  final Map<String, int> answers;
 }
 
 @MappableClass()

@@ -57,6 +57,12 @@ class ExamCreationStateMapper extends ClassMapperBase<ExamCreationState> {
     opt: true,
     def: 60,
   );
+  static String? _$bookletFileId(ExamCreationState v) => v.bookletFileId;
+  static const Field<ExamCreationState, String> _f$bookletFileId = Field(
+    'bookletFileId',
+    _$bookletFileId,
+    opt: true,
+  );
 
   @override
   final MappableFields<ExamCreationState> fields = const {
@@ -65,6 +71,7 @@ class ExamCreationStateMapper extends ClassMapperBase<ExamCreationState> {
     #type: _f$type,
     #questionCount: _f$questionCount,
     #durationMinutes: _f$durationMinutes,
+    #bookletFileId: _f$bookletFileId,
   };
 
   static ExamCreationState _instantiate(DecodingData data) {
@@ -74,6 +81,7 @@ class ExamCreationStateMapper extends ClassMapperBase<ExamCreationState> {
       type: data.dec(_f$type),
       questionCount: data.dec(_f$questionCount),
       durationMinutes: data.dec(_f$durationMinutes),
+      bookletFileId: data.dec(_f$bookletFileId),
     );
   }
 
@@ -154,6 +162,7 @@ abstract class ExamCreationStateCopyWith<
     ExamCreationType? type,
     int? questionCount,
     int? durationMinutes,
+    String? bookletFileId,
   });
   ExamCreationStateCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(
     Then<$Out2, $R2> t,
@@ -175,6 +184,7 @@ class _ExamCreationStateCopyWithImpl<$R, $Out>
     ExamCreationType? type,
     int? questionCount,
     int? durationMinutes,
+    Object? bookletFileId = $none,
   }) => $apply(
     FieldCopyWithData({
       if (id != null) #id: id,
@@ -182,6 +192,7 @@ class _ExamCreationStateCopyWithImpl<$R, $Out>
       if (type != null) #type: type,
       if (questionCount != null) #questionCount: questionCount,
       if (durationMinutes != null) #durationMinutes: durationMinutes,
+      if (bookletFileId != $none) #bookletFileId: bookletFileId,
     }),
   );
   @override
@@ -191,6 +202,7 @@ class _ExamCreationStateCopyWithImpl<$R, $Out>
     type: data.get(#type, or: $value.type),
     questionCount: data.get(#questionCount, or: $value.questionCount),
     durationMinutes: data.get(#durationMinutes, or: $value.durationMinutes),
+    bookletFileId: data.get(#bookletFileId, or: $value.bookletFileId),
   );
 
   @override

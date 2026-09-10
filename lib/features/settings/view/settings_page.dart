@@ -16,44 +16,41 @@ final class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: Scaffold(
-        appBar: AppBar(title: Text(text.appTitle)),
-        body: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) => Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: constraints.maxWidth > 640 ? 600 : double.infinity,
-                ),
-                child: ListView(
-                  padding: const EdgeInsets.all(24),
-                  children: [
-                    Text(
-                      text.welcomeTitle,
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      text.welcomeDescription,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                    const SizedBox(height: 32),
-                    Text(
-                      text.appearance,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 12),
-                    const _ThemeModeSelector(),
-                    const SizedBox(height: 24),
-                    const _ColorSchemeSelector(),
-                    const SizedBox(height: 24),
-                    const _LocaleSelector(),
-                    const SizedBox(height: 16),
-                    const _SettingsFeedback(),
-                  ],
-                ),
+    return Scaffold(
+      appBar: AppBar(title: Text(text.appTitle)),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) => Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: constraints.maxWidth > 640 ? 600 : double.infinity,
+              ),
+              child: ListView(
+                padding: const EdgeInsets.all(24),
+                children: [
+                  Text(
+                    text.welcomeTitle,
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    text.welcomeDescription,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                  const SizedBox(height: 32),
+                  Text(
+                    text.appearance,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 12),
+                  const _ThemeModeSelector(),
+                  const SizedBox(height: 24),
+                  const _ColorSchemeSelector(),
+                  const SizedBox(height: 24),
+                  const _LocaleSelector(),
+                  const SizedBox(height: 16),
+                  const _SettingsFeedback(),
+                ],
               ),
             ),
           ),

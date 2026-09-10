@@ -32,8 +32,8 @@ class LocalAnswerKeyMapper extends ClassMapperBase<LocalAnswerKey> {
     'examId',
     _$examId,
   );
-  static Map<int, int> _$answers(LocalAnswerKey v) => v.answers;
-  static const Field<LocalAnswerKey, Map<int, int>> _f$answers = Field(
+  static Map<String, int> _$answers(LocalAnswerKey v) => v.answers;
+  static const Field<LocalAnswerKey, Map<String, int>> _f$answers = Field(
     'answers',
     _$answers,
   );
@@ -115,8 +115,8 @@ extension LocalAnswerKeyValueCopy<$R, $Out>
 
 abstract class LocalAnswerKeyCopyWith<$R, $In extends LocalAnswerKey, $Out>
     implements ClassCopyWith<$R, $In, $Out> {
-  MapCopyWith<$R, int, int, ObjectCopyWith<$R, int, int>> get answers;
-  $R call({String? ownerId, String? examId, Map<int, int>? answers});
+  MapCopyWith<$R, String, int, ObjectCopyWith<$R, int, int>> get answers;
+  $R call({String? ownerId, String? examId, Map<String, int>? answers});
   LocalAnswerKeyCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(
     Then<$Out2, $R2> t,
   );
@@ -131,20 +131,21 @@ class _LocalAnswerKeyCopyWithImpl<$R, $Out>
   late final ClassMapperBase<LocalAnswerKey> $mapper =
       LocalAnswerKeyMapper.ensureInitialized();
   @override
-  MapCopyWith<$R, int, int, ObjectCopyWith<$R, int, int>> get answers =>
+  MapCopyWith<$R, String, int, ObjectCopyWith<$R, int, int>> get answers =>
       MapCopyWith(
         $value.answers,
         (v, t) => ObjectCopyWith(v, $identity, t),
         (v) => call(answers: v),
       );
   @override
-  $R call({String? ownerId, String? examId, Map<int, int>? answers}) => $apply(
-    FieldCopyWithData({
-      if (ownerId != null) #ownerId: ownerId,
-      if (examId != null) #examId: examId,
-      if (answers != null) #answers: answers,
-    }),
-  );
+  $R call({String? ownerId, String? examId, Map<String, int>? answers}) =>
+      $apply(
+        FieldCopyWithData({
+          if (ownerId != null) #ownerId: ownerId,
+          if (examId != null) #examId: examId,
+          if (answers != null) #answers: answers,
+        }),
+      );
   @override
   LocalAnswerKey $make(CopyWithData data) => LocalAnswerKey(
     ownerId: data.get(#ownerId, or: $value.ownerId),

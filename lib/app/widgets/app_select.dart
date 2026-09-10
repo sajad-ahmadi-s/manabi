@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import '../theme/tokens/app_typography_tokens.dart';
 import 'app_pressable.dart';
 
 final class AppSelectOption<T> {
@@ -82,36 +83,39 @@ final class AppSelect<T> extends StatelessWidget {
     final selected = await showCupertinoSheet<T>(
       context: context,
       showDragHandle: true,
-      builder: (context) => CupertinoPageScaffold(
-        backgroundColor: sheetColor,
-        navigationBar: CupertinoNavigationBar(
+      builder: (context) => DefaultTextStyle(
+        style: const TextStyle(fontFamily: AppTypographyTokens.fontFamily),
+        child: CupertinoPageScaffold(
           backgroundColor: sheetColor,
-          border: null,
-          automaticBackgroundVisibility: false,
-          enableBackgroundFilterBlur: false,
-          middle: Text(label),
-          trailing: CupertinoButton(
-            padding: EdgeInsets.zero,
-            onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context)?.cancel ?? 'Cancel'),
-          ),
-        ),
-        child: SafeArea(
-          child: CupertinoListSection.insetGrouped(
+          navigationBar: CupertinoNavigationBar(
             backgroundColor: sheetColor,
-            hasLeading: false,
-            children: options
-                .map(
-                  (option) => CupertinoListTile(
-                    title: Text(option.label),
-                    leading: option.leading,
-                    trailing: option.value == value
-                        ? const Icon(Icons.check_rounded)
-                        : null,
-                    onTap: () => Navigator.pop(context, option.value),
-                  ),
-                )
-                .toList(),
+            border: null,
+            automaticBackgroundVisibility: false,
+            enableBackgroundFilterBlur: false,
+            middle: Text(label),
+            trailing: CupertinoButton(
+              padding: EdgeInsets.zero,
+              onPressed: () => Navigator.pop(context),
+              child: Text(AppLocalizations.of(context)?.cancel ?? 'Cancel'),
+            ),
+          ),
+          child: SafeArea(
+            child: CupertinoListSection.insetGrouped(
+              backgroundColor: sheetColor,
+              hasLeading: false,
+              children: options
+                  .map(
+                    (option) => CupertinoListTile(
+                      title: Text(option.label),
+                      leading: option.leading,
+                      trailing: option.value == value
+                          ? const Icon(Icons.check_rounded)
+                          : null,
+                      onTap: () => Navigator.pop(context, option.value),
+                    ),
+                  )
+                  .toList(),
+            ),
           ),
         ),
       ),

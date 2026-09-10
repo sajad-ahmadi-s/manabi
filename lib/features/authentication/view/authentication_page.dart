@@ -15,63 +15,62 @@ final class AuthenticationPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     final session = context.watch<AuthenticationCubit>().state.session;
-    if (session != null) return _SignedInAccountPage(session: session);
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const AppIcon(kind: AppIconKind.right),
-        ),
-        title: Text(text.account),
-      ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const _AccountIntro(),
-                    const SizedBox(height: 28),
-                    DefaultTabController(
-                      length: 2,
+    final page = session != null
+        ? _SignedInAccountPage(session: session)
+        : Scaffold(
+            appBar: AppBar(title: Text(text.account)),
+            body: SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) => Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(24),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 520),
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          TabBar(
-                            tabs: [
-                              Tab(text: text.signIn),
-                              Tab(text: text.createAccount),
-                            ],
-                          ),
-                          SizedBox(
-                            height: 330,
-                            child: TabBarView(
+                          const _AccountIntro(),
+                          const SizedBox(height: 28),
+                          DefaultTabController(
+                            length: 2,
+                            child: Column(
                               children: [
-                                _AuthForm(
-                                  buttonLabel: text.signIn,
-                                  passwordLabel: text.password,
-                                  emailLabel: text.email,
-                                  helper: text.accountDemoDescription,
-                                  onSubmit: (email, password, role) => context
-                                      .read<AuthenticationCubit>()
-                                      .signIn(email: email, password: password),
+                                TabBar(
+                                  tabs: [
+                                    Tab(text: text.signIn),
+                                    Tab(text: text.createAccount),
+                                  ],
                                 ),
-                                _AuthForm(
-                                  buttonLabel: text.createAccount,
-                                  passwordLabel: text.password,
-                                  emailLabel: text.email,
-                                  helper: text.accountDemoDescription,
-                                  onSubmit: (email, password, role) => context
-                                      .read<AuthenticationCubit>()
-                                      .register(
-                                        email: email,
-                                        password: password,
-                                        role: role,
+                                SizedBox(
+                                  height: 330,
+                                  child: TabBarView(
+                                    children: [
+                                      _AuthForm(
+                                        buttonLabel: text.signIn,
+                                        passwordLabel: text.password,
+                                        emailLabel: text.email,
+                                        helper: text.accountDemoDescription,
+                                        onSubmit: (email, password) => context
+                                            .read<AuthenticationCubit>()
+                                            .signIn(
+                                              email: email,
+                                              password: password,
+                                            ),
                                       ),
+                                      _AuthForm(
+                                        buttonLabel: text.createAccount,
+                                        passwordLabel: text.password,
+                                        emailLabel: text.email,
+                                        helper: text.accountDemoDescription,
+                                        onSubmit: (email, password) => context
+                                            .read<AuthenticationCubit>()
+                                            .register(
+                                              email: email,
+                                              password: password,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
@@ -79,13 +78,19 @@ final class AuthenticationPage extends StatelessWidget {
                         ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
-      ),
+          );
+    return BlocListener<AuthenticationCubit, AuthenticationState>(
+      listenWhen: (previous, current) => previous.session != current.session,
+      listener: (context, state) {
+        if (state.session != null && Navigator.of(context).canPop()) {
+          Navigator.of(context).pop();
+        }
+      },
+      child: page,
     );
   }
 }
@@ -103,14 +108,7 @@ final class _SignedInAccountPage extends StatelessWidget {
       AccountRole.student => text.student,
     };
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const AppIcon(kind: AppIconKind.right),
-        ),
-        title: Text(text.account),
-      ),
+      appBar: AppBar(title: Text(text.account)),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
@@ -199,7 +197,7 @@ final class _AuthForm extends StatefulWidget {
   final String passwordLabel;
   final String emailLabel;
   final String helper;
-  final void Function(String email, String password, AccountRole role) onSubmit;
+  final void Function(String email, String password) onSubmit;
 
   @override
   State<_AuthForm> createState() => _AuthFormState();
@@ -208,7 +206,7 @@ final class _AuthForm extends StatefulWidget {
 final class _AuthFormState extends State<_AuthForm> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  AccountRole _role = AccountRole.organizer;
+  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -218,71 +216,61 @@ final class _AuthFormState extends State<_AuthForm> {
   }
 
   @override
-  Widget build(
-    BuildContext context,
-  ) => BlocBuilder<AuthenticationCubit, AuthenticationState>(
-    builder: (context, state) => Padding(
-      padding: const EdgeInsets.only(top: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            keyboardType: TextInputType.emailAddress,
-            controller: _emailController,
-            decoration: InputDecoration(labelText: widget.emailLabel),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            obscureText: true,
-            controller: _passwordController,
-            decoration: InputDecoration(labelText: widget.passwordLabel),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            state.errorMessage == 'invalid_credentials'
-                ? AppLocalizations.of(context)!.invalidCredentials
-                : state.errorMessage == 'account_exists'
-                ? AppLocalizations.of(context)!.accountAlreadyExists
-                : widget.helper,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const Spacer(),
-          if (widget.buttonLabel == AppLocalizations.of(context)!.createAccount)
-            DropdownButtonFormField<AccountRole>(
-              initialValue: _role,
-              decoration: InputDecoration(
-                labelText: AppLocalizations.of(context)!.accountRole,
+  Widget build(BuildContext context) =>
+      BlocBuilder<AuthenticationCubit, AuthenticationState>(
+        builder: (context, state) => Padding(
+          padding: const EdgeInsets.only(top: 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                keyboardType: TextInputType.emailAddress,
+                controller: _emailController,
+                decoration: InputDecoration(labelText: widget.emailLabel),
               ),
-              items: [
-                DropdownMenuItem(
-                  value: AccountRole.organizer,
-                  child: Text(AppLocalizations.of(context)!.organizer),
-                ),
-                DropdownMenuItem(
-                  value: AccountRole.student,
-                  child: Text(AppLocalizations.of(context)!.student),
-                ),
-              ],
-              onChanged: (value) => setState(() {
-                if (value != null) _role = value;
-              }),
-            ),
-          if (widget.buttonLabel == AppLocalizations.of(context)!.createAccount)
-            const SizedBox(height: 12),
-          AppAction(
-            label: widget.buttonLabel,
-            onPressed: state.status == AuthenticationStatus.loading
-                ? null
-                : () => widget.onSubmit(
-                    _emailController.text,
-                    _passwordController.text,
-                    _role,
+              const SizedBox(height: 16),
+              TextField(
+                obscureText: _obscurePassword,
+                controller: _passwordController,
+                decoration: InputDecoration(
+                  labelText: widget.passwordLabel,
+                  suffixIcon: IconButton(
+                    tooltip: _obscurePassword
+                        ? AppLocalizations.of(context)!.showPassword
+                        : AppLocalizations.of(context)!.hidePassword,
+                    onPressed: () =>
+                        setState(() => _obscurePassword = !_obscurePassword),
+                    icon: Icon(
+                      _obscurePassword
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                    ),
                   ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                state.errorMessage == 'invalid_credentials'
+                    ? AppLocalizations.of(context)!.invalidCredentials
+                    : state.errorMessage == 'account_exists'
+                    ? AppLocalizations.of(context)!.accountAlreadyExists
+                    : widget.helper,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const Spacer(),
+              AppAction(
+                label: widget.buttonLabel,
+                onPressed: state.status == AuthenticationStatus.loading
+                    ? null
+                    : () => widget.onSubmit(
+                        _emailController.text,
+                        _passwordController.text,
+                      ),
+              ),
+            ],
           ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }

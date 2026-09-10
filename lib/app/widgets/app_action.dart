@@ -65,19 +65,28 @@ final class AppAction extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
+            child: Stack(
+              alignment: Alignment.center,
               children: [
-                if (icon != null) Icon(icon, color: style.$2, size: 16),
-                if (icon != null) const SizedBox(width: 8),
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: style.$2,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: icon == null ? 0 : 24,
+                  ),
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: style.$2,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
+                if (icon != null)
+                  PositionedDirectional(
+                    start: 0,
+                    child: Icon(icon, color: style.$2, size: 16),
+                  ),
               ],
             ),
           ),

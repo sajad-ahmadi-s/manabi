@@ -4,7 +4,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
-import '../../../app/widgets/app_icon.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
 import '../data/local_subscription_repository.dart';
 import '../models/quota_snapshot.dart';
@@ -45,14 +44,7 @@ final class _SubscriptionPageState extends State<SubscriptionPage> {
     final text = AppLocalizations.of(context)!;
     final quota = _quota;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(text.subscription),
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const AppIcon(kind: AppIconKind.right),
-        ),
-      ),
+      appBar: AppBar(title: Text(text.subscription)),
       body: quota == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(

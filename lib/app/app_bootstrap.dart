@@ -3,8 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../features/settings/cubit/settings_cubit.dart';
 import '../features/authentication/cubit/authentication_cubit.dart';
+import '../features/settings/models/app_color_scheme.dart';
+import '../features/settings/models/app_theme_mode.dart';
 import 'app.dart';
 import 'l10n/app_localizations.dart';
+import 'theme/app_theme.dart';
 
 final class AppBootstrap extends StatefulWidget {
   const AppBootstrap({
@@ -44,7 +47,10 @@ final class _AppBootstrapState extends State<AppBootstrap> {
       future: _ready,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const _SplashMaterialApp();
+          return _SplashMaterialApp(
+            colorScheme: widget.settingsCubit.state.colorScheme,
+            themeMode: widget.settingsCubit.state.themeMode,
+          );
         }
         return BlocProvider.value(
           value: widget.settingsCubit,
@@ -61,7 +67,13 @@ final class _AppBootstrapState extends State<AppBootstrap> {
 }
 
 final class _SplashMaterialApp extends StatelessWidget {
-  const _SplashMaterialApp();
+  const _SplashMaterialApp({
+    required this.colorScheme,
+    required this.themeMode,
+  });
+
+  final AppColorScheme colorScheme;
+  final AppThemeMode themeMode;
 
   @override
   Widget build(BuildContext context) {
@@ -70,10 +82,13 @@ final class _SplashMaterialApp extends StatelessWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('fa'),
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF9C4F67)),
-      ),
+      theme: AppTheme.light(colorScheme),
+      darkTheme: AppTheme.dark(colorScheme),
+      themeMode: switch (themeMode) {
+        AppThemeMode.system => ThemeMode.system,
+        AppThemeMode.light => ThemeMode.light,
+        AppThemeMode.dark => ThemeMode.dark,
+      },
       home: const _SplashPage(),
     );
   }

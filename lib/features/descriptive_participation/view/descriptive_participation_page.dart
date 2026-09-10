@@ -56,11 +56,6 @@ final class _DescriptiveParticipationPageState
     return Scaffold(
       appBar: AppBar(
         title: Text(text.descriptiveExam),
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const AppIcon(kind: AppIconKind.right),
-        ),
         actions: [
           _TimeBadge(label: text.demoTimer),
           const SizedBox(width: 16),

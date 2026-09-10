@@ -1,15 +1,21 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../exam_participation/data/local_attempt_repository.dart';
 import '../../../shared/local_exam_record.dart';
 import '../models/dashboard_exam.dart';
 import '../models/dashboard_summary.dart';
 import 'dashboard_repository.dart';
 
 final class LocalDashboardRepository implements DashboardRepository {
-  LocalDashboardRepository({required this.preferences, required this.ownerId});
+  LocalDashboardRepository({
+    required this.preferences,
+    required this.ownerId,
+    required this.canManageExams,
+  });
 
   final SharedPreferencesAsync preferences;
   final String ownerId;
+  final bool canManageExams;
 
   @override
   Future<DashboardSummary> readSummary() async {
@@ -31,15 +37,45 @@ final class LocalDashboardRepository implements DashboardRepository {
     final raw = await preferences.getString('local_exams.records');
     if (raw == null || raw.isEmpty) return [];
     final records = LocalExamRecordsMapper.fromJson(raw).records;
-    return records.where((value) => value.ownerId == ownerId).map((value) {
-      return DashboardExam(
-        id: value.id,
-        title: value.title,
-        status: DashboardExamStatus.draft,
-        participantCount: 0,
-        questionCount: value.questionCount,
-        scheduleLabel: value.scheduleLabel,
-      );
-    }).toList();
+    final completedExamIds = canManageExams
+        ? <String>{}
+        : await _readCompletedExamIds();
+    return records
+        .where((value) {
+          if (canManageExams) return value.ownerId == ownerId;
+          return value.published;
+        })
+        .map((value) {
+          return DashboardExam(
+            id: value.id,
+            ownerId: value.ownerId,
+            title: value.title,
+            status: completedExamIds.contains(value.id)
+                ? DashboardExamStatus.closed
+                : value.published
+                ? DashboardExamStatus.scheduled
+                : DashboardExamStatus.draft,
+            participantCount: 0,
+            questionCount: value.questionCount,
+            durationMinutes: value.durationMinutes,
+            scheduleLabel: value.scheduleLabel,
+            bookletFileId: value.bookletFileId,
+          );
+        })
+        .toList();
+  }
+
+  Future<Set<String>> _readCompletedExamIds() async {
+    final raw = await preferences.getString('local_attempts.records');
+    if (raw == null || raw.isEmpty) return {};
+    final records = LocalAttemptRecordsMapper.fromJson(raw).records;
+    return records
+        .where(
+          (value) =>
+              value.ownerId == ownerId &&
+              value.status == LocalAttemptStatus.submitted,
+        )
+        .map((value) => value.examId)
+        .toSet();
   }
 }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../features/settings/models/app_color_scheme.dart';
 import 'tokens/app_color_tokens.dart';
-import 'tokens/app_elevation_tokens.dart';
 import 'tokens/app_radius_tokens.dart';
 import 'tokens/app_typography_tokens.dart';
 
@@ -43,13 +42,17 @@ abstract final class AppTheme {
         displayColor: scheme.onSurface,
       ),
       cardTheme: CardThemeData(
-        elevation: AppElevationTokens.card,
+        elevation: 1,
+        shadowColor: scheme.shadow.withValues(alpha: .08),
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadiusTokens.medium),
+          borderRadius: BorderRadius.circular(AppRadiusTokens.large),
           side: BorderSide(color: scheme.outlineVariant),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surface,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadiusTokens.small),
         ),

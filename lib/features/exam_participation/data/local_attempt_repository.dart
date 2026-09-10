@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 part 'local_attempt_repository.mapper.dart';
 
+@MappableEnum()
 enum LocalAttemptStatus { inProgress, submitted, timedOut }
 
 @MappableClass()
@@ -21,7 +22,7 @@ final class LocalAttemptRecord with LocalAttemptRecordMappable {
   final String examId;
   final DateTime deadlineAt;
   final LocalAttemptStatus status;
-  final Map<int, int> answers;
+  final Map<String, int> answers;
 }
 
 @MappableClass()
@@ -111,7 +112,7 @@ final class LocalAttemptRepository implements AttemptRepository {
     _ensureWritable(current);
     final updated = _copyWithAnswers(current, {
       ...current.answers,
-      question: option,
+      '$question': option,
     });
     records[index] = updated;
     await _writeRecords(records);
@@ -172,7 +173,7 @@ final class LocalAttemptRepository implements AttemptRepository {
 
   LocalAttemptRecord _copyWithAnswers(
     LocalAttemptRecord value,
-    Map<int, int> answers,
+    Map<String, int> answers,
   ) => LocalAttemptRecord(
     id: value.id,
     ownerId: value.ownerId,

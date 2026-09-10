@@ -5,6 +5,8 @@ import 'package:shamsi_date/shamsi_date.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
+import '../../../app/widgets/app_pressable.dart';
+import '../../../app/widgets/app_surface.dart';
 
 final class ExamSchedulePage extends StatefulWidget {
   const ExamSchedulePage({super.key});
@@ -21,14 +23,7 @@ final class _ExamSchedulePageState extends State<ExamSchedulePage> {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(text.schedule),
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const AppIcon(kind: AppIconKind.right),
-        ),
-      ),
+      appBar: AppBar(title: Text(text.schedule)),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
@@ -116,16 +111,21 @@ final class _ScheduleChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Card(
-      child: ListTile(
-        onTap: onTap,
-        leading: CircleAvatar(
-          backgroundColor: colors.secondaryContainer,
-          child: AppIcon(kind: icon, color: colors.onSecondaryContainer),
+    return AppPressable(
+      onTap: onTap,
+      variant: AppPressableVariant.surface,
+      semanticLabel: label,
+      child: AppSurface(
+        padding: EdgeInsets.zero,
+        child: ListTile(
+          leading: CircleAvatar(
+            backgroundColor: colors.secondaryContainer,
+            child: AppIcon(kind: icon, color: colors.onSecondaryContainer),
+          ),
+          title: Text(label),
+          subtitle: Text(value),
+          trailing: const AppIcon(kind: AppIconKind.left),
         ),
-        title: Text(label),
-        subtitle: Text(value),
-        trailing: const AppIcon(kind: AppIconKind.left),
       ),
     );
   }

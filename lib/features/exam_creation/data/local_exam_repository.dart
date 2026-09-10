@@ -11,6 +11,7 @@ final class LocalExamDraft {
     required this.type,
     required this.questionCount,
     required this.durationMinutes,
+    this.published = false,
     this.bookletFileId,
     this.scheduleLabel,
   });
@@ -21,6 +22,7 @@ final class LocalExamDraft {
   final ExamCreationType type;
   final int questionCount;
   final int durationMinutes;
+  final bool published;
   final String? bookletFileId;
   final String? scheduleLabel;
 }
@@ -42,6 +44,11 @@ final class ExamQuotaExceededFailure extends ExamDraftFailure {
 abstract interface class ExamRepository {
   Future<LocalExamDraft> saveDraft(LocalExamDraft draft);
   Future<List<LocalExamDraft>> readForOwner(String ownerId);
+  Future<void> attachBooklet({
+    required String ownerId,
+    required String examId,
+    required String fileId,
+  });
 }
 
 final class LocalExamRepository implements ExamRepository {
@@ -58,17 +65,31 @@ final class LocalExamRepository implements ExamRepository {
       throw const InvalidExamDraftFailure();
     }
     final records = await _readRecords();
-    final record = _encode(draft);
-    final index = records.indexWhere((value) => value.id == draft.id);
+    final index = records.indexWhere(
+      (value) => value.id == draft.id && value.ownerId == draft.ownerId,
+    );
     if (index == -1 &&
         records.where((value) => value.ownerId == draft.ownerId).length >=
             await _examLimit(draft.ownerId)) {
       throw const ExamQuotaExceededFailure();
     }
     if (index == -1) {
-      records.add(record);
+      records.add(_encode(draft));
     } else {
-      records[index] = record;
+      final existing = records[index];
+      records[index] = _encode(
+        LocalExamDraft(
+          id: draft.id,
+          ownerId: draft.ownerId,
+          title: draft.title,
+          type: draft.type,
+          questionCount: draft.questionCount,
+          durationMinutes: draft.durationMinutes,
+          published: draft.published || existing.published,
+          bookletFileId: draft.bookletFileId ?? existing.bookletFileId,
+          scheduleLabel: draft.scheduleLabel ?? existing.scheduleLabel,
+        ),
+      );
     }
     await _preferences.setString(
       examsKey,
@@ -85,6 +106,35 @@ final class LocalExamRepository implements ExamRepository {
         .toList();
   }
 
+  @override
+  Future<void> attachBooklet({
+    required String ownerId,
+    required String examId,
+    required String fileId,
+  }) async {
+    final records = await _readRecords();
+    final index = records.indexWhere(
+      (value) => value.id == examId && value.ownerId == ownerId,
+    );
+    if (index < 0) return;
+    final current = records[index];
+    records[index] = LocalExamRecord(
+      id: current.id,
+      ownerId: current.ownerId,
+      title: current.title,
+      type: current.type,
+      questionCount: current.questionCount,
+      durationMinutes: current.durationMinutes,
+      published: current.published,
+      bookletFileId: fileId,
+      scheduleLabel: current.scheduleLabel,
+    );
+    await _preferences.setString(
+      examsKey,
+      LocalExamRecords(records: records).toJson(),
+    );
+  }
+
   Future<List<LocalExamRecord>> _readRecords() async {
     final raw = await _preferences.getString(examsKey);
     if (raw == null || raw.isEmpty) return [];
@@ -98,6 +148,7 @@ final class LocalExamRepository implements ExamRepository {
     type: draft.type.name,
     questionCount: draft.questionCount,
     durationMinutes: draft.durationMinutes,
+    published: draft.published,
     bookletFileId: draft.bookletFileId,
     scheduleLabel: draft.scheduleLabel,
   );
@@ -109,6 +160,7 @@ final class LocalExamRepository implements ExamRepository {
     type: ExamCreationType.values.byName(value.type),
     questionCount: value.questionCount,
     durationMinutes: value.durationMinutes,
+    published: value.published,
     bookletFileId: value.bookletFileId,
     scheduleLabel: value.scheduleLabel,
   );

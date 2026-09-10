@@ -5,14 +5,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
+import '../../../app/widgets/app_pressable.dart';
+import '../../../app/widgets/app_surface.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
 import '../data/local_answer_key_repository.dart';
 import '../data/local_file_storage_repository.dart';
+import '../cubit/exam_creation_cubit.dart';
 
 final class ExamContentPage extends StatefulWidget {
-  const ExamContentPage({super.key, required this.examId});
+  const ExamContentPage({
+    super.key,
+    required this.examId,
+    required this.questionCount,
+  });
 
   final String examId;
+  final int questionCount;
 
   @override
   State<ExamContentPage> createState() => _ExamContentPageState();
@@ -28,14 +36,7 @@ final class _ExamContentPageState extends State<ExamContentPage> {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(text.contentSetup),
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const AppIcon(kind: AppIconKind.right),
-        ),
-      ),
+      appBar: AppBar(title: Text(text.contentSetup)),
       body: LayoutBuilder(
         builder: (context, constraints) => Center(
           child: ConstrainedBox(
@@ -63,6 +64,7 @@ final class _ExamContentPageState extends State<ExamContentPage> {
                 Text(text.answerKeyDescription),
                 const SizedBox(height: 16),
                 _AnswerKeyGrid(
+                  questionCount: widget.questionCount,
                   answers: _answers,
                   onChanged: (question, option) =>
                       setState(() => _answers[question] = option),
@@ -93,6 +95,9 @@ final class _ExamContentPageState extends State<ExamContentPage> {
         SharedPreferencesAsync(),
       ).pickAndUploadPdf(ownerId: session.userId);
       if (!mounted) return;
+      if (file != null) {
+        context.read<ExamCreationCubit>().setBookletFileId(file.id);
+      }
       setState(() {
         _bookletAttached = file != null;
         _bookletName = file?.name;
@@ -140,36 +145,46 @@ final class _BookletCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
-    return Card(
-      child: ListTile(
-        onTap: onTap,
-        contentPadding: const EdgeInsetsDirectional.fromSTEB(20, 12, 16, 12),
-        leading: CircleAvatar(
-          backgroundColor: colors.primaryContainer,
-          child: AppIcon(
-            kind: attached ? AppIconKind.check : AppIconKind.upload,
-            color: colors.onPrimaryContainer,
+    return AppPressable(
+      onTap: onTap,
+      variant: AppPressableVariant.surface,
+      semanticLabel: attached ? text.bookletAttached : text.uploadBooklet,
+      child: AppSurface(
+        padding: EdgeInsets.zero,
+        child: ListTile(
+          contentPadding: const EdgeInsetsDirectional.fromSTEB(20, 12, 16, 12),
+          leading: CircleAvatar(
+            backgroundColor: colors.primaryContainer,
+            child: AppIcon(
+              kind: attached ? AppIconKind.check : AppIconKind.upload,
+              color: colors.onPrimaryContainer,
+            ),
           ),
+          title: Text(
+            uploading
+                ? text.uploading
+                : attached
+                ? text.bookletAttached
+                : text.uploadBooklet,
+          ),
+          subtitle: Text(
+            attached ? name ?? text.demoBookletName : text.bookletDescription,
+          ),
+          trailing: const AppIcon(kind: AppIconKind.left),
         ),
-        title: Text(
-          uploading
-              ? text.uploading
-              : attached
-              ? text.bookletAttached
-              : text.uploadBooklet,
-        ),
-        subtitle: Text(
-          attached ? name ?? text.demoBookletName : text.bookletDescription,
-        ),
-        trailing: const AppIcon(kind: AppIconKind.left),
       ),
     );
   }
 }
 
 final class _AnswerKeyGrid extends StatelessWidget {
-  const _AnswerKeyGrid({required this.answers, required this.onChanged});
+  const _AnswerKeyGrid({
+    required this.questionCount,
+    required this.answers,
+    required this.onChanged,
+  });
 
+  final int questionCount;
   final Map<int, int> answers;
   final void Function(int question, int option) onChanged;
 
@@ -181,7 +196,7 @@ final class _AnswerKeyGrid extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: List.generate(
-            6,
+            questionCount,
             (index) => _AnswerRow(
               question: index + 1,
               selectedOption: answers[index + 1],
