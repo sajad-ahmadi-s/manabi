@@ -286,4 +286,51 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get publishDemoMessage =>
       'Publishing will be connected to the backend later.';
+
+  @override
+  String get previewExam => 'Preview exam';
+
+  @override
+  String get demoTimer => '45:00';
+
+  @override
+  String get submitAttempt => 'Submit answers';
+
+  @override
+  String get submitAttemptDescription =>
+      'You will not be able to change answers after final submission. Continue?';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get questionBooklet => 'Question booklet';
+
+  @override
+  String get bookletPreviewDescription => 'Preview of the exam PDF';
+
+  @override
+  String get openBooklet => 'Open booklet';
+
+  @override
+  String get question => 'Question';
+
+  @override
+  String get demoQuestion =>
+      'Which option is the correct answer to this question?';
+
+  @override
+  String get demoOptionA => 'Option A';
+
+  @override
+  String get demoOptionB => 'Option B';
+
+  @override
+  String get demoOptionC => 'Option C';
+
+  @override
+  String get demoOptionD => 'Option D';
+
+  @override
+  String get questionNavigation => 'Question navigation';
 }

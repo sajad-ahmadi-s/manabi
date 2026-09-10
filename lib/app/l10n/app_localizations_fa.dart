@@ -284,4 +284,50 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get publishDemoMessage =>
       'انتشار آزمون در نسخه متصل به backend انجام می‌شود.';
+
+  @override
+  String get previewExam => 'پیش‌نمایش آزمون';
+
+  @override
+  String get demoTimer => '۴۵:۰۰';
+
+  @override
+  String get submitAttempt => 'ثبت نهایی پاسخ‌ها';
+
+  @override
+  String get submitAttemptDescription =>
+      'پس از ثبت نهایی، امکان تغییر پاسخ‌ها وجود نخواهد داشت. ادامه می‌دهید؟';
+
+  @override
+  String get confirm => 'تأیید';
+
+  @override
+  String get questionBooklet => 'دفترچه سؤال';
+
+  @override
+  String get bookletPreviewDescription => 'پیش‌نمایش فایل PDF آزمون';
+
+  @override
+  String get openBooklet => 'باز کردن دفترچه';
+
+  @override
+  String get question => 'سؤال';
+
+  @override
+  String get demoQuestion => 'کدام گزینه پاسخ درست این سؤال است؟';
+
+  @override
+  String get demoOptionA => 'گزینه الف';
+
+  @override
+  String get demoOptionB => 'گزینه ب';
+
+  @override
+  String get demoOptionC => 'گزینه ج';
+
+  @override
+  String get demoOptionD => 'گزینه د';
+
+  @override
+  String get questionNavigation => 'جابجایی بین سؤال‌ها';
 }

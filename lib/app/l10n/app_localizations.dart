@@ -631,6 +631,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Publishing will be connected to the backend later.'**
   String get publishDemoMessage;
+
+  /// No description provided for @previewExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview exam'**
+  String get previewExam;
+
+  /// No description provided for @demoTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'45:00'**
+  String get demoTimer;
+
+  /// No description provided for @submitAttempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit answers'**
+  String get submitAttempt;
+
+  /// No description provided for @submitAttemptDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You will not be able to change answers after final submission. Continue?'**
+  String get submitAttemptDescription;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @questionBooklet.
+  ///
+  /// In en, this message translates to:
+  /// **'Question booklet'**
+  String get questionBooklet;
+
+  /// No description provided for @bookletPreviewDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview of the exam PDF'**
+  String get bookletPreviewDescription;
+
+  /// No description provided for @openBooklet.
+  ///
+  /// In en, this message translates to:
+  /// **'Open booklet'**
+  String get openBooklet;
+
+  /// No description provided for @question.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get question;
+
+  /// No description provided for @demoQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Which option is the correct answer to this question?'**
+  String get demoQuestion;
+
+  /// No description provided for @demoOptionA.
+  ///
+  /// In en, this message translates to:
+  /// **'Option A'**
+  String get demoOptionA;
+
+  /// No description provided for @demoOptionB.
+  ///
+  /// In en, this message translates to:
+  /// **'Option B'**
+  String get demoOptionB;
+
+  /// No description provided for @demoOptionC.
+  ///
+  /// In en, this message translates to:
+  /// **'Option C'**
+  String get demoOptionC;
+
+  /// No description provided for @demoOptionD.
+  ///
+  /// In en, this message translates to:
+  /// **'Option D'**
+  String get demoOptionD;
+
+  /// No description provided for @questionNavigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Question navigation'**
+  String get questionNavigation;
 }
 
 class _AppLocalizationsDelegate

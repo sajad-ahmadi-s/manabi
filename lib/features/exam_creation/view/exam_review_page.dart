@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
+import '../../exam_participation/view/exam_participation_page.dart';
 
 final class ExamReviewPage extends StatelessWidget {
   const ExamReviewPage({super.key});
@@ -35,6 +36,17 @@ final class ExamReviewPage extends StatelessWidget {
                 label: text.publishExam,
                 icon: Icons.rocket_launch_rounded,
                 onPressed: () => _showDemoMessage(context),
+              ),
+              const SizedBox(height: 12),
+              AppAction(
+                label: text.previewExam,
+                variant: AppActionVariant.secondary,
+                icon: Icons.visibility_outlined,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ExamParticipationPage(),
+                  ),
+                ),
               ),
             ],
           ),
