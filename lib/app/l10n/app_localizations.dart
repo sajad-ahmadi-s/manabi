@@ -481,6 +481,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Build better exams, more simply'**
   String get splashTagline;
+
+  /// No description provided for @contentSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam content'**
+  String get contentSetup;
+
+  /// No description provided for @contentSetupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare the question booklet and correct answers for the exam.'**
+  String get contentSetupDescription;
+
+  /// No description provided for @uploadBooklet.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload question booklet'**
+  String get uploadBooklet;
+
+  /// No description provided for @bookletAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'Question booklet is ready'**
+  String get bookletAttached;
+
+  /// No description provided for @bookletDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a PDF to display to students.'**
+  String get bookletDescription;
+
+  /// No description provided for @demoBookletName.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam booklet (demo).pdf'**
+  String get demoBookletName;
+
+  /// No description provided for @answerKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer key'**
+  String get answerKey;
+
+  /// No description provided for @answerKeyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the correct option for each question.'**
+  String get answerKeyDescription;
+
+  /// No description provided for @optionA.
+  ///
+  /// In en, this message translates to:
+  /// **'A'**
+  String get optionA;
+
+  /// No description provided for @optionB.
+  ///
+  /// In en, this message translates to:
+  /// **'B'**
+  String get optionB;
+
+  /// No description provided for @optionC.
+  ///
+  /// In en, this message translates to:
+  /// **'C'**
+  String get optionC;
+
+  /// No description provided for @optionD.
+  ///
+  /// In en, this message translates to:
+  /// **'D'**
+  String get optionD;
+
+  /// No description provided for @saveContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Save content'**
+  String get saveContent;
+
+  /// No description provided for @reviewAndPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and publish'**
+  String get reviewAndPublish;
+
+  /// No description provided for @reviewAndPublishDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Review all details and prepare the exam for publication.'**
+  String get reviewAndPublishDescription;
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your exam is ready to review'**
+  String get reviewTitle;
+
+  /// No description provided for @reviewDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the exam information once before publishing.'**
+  String get reviewDescription;
+
+  /// No description provided for @readyToPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to publish'**
+  String get readyToPublish;
+
+  /// No description provided for @examDetailsReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam details are complete'**
+  String get examDetailsReady;
+
+  /// No description provided for @scheduleReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule is configured'**
+  String get scheduleReady;
+
+  /// No description provided for @bookletReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Question booklet is added'**
+  String get bookletReady;
+
+  /// No description provided for @answerKeyReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer key is ready'**
+  String get answerKeyReady;
+
+  /// No description provided for @demoExamName.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade 10 final mathematics'**
+  String get demoExamName;
+
+  /// No description provided for @publishExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish exam'**
+  String get publishExam;
+
+  /// No description provided for @publishDemoMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing will be connected to the backend later.'**
+  String get publishDemoMessage;
 }
 
 class _AppLocalizationsDelegate

@@ -206,4 +206,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splashTagline => 'Build better exams, more simply';
+
+  @override
+  String get contentSetup => 'Exam content';
+
+  @override
+  String get contentSetupDescription =>
+      'Prepare the question booklet and correct answers for the exam.';
+
+  @override
+  String get uploadBooklet => 'Upload question booklet';
+
+  @override
+  String get bookletAttached => 'Question booklet is ready';
+
+  @override
+  String get bookletDescription => 'Choose a PDF to display to students.';
+
+  @override
+  String get demoBookletName => 'Exam booklet (demo).pdf';
+
+  @override
+  String get answerKey => 'Answer key';
+
+  @override
+  String get answerKeyDescription =>
+      'Choose the correct option for each question.';
+
+  @override
+  String get optionA => 'A';
+
+  @override
+  String get optionB => 'B';
+
+  @override
+  String get optionC => 'C';
+
+  @override
+  String get optionD => 'D';
+
+  @override
+  String get saveContent => 'Save content';
+
+  @override
+  String get reviewAndPublish => 'Review and publish';
+
+  @override
+  String get reviewAndPublishDescription =>
+      'Review all details and prepare the exam for publication.';
+
+  @override
+  String get reviewTitle => 'Your exam is ready to review';
+
+  @override
+  String get reviewDescription =>
+      'Review the exam information once before publishing.';
+
+  @override
+  String get readyToPublish => 'Ready to publish';
+
+  @override
+  String get examDetailsReady => 'Exam details are complete';
+
+  @override
+  String get scheduleReady => 'Schedule is configured';
+
+  @override
+  String get bookletReady => 'Question booklet is added';
+
+  @override
+  String get answerKeyReady => 'Answer key is ready';
+
+  @override
+  String get demoExamName => 'Grade 10 final mathematics';
+
+  @override
+  String get publishExam => 'Publish exam';
+
+  @override
+  String get publishDemoMessage =>
+      'Publishing will be connected to the backend later.';
 }

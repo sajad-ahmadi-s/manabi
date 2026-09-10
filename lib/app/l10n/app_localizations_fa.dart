@@ -204,4 +204,84 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get splashTagline => 'آزمون‌های بهتر را ساده‌تر بسازید';
+
+  @override
+  String get contentSetup => 'محتوای آزمون';
+
+  @override
+  String get contentSetupDescription =>
+      'دفترچه سؤال و پاسخ‌های صحیح را برای آزمون آماده کنید.';
+
+  @override
+  String get uploadBooklet => 'بارگذاری دفترچه سؤال';
+
+  @override
+  String get bookletAttached => 'دفترچه سؤال آماده است';
+
+  @override
+  String get bookletDescription =>
+      'یک فایل PDF برای نمایش به دانش‌آموزان انتخاب کنید.';
+
+  @override
+  String get demoBookletName => 'دفترچه آزمون (نسخه نمایشی).pdf';
+
+  @override
+  String get answerKey => 'کلید پاسخ';
+
+  @override
+  String get answerKeyDescription => 'برای هر سؤال، گزینه صحیح را انتخاب کنید.';
+
+  @override
+  String get optionA => 'الف';
+
+  @override
+  String get optionB => 'ب';
+
+  @override
+  String get optionC => 'ج';
+
+  @override
+  String get optionD => 'د';
+
+  @override
+  String get saveContent => 'ذخیره محتوا';
+
+  @override
+  String get reviewAndPublish => 'بازبینی و انتشار';
+
+  @override
+  String get reviewAndPublishDescription =>
+      'همه جزئیات را بررسی کنید و آزمون را آماده انتشار کنید.';
+
+  @override
+  String get reviewTitle => 'آزمون شما آماده بررسی است';
+
+  @override
+  String get reviewDescription =>
+      'قبل از انتشار، اطلاعات آزمون را یک بار مرور کنید.';
+
+  @override
+  String get readyToPublish => 'آماده انتشار';
+
+  @override
+  String get examDetailsReady => 'مشخصات آزمون تکمیل شده است';
+
+  @override
+  String get scheduleReady => 'زمان‌بندی تنظیم شده است';
+
+  @override
+  String get bookletReady => 'دفترچه سؤال اضافه شده است';
+
+  @override
+  String get answerKeyReady => 'کلید پاسخ آماده است';
+
+  @override
+  String get demoExamName => 'آزمون نهایی ریاضی دهم';
+
+  @override
+  String get publishExam => 'انتشار آزمون';
+
+  @override
+  String get publishDemoMessage =>
+      'انتشار آزمون در نسخه متصل به backend انجام می‌شود.';
 }

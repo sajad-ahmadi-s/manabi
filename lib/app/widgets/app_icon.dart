@@ -97,7 +97,7 @@ final class AppIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SvgPicture.asset(
-      'assets/icons/${kind.name}.svg',
+      'assets/icons/${kind._assetName}.svg',
       width: size,
       height: size,
       fit: BoxFit.contain,
@@ -108,3 +108,15 @@ final class AppIcon extends StatelessWidget {
     );
   }
 }
+
+extension on AppIconKind {
+  String get _assetName {
+    if (this == AppIconKind.checkCirc) return 'check-circ';
+    return name.replaceAllMapped(
+      _upperCaseLetterPattern,
+      (match) => '-${match.group(0)!.toLowerCase()}',
+    );
+  }
+}
+
+final _upperCaseLetterPattern = RegExp('[A-Z]');

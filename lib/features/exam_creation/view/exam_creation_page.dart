@@ -7,6 +7,8 @@ import '../../../app/widgets/app_icon.dart';
 import '../../../app/widgets/app_select.dart';
 import '../cubit/exam_creation_cubit.dart';
 import '../models/exam_creation_type.dart';
+import 'exam_content_page.dart';
+import 'exam_review_page.dart';
 import 'exam_schedule_page.dart';
 
 final class ExamCreationPage extends StatelessWidget {
@@ -67,6 +69,22 @@ final class _ExamCreationView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 28),
+                _ContentCard(
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ExamContentPage(),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 28),
+                _ReviewCard(
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ExamReviewPage(),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 28),
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
                   child: AppAction(
@@ -88,6 +106,100 @@ final class _ExamCreationView extends StatelessWidget {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(text.draftSavedLocally)));
+  }
+}
+
+final class _ContentCard extends StatelessWidget {
+  const _ContentCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: colors.tertiaryContainer,
+                child: AppIcon(
+                  kind: AppIconKind.doc,
+                  color: colors.onTertiaryContainer,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      text.contentSetup,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(text.contentSetupDescription),
+                  ],
+                ),
+              ),
+              const AppIcon(kind: AppIconKind.left),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+final class _ReviewCard extends StatelessWidget {
+  const _ReviewCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: colors.primaryContainer,
+                child: AppIcon(
+                  kind: AppIconKind.checkCirc,
+                  color: colors.onPrimaryContainer,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      text.reviewAndPublish,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(text.reviewAndPublishDescription),
+                  ],
+                ),
+              ),
+              const AppIcon(kind: AppIconKind.left),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
