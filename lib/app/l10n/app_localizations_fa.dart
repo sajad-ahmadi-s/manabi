@@ -82,6 +82,175 @@ class AppLocalizationsFa extends AppLocalizations {
   String get appearance => 'نمایش';
 
   @override
+  String get account => 'حساب کاربری';
+
+  @override
+  String get accountTitle => 'به آزمون‌ساز خوش آمدید';
+
+  @override
+  String get accountDescription =>
+      'برای ساختن و مدیریت آزمون‌ها وارد حساب خود شوید.';
+
+  @override
+  String get signIn => 'ورود';
+
+  @override
+  String get createAccount => 'ساخت حساب';
+
+  @override
+  String get email => 'ایمیل';
+
+  @override
+  String get password => 'رمز عبور';
+
+  @override
+  String get accountDemoDescription =>
+      'اتصال حساب در مرحله بعد به backend متصل می‌شود.';
+
+  @override
+  String get accountDemoMessage => 'این بخش در نسخه نمایشی هنوز فعال نیست.';
+
+  @override
+  String get invalidCredentials => 'ایمیل یا رمز عبور نادرست است.';
+
+  @override
+  String get accountAlreadyExists => 'حسابی با این ایمیل وجود دارد.';
+
+  @override
+  String get accountRole => 'نوع حساب';
+
+  @override
+  String get organizer => 'برگزارکننده';
+
+  @override
+  String get student => 'دانش‌آموز';
+
+  @override
+  String get signedIn => 'شما وارد شده‌اید';
+
+  @override
+  String get signOut => 'خروج از حساب';
+
+  @override
+  String get descriptiveMarking => 'تصحیح تشریحی';
+
+  @override
+  String get descriptiveMarkingTitle => 'تصحیح پاسخ‌های تشریحی';
+
+  @override
+  String get descriptiveMarkingDescription =>
+      'پاسخ‌های دانش‌آموزان را بررسی کنید و نمره آن‌ها را ثبت کنید.';
+
+  @override
+  String get participant => 'شرکت‌کننده';
+
+  @override
+  String get demoParticipantOne => 'سارا احمدی';
+
+  @override
+  String get demoParticipantTwo => 'علی رضایی';
+
+  @override
+  String get scoreOutOfTwenty => 'نمره از ۲۰';
+
+  @override
+  String get feedback => 'بازخورد (اختیاری)';
+
+  @override
+  String get answerImagePreview => 'پیش‌نمایش پاسخ ارسالی';
+
+  @override
+  String get saveMark => 'ذخیره نمره';
+
+  @override
+  String get markSavedDemo => 'نمره در نسخه نمایشی ذخیره شد.';
+
+  @override
+  String get uploading => 'در حال بارگذاری...';
+
+  @override
+  String get invalidPdf => 'لطفاً یک فایل PDF معتبر انتخاب کنید.';
+
+  @override
+  String get fileTooLarge => 'حجم فایل نباید بیشتر از ۲۰ مگابایت باشد.';
+
+  @override
+  String get attemptDeadlinePassed => 'زمان این آزمون به پایان رسیده است.';
+
+  @override
+  String get answerKeySaved => 'کلید پاسخ در حافظه محلی ذخیره شد.';
+
+  @override
+  String get resultPending => 'نتیجه در انتظار انتشار است';
+
+  @override
+  String get resultPendingDescription =>
+      'پس از نهایی‌سازی توسط برگزارکننده، نتیجه برای دانش‌آموز قابل مشاهده خواهد بود.';
+
+  @override
+  String get finalizeResults => 'نهایی‌سازی و انتشار';
+
+  @override
+  String get invalidImage => 'لطفاً یک تصویر معتبر انتخاب کنید.';
+
+  @override
+  String get imageTooLarge => 'حجم تصویر نباید بیشتر از ۱۰ مگابایت باشد.';
+
+  @override
+  String get invalidScore => 'نمره باید بین ۰ تا ۲۰ باشد.';
+
+  @override
+  String get subscription => 'اشتراک و سهمیه';
+
+  @override
+  String get subscriptionTitle => 'اشتراک برگزارکننده';
+
+  @override
+  String get subscriptionDescription =>
+      'مصرف آزمون‌ها، شرکت‌کنندگان و فضای ذخیره‌سازی را مدیریت کنید.';
+
+  @override
+  String get activeExamsQuota => 'آزمون‌های فعال';
+
+  @override
+  String get participantsQuota => 'شرکت‌کنندگان';
+
+  @override
+  String get storageQuota => 'فضای ذخیره‌سازی';
+
+  @override
+  String get plan => 'طرح اشتراک';
+
+  @override
+  String get freePlan => 'رایگان';
+
+  @override
+  String get monthlyPlan => 'ماهانه';
+
+  @override
+  String get annualPlan => 'سالانه';
+
+  @override
+  String get savePlan => 'ذخیره طرح';
+
+  @override
+  String get examQuotaExceeded => 'سهمیه آزمون‌های این طرح تکمیل شده است.';
+
+  @override
+  String get invalidExamDraft => 'اطلاعات آزمون کامل و معتبر نیست.';
+
+  @override
+  String get storageQuotaExceeded =>
+      'سهمیه فضای ذخیره‌سازی این طرح تکمیل شده است.';
+
+  @override
+  String get accessDeniedTitle => 'دسترسی به این بخش ممکن نیست';
+
+  @override
+  String get accessDeniedDescription =>
+      'این حساب برای مدیریت آزمون‌ها مجوز لازم را ندارد.';
+
+  @override
   String get cancel => 'لغو';
 
   @override

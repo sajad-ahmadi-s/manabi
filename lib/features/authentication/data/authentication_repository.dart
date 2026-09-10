@@ -1,0 +1,149 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/account_role.dart';
+import '../models/auth_session.dart';
+
+sealed class AuthenticationFailure implements Exception {
+  const AuthenticationFailure(this.message);
+
+  final String message;
+}
+
+final class AccountAlreadyExistsFailure extends AuthenticationFailure {
+  const AccountAlreadyExistsFailure()
+    : super('An account with this email already exists.');
+}
+
+final class InvalidCredentialsFailure extends AuthenticationFailure {
+  const InvalidCredentialsFailure()
+    : super('The email or password is incorrect.');
+}
+
+final class SessionNotFoundFailure extends AuthenticationFailure {
+  const SessionNotFoundFailure()
+    : super('The local session is no longer valid.');
+}
+
+abstract interface class AuthenticationRepository {
+  Future<AuthSession?> restoreSession();
+  Future<AuthSession> signIn({required String email, required String password});
+  Future<AuthSession> register({
+    required String email,
+    required String password,
+    required AccountRole role,
+  });
+  Future<void> signOut();
+}
+
+final class LocalAuthenticationRepository implements AuthenticationRepository {
+  LocalAuthenticationRepository(this._preferences);
+
+  static const _usersKey = 'local_auth.users';
+  static const _sessionKey = 'local_auth.session';
+  final SharedPreferencesAsync _preferences;
+
+  @override
+  Future<AuthSession?> restoreSession() async {
+    final token = await _preferences.getString(_sessionKey);
+    if (token == null || token.isEmpty) return null;
+    final users = await _readUsers();
+    final user = users
+        .where((value) => value['sessionToken'] == token)
+        .firstOrNull;
+    if (user == null) {
+      await signOut();
+      return null;
+    }
+    return _sessionFromUser(user);
+  }
+
+  @override
+  Future<AuthSession> signIn({
+    required String email,
+    required String password,
+  }) async {
+    final normalizedEmail = _normalizeEmail(email);
+    final users = await _readUsers();
+    final user = users
+        .where((value) => value['email'] == normalizedEmail)
+        .firstOrNull;
+    if (user == null || user['passwordHash'] != _hash(password)) {
+      throw const InvalidCredentialsFailure();
+    }
+    final session = _sessionFromUser(user);
+    await _preferences.setString(_sessionKey, session.sessionToken);
+    return session;
+  }
+
+  @override
+  Future<AuthSession> register({
+    required String email,
+    required String password,
+    required AccountRole role,
+  }) async {
+    final normalizedEmail = _normalizeEmail(email);
+    final users = await _readUsers();
+    if (users.any((value) => value['email'] == normalizedEmail)) {
+      throw const AccountAlreadyExistsFailure();
+    }
+    final user = <String, String>{
+      'id': 'local-${DateTime.now().microsecondsSinceEpoch}',
+      'email': normalizedEmail,
+      'passwordHash': _hash(password),
+      'role': role.name,
+      'sessionToken': _newToken(),
+    };
+    users.add(user);
+    await _writeUsers(users);
+    await _preferences.setString(_sessionKey, user['sessionToken']!);
+    return _sessionFromUser(user);
+  }
+
+  @override
+  Future<void> signOut() => _preferences.remove(_sessionKey);
+
+  Future<List<Map<String, String>>> _readUsers() async {
+    final raw = await _preferences.getString(_usersKey);
+    if (raw == null || raw.isEmpty) return [];
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return [];
+    return decoded
+        .whereType<Map>()
+        .map(
+          (value) => value.map(
+            (key, item) => MapEntry(key.toString(), item.toString()),
+          ),
+        )
+        .toList();
+  }
+
+  Future<void> _writeUsers(List<Map<String, String>> users) =>
+      _preferences.setString(_usersKey, jsonEncode(users));
+
+  AuthSession _sessionFromUser(Map<String, String> user) => AuthSession(
+    userId: user['id']!,
+    email: user['email']!,
+    role: AccountRole.values.byName(user['role']!),
+    sessionToken: user['sessionToken']!,
+  );
+
+  String _normalizeEmail(String email) => email.trim().toLowerCase();
+
+  String _hash(String password) =>
+      sha256.convert(utf8.encode(password)).toString();
+
+  String _newToken() => base64UrlEncode(
+    utf8.encode(
+      '${DateTime.now().microsecondsSinceEpoch}:${_hash(_randomSeed())}',
+    ),
+  );
+
+  String _randomSeed() => DateTime.now().toIso8601String();
+}
+
+extension on Iterable<Map<String, String>> {
+  Map<String, String>? get firstOrNull => isEmpty ? null : first;
+}

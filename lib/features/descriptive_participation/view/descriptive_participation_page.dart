@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
+import '../../authentication/cubit/authentication_cubit.dart';
+import '../data/local_descriptive_repository.dart';
 
 final class DescriptiveParticipationPage extends StatefulWidget {
   const DescriptiveParticipationPage({super.key});
@@ -15,6 +19,36 @@ final class DescriptiveParticipationPage extends StatefulWidget {
 final class _DescriptiveParticipationPageState
     extends State<DescriptiveParticipationPage> {
   final List<String> _answerPages = [];
+  late final LocalDescriptiveRepository _repository;
+  String? _ownerId;
+  bool _loaded = false;
+  bool _submitted = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_loaded) return;
+    _loaded = true;
+    _repository = LocalDescriptiveRepository(SharedPreferencesAsync());
+    _ownerId = context.read<AuthenticationCubit>().state.session?.userId;
+    _restoreAttempt();
+  }
+
+  Future<void> _restoreAttempt() async {
+    final ownerId = _ownerId;
+    if (ownerId == null) return;
+    final attempt = await _repository.read(
+      ownerId: ownerId,
+      examId: 'descriptive-demo',
+    );
+    if (!mounted) return;
+    setState(() {
+      _answerPages
+        ..clear()
+        ..addAll(attempt.pages.map((page) => page.name));
+      _submitted = attempt.submitted;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,25 +83,74 @@ final class _DescriptiveParticipationPageState
               const SizedBox(height: 24),
               _AnswerPagesCard(
                 pages: _answerPages,
-                onAddPage: () => setState(
-                  () => _answerPages.add('page-${_answerPages.length + 1}'),
-                ),
-                onRemovePage: (index) =>
-                    setState(() => _answerPages.removeAt(index)),
+                onAddPage: _addPage,
+                onRemovePage: _removePage,
               ),
               const SizedBox(height: 24),
               AppAction(
                 label: text.submitDescriptiveAnswers,
                 icon: Icons.check_rounded,
-                onPressed: _answerPages.isEmpty
-                    ? null
-                    : () => _showSubmittedMessage(context),
+                onPressed: _answerPages.isEmpty || _submitted ? null : _submit,
               ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _addPage() async {
+    final ownerId = _ownerId;
+    if (ownerId == null || _submitted) return;
+    try {
+      final attempt = await _repository.pickAndAddImage(
+        ownerId: ownerId,
+        examId: 'descriptive-demo',
+      );
+      if (!mounted || attempt == null) return;
+      setState(() {
+        _answerPages
+          ..clear()
+          ..addAll(attempt.pages.map((page) => page.name));
+      });
+    } on DescriptiveStorageFailure catch (error) {
+      if (!mounted) return;
+      final text = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error.code == 'image_too_large'
+                ? text.imageTooLarge
+                : text.invalidImage,
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _removePage(int index) async {
+    final ownerId = _ownerId;
+    if (ownerId == null || _submitted) return;
+    final attempt = await _repository.removeImage(
+      ownerId: ownerId,
+      examId: 'descriptive-demo',
+      index: index,
+    );
+    if (!mounted) return;
+    setState(() {
+      _answerPages
+        ..clear()
+        ..addAll(attempt.pages.map((page) => page.name));
+    });
+  }
+
+  Future<void> _submit() async {
+    final ownerId = _ownerId;
+    if (ownerId == null) return;
+    await _repository.submit(ownerId: ownerId, examId: 'descriptive-demo');
+    if (!mounted) return;
+    setState(() => _submitted = true);
+    _showSubmittedMessage(context);
   }
 
   void _showSubmittedMessage(BuildContext context) {

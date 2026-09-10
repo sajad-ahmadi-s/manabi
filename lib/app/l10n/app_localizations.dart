@@ -242,6 +242,330 @@ abstract class AppLocalizations {
   /// **'Appearance'**
   String get appearance;
 
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Azmoon Saz'**
+  String get accountTitle;
+
+  /// No description provided for @accountDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to create and manage your exams.'**
+  String get accountDescription;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccount;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @accountDemoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Account connection will be added with the backend phase.'**
+  String get accountDemoDescription;
+
+  /// No description provided for @accountDemoMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Account access is not active in this demo yet.'**
+  String get accountDemoMessage;
+
+  /// No description provided for @invalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'The email or password is incorrect.'**
+  String get invalidCredentials;
+
+  /// No description provided for @accountAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists.'**
+  String get accountAlreadyExists;
+
+  /// No description provided for @accountRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Account type'**
+  String get accountRole;
+
+  /// No description provided for @organizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Organizer'**
+  String get organizer;
+
+  /// No description provided for @student.
+  ///
+  /// In en, this message translates to:
+  /// **'Student'**
+  String get student;
+
+  /// No description provided for @signedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed in'**
+  String get signedIn;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @descriptiveMarking.
+  ///
+  /// In en, this message translates to:
+  /// **'Descriptive marking'**
+  String get descriptiveMarking;
+
+  /// No description provided for @descriptiveMarkingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark descriptive answers'**
+  String get descriptiveMarkingTitle;
+
+  /// No description provided for @descriptiveMarkingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Review student answers and record their scores.'**
+  String get descriptiveMarkingDescription;
+
+  /// No description provided for @participant.
+  ///
+  /// In en, this message translates to:
+  /// **'Participant'**
+  String get participant;
+
+  /// No description provided for @demoParticipantOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Sara Ahmadi'**
+  String get demoParticipantOne;
+
+  /// No description provided for @demoParticipantTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Ali Rezaei'**
+  String get demoParticipantTwo;
+
+  /// No description provided for @scoreOutOfTwenty.
+  ///
+  /// In en, this message translates to:
+  /// **'Score out of 20'**
+  String get scoreOutOfTwenty;
+
+  /// No description provided for @feedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback (optional)'**
+  String get feedback;
+
+  /// No description provided for @answerImagePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted answer preview'**
+  String get answerImagePreview;
+
+  /// No description provided for @saveMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Save mark'**
+  String get saveMark;
+
+  /// No description provided for @markSavedDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'The mark was saved in this demo version.'**
+  String get markSavedDemo;
+
+  /// No description provided for @uploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading...'**
+  String get uploading;
+
+  /// No description provided for @invalidPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a valid PDF file.'**
+  String get invalidPdf;
+
+  /// No description provided for @fileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file must be 20 MB or smaller.'**
+  String get fileTooLarge;
+
+  /// No description provided for @attemptDeadlinePassed.
+  ///
+  /// In en, this message translates to:
+  /// **'The exam deadline has passed.'**
+  String get attemptDeadlinePassed;
+
+  /// No description provided for @answerKeySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The answer key was saved locally.'**
+  String get answerKeySaved;
+
+  /// No description provided for @resultPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Result is pending release'**
+  String get resultPending;
+
+  /// No description provided for @resultPendingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The result becomes visible to the student after organizer finalization.'**
+  String get resultPendingDescription;
+
+  /// No description provided for @finalizeResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Finalize and release'**
+  String get finalizeResults;
+
+  /// No description provided for @invalidImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a valid image file.'**
+  String get invalidImage;
+
+  /// No description provided for @imageTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The image must be 10 MB or smaller.'**
+  String get imageTooLarge;
+
+  /// No description provided for @invalidScore.
+  ///
+  /// In en, this message translates to:
+  /// **'The score must be between 0 and 20.'**
+  String get invalidScore;
+
+  /// No description provided for @subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription and quotas'**
+  String get subscription;
+
+  /// No description provided for @subscriptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Organizer subscription'**
+  String get subscriptionTitle;
+
+  /// No description provided for @subscriptionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage exam, participant, and storage usage.'**
+  String get subscriptionDescription;
+
+  /// No description provided for @activeExamsQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Active exams'**
+  String get activeExamsQuota;
+
+  /// No description provided for @participantsQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Participants'**
+  String get participantsQuota;
+
+  /// No description provided for @storageQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get storageQuota;
+
+  /// No description provided for @plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription plan'**
+  String get plan;
+
+  /// No description provided for @freePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get freePlan;
+
+  /// No description provided for @monthlyPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get monthlyPlan;
+
+  /// No description provided for @annualPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual'**
+  String get annualPlan;
+
+  /// No description provided for @savePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Save plan'**
+  String get savePlan;
+
+  /// No description provided for @examQuotaExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan\'s exam quota has been reached.'**
+  String get examQuotaExceeded;
+
+  /// No description provided for @invalidExamDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'The exam information is incomplete or invalid.'**
+  String get invalidExamDraft;
+
+  /// No description provided for @storageQuotaExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan\'s storage quota has been reached.'**
+  String get storageQuotaExceeded;
+
+  /// No description provided for @accessDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Access is not available'**
+  String get accessDeniedTitle;
+
+  /// No description provided for @accessDeniedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This account does not have permission to manage exams.'**
+  String get accessDeniedDescription;
+
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:

@@ -1,0 +1,78 @@
+import 'package:dart_mappable/dart_mappable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../data/authentication_repository.dart';
+import '../models/account_role.dart';
+import '../models/auth_session.dart';
+
+part 'authentication_state.dart';
+part 'authentication_cubit.mapper.dart';
+
+final class AuthenticationCubit extends Cubit<AuthenticationState> {
+  AuthenticationCubit(this._repository) : super(const AuthenticationState());
+
+  final AuthenticationRepository _repository;
+
+  Future<void> restoreSession() async {
+    emit(
+      state.copyWith(status: AuthenticationStatus.loading, errorMessage: null),
+    );
+    try {
+      final session = await _repository.restoreSession();
+      emit(
+        state.copyWith(status: AuthenticationStatus.success, session: session),
+      );
+    } on AuthenticationFailure catch (error) {
+      emit(
+        state.copyWith(
+          status: AuthenticationStatus.error,
+          errorMessage: _errorCode(error),
+        ),
+      );
+    }
+  }
+
+  Future<void> signIn({required String email, required String password}) async {
+    await _run(() => _repository.signIn(email: email, password: password));
+  }
+
+  Future<void> register({
+    required String email,
+    required String password,
+    required AccountRole role,
+  }) async {
+    await _run(
+      () => _repository.register(email: email, password: password, role: role),
+    );
+  }
+
+  Future<void> signOut() async {
+    await _repository.signOut();
+    emit(state.copyWith(session: null, status: AuthenticationStatus.success));
+  }
+
+  Future<void> _run(Future<AuthSession> Function() action) async {
+    emit(
+      state.copyWith(status: AuthenticationStatus.loading, errorMessage: null),
+    );
+    try {
+      final session = await action();
+      emit(
+        state.copyWith(status: AuthenticationStatus.success, session: session),
+      );
+    } on AuthenticationFailure catch (error) {
+      emit(
+        state.copyWith(
+          status: AuthenticationStatus.error,
+          errorMessage: _errorCode(error),
+        ),
+      );
+    }
+  }
+
+  String _errorCode(AuthenticationFailure error) => switch (error) {
+    AccountAlreadyExistsFailure() => 'account_exists',
+    InvalidCredentialsFailure() => 'invalid_credentials',
+    SessionNotFoundFailure() => 'session_missing',
+  };
+}

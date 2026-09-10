@@ -5,6 +5,9 @@ import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
 import '../../settings/view/settings_page.dart';
+import '../../authentication/view/authentication_page.dart';
+import '../../descriptive_marking/view/descriptive_marking_page.dart';
+import '../../subscription/view/subscription_page.dart';
 import '../../exam_creation/view/exam_creation_page.dart';
 import '../cubit/dashboard_cubit.dart';
 import '../models/dashboard_exam.dart';
@@ -20,6 +23,31 @@ final class DashboardPage extends StatelessWidget {
       appBar: AppBar(
         title: Text(text.dashboard),
         actions: [
+          IconButton(
+            tooltip: text.subscription,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SubscriptionPage()),
+            ),
+            icon: const AppIcon(kind: AppIconKind.wallet),
+          ),
+          IconButton(
+            tooltip: text.descriptiveMarking,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const DescriptiveMarkingPage(),
+              ),
+            ),
+            icon: const AppIcon(kind: AppIconKind.pencil),
+          ),
+          IconButton(
+            tooltip: text.account,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const AuthenticationPage(),
+              ),
+            ),
+            icon: const AppIcon(kind: AppIconKind.user),
+          ),
           IconButton(
             tooltip: text.settings,
             onPressed: () => Navigator.of(context).push(

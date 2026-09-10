@@ -83,6 +83,177 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearance => 'Appearance';
 
   @override
+  String get account => 'Account';
+
+  @override
+  String get accountTitle => 'Welcome to Azmoon Saz';
+
+  @override
+  String get accountDescription => 'Sign in to create and manage your exams.';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get createAccount => 'Create account';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get accountDemoDescription =>
+      'Account connection will be added with the backend phase.';
+
+  @override
+  String get accountDemoMessage =>
+      'Account access is not active in this demo yet.';
+
+  @override
+  String get invalidCredentials => 'The email or password is incorrect.';
+
+  @override
+  String get accountAlreadyExists =>
+      'An account with this email already exists.';
+
+  @override
+  String get accountRole => 'Account type';
+
+  @override
+  String get organizer => 'Organizer';
+
+  @override
+  String get student => 'Student';
+
+  @override
+  String get signedIn => 'You are signed in';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get descriptiveMarking => 'Descriptive marking';
+
+  @override
+  String get descriptiveMarkingTitle => 'Mark descriptive answers';
+
+  @override
+  String get descriptiveMarkingDescription =>
+      'Review student answers and record their scores.';
+
+  @override
+  String get participant => 'Participant';
+
+  @override
+  String get demoParticipantOne => 'Sara Ahmadi';
+
+  @override
+  String get demoParticipantTwo => 'Ali Rezaei';
+
+  @override
+  String get scoreOutOfTwenty => 'Score out of 20';
+
+  @override
+  String get feedback => 'Feedback (optional)';
+
+  @override
+  String get answerImagePreview => 'Submitted answer preview';
+
+  @override
+  String get saveMark => 'Save mark';
+
+  @override
+  String get markSavedDemo => 'The mark was saved in this demo version.';
+
+  @override
+  String get uploading => 'Uploading...';
+
+  @override
+  String get invalidPdf => 'Choose a valid PDF file.';
+
+  @override
+  String get fileTooLarge => 'The file must be 20 MB or smaller.';
+
+  @override
+  String get attemptDeadlinePassed => 'The exam deadline has passed.';
+
+  @override
+  String get answerKeySaved => 'The answer key was saved locally.';
+
+  @override
+  String get resultPending => 'Result is pending release';
+
+  @override
+  String get resultPendingDescription =>
+      'The result becomes visible to the student after organizer finalization.';
+
+  @override
+  String get finalizeResults => 'Finalize and release';
+
+  @override
+  String get invalidImage => 'Choose a valid image file.';
+
+  @override
+  String get imageTooLarge => 'The image must be 10 MB or smaller.';
+
+  @override
+  String get invalidScore => 'The score must be between 0 and 20.';
+
+  @override
+  String get subscription => 'Subscription and quotas';
+
+  @override
+  String get subscriptionTitle => 'Organizer subscription';
+
+  @override
+  String get subscriptionDescription =>
+      'Manage exam, participant, and storage usage.';
+
+  @override
+  String get activeExamsQuota => 'Active exams';
+
+  @override
+  String get participantsQuota => 'Participants';
+
+  @override
+  String get storageQuota => 'Storage';
+
+  @override
+  String get plan => 'Subscription plan';
+
+  @override
+  String get freePlan => 'Free';
+
+  @override
+  String get monthlyPlan => 'Monthly';
+
+  @override
+  String get annualPlan => 'Annual';
+
+  @override
+  String get savePlan => 'Save plan';
+
+  @override
+  String get examQuotaExceeded => 'This plan\'s exam quota has been reached.';
+
+  @override
+  String get invalidExamDraft =>
+      'The exam information is incomplete or invalid.';
+
+  @override
+  String get storageQuotaExceeded =>
+      'This plan\'s storage quota has been reached.';
+
+  @override
+  String get accessDeniedTitle => 'Access is not available';
+
+  @override
+  String get accessDeniedDescription =>
+      'This account does not have permission to manage exams.';
+
+  @override
   String get cancel => 'Cancel';
 
   @override

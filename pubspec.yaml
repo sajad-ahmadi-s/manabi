@@ -40,6 +40,8 @@ dependencies:
   flutter_jalali_date_picker: ^2.2.5
   shamsi_date: ^1.1.1
   shared_preferences: ^2.5.3
+  crypto: ^3.0.6
+  file_picker: ^8.1.7
 
 dev_dependencies:
   flutter_test:

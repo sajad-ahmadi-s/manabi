@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
+import '../../authentication/cubit/authentication_cubit.dart';
+import '../data/local_answer_key_repository.dart';
+import '../data/local_file_storage_repository.dart';
 
 final class ExamContentPage extends StatefulWidget {
-  const ExamContentPage({super.key});
+  const ExamContentPage({super.key, required this.examId});
+
+  final String examId;
 
   @override
   State<ExamContentPage> createState() => _ExamContentPageState();
@@ -13,6 +20,8 @@ final class ExamContentPage extends StatefulWidget {
 
 final class _ExamContentPageState extends State<ExamContentPage> {
   bool _bookletAttached = false;
+  String? _bookletName;
+  bool _uploading = false;
   final Map<int, int> _answers = {};
 
   @override
@@ -41,7 +50,9 @@ final class _ExamContentPageState extends State<ExamContentPage> {
                 const SizedBox(height: 24),
                 _BookletCard(
                   attached: _bookletAttached,
-                  onTap: () => setState(() => _bookletAttached = true),
+                  name: _bookletName,
+                  uploading: _uploading,
+                  onTap: _uploadBooklet,
                 ),
                 const SizedBox(height: 28),
                 Text(
@@ -62,7 +73,7 @@ final class _ExamContentPageState extends State<ExamContentPage> {
                   child: AppAction(
                     label: text.saveContent,
                     icon: Icons.check_rounded,
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: _saveContent,
                   ),
                 ),
               ],
@@ -72,12 +83,57 @@ final class _ExamContentPageState extends State<ExamContentPage> {
       ),
     );
   }
+
+  Future<void> _uploadBooklet() async {
+    final session = context.read<AuthenticationCubit>().state.session;
+    if (session == null) return;
+    setState(() => _uploading = true);
+    try {
+      final file = await LocalFileStorageRepository(
+        SharedPreferencesAsync(),
+      ).pickAndUploadPdf(ownerId: session.userId);
+      if (!mounted) return;
+      setState(() {
+        _bookletAttached = file != null;
+        _bookletName = file?.name;
+        _uploading = false;
+      });
+    } on FileStorageFailure catch (error) {
+      if (!mounted) return;
+      setState(() => _uploading = false);
+      final text = AppLocalizations.of(context)!;
+      final message = switch (error.code) {
+        'file_too_large' => text.fileTooLarge,
+        'storage_quota_exceeded' => text.storageQuotaExceeded,
+        _ => text.invalidPdf,
+      };
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  Future<void> _saveContent() async {
+    final session = context.read<AuthenticationCubit>().state.session;
+    if (session == null) return;
+    await LocalAnswerKeyRepository(
+      SharedPreferencesAsync(),
+    ).save(ownerId: session.userId, examId: widget.examId, answers: _answers);
+    if (mounted) Navigator.of(context).pop();
+  }
 }
 
 final class _BookletCard extends StatelessWidget {
-  const _BookletCard({required this.attached, required this.onTap});
+  const _BookletCard({
+    required this.attached,
+    required this.name,
+    required this.uploading,
+    required this.onTap,
+  });
 
   final bool attached;
+  final String? name;
+  final bool uploading;
   final VoidCallback onTap;
 
   @override
@@ -95,9 +151,15 @@ final class _BookletCard extends StatelessWidget {
             color: colors.onPrimaryContainer,
           ),
         ),
-        title: Text(attached ? text.bookletAttached : text.uploadBooklet),
+        title: Text(
+          uploading
+              ? text.uploading
+              : attached
+              ? text.bookletAttached
+              : text.uploadBooklet,
+        ),
         subtitle: Text(
-          attached ? text.demoBookletName : text.bookletDescription,
+          attached ? name ?? text.demoBookletName : text.bookletDescription,
         ),
         trailing: const AppIcon(kind: AppIconKind.left),
       ),

@@ -1,0 +1,139 @@
+import 'dart:convert';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/stored_file.dart';
+
+sealed class FileStorageFailure implements Exception {
+  const FileStorageFailure(this.code);
+
+  final String code;
+}
+
+final class InvalidPdfFailure extends FileStorageFailure {
+  const InvalidPdfFailure() : super('invalid_pdf');
+}
+
+final class FileTooLargeFailure extends FileStorageFailure {
+  const FileTooLargeFailure() : super('file_too_large');
+}
+
+final class FileAccessDeniedFailure extends FileStorageFailure {
+  const FileAccessDeniedFailure() : super('file_access_denied');
+}
+
+final class StorageQuotaExceededFailure extends FileStorageFailure {
+  const StorageQuotaExceededFailure() : super('storage_quota_exceeded');
+}
+
+abstract interface class FileStorageRepository {
+  Future<StoredFile?> pickAndUploadPdf({required String ownerId});
+  Future<StoredFile?> readForOwner({
+    required String ownerId,
+    required String fileId,
+  });
+}
+
+final class LocalFileStorageRepository implements FileStorageRepository {
+  LocalFileStorageRepository(this._preferences);
+
+  static const _filesKey = 'local_storage.files';
+  static const _maxPdfBytes = 20 * 1024 * 1024;
+  final SharedPreferencesAsync _preferences;
+
+  @override
+  Future<StoredFile?> pickAndUploadPdf({required String ownerId}) async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf'],
+      withData: true,
+    );
+    if (result == null || result.files.isEmpty) return null;
+    final file = result.files.single;
+    if (!file.name.toLowerCase().endsWith('.pdf')) {
+      throw const InvalidPdfFailure();
+    }
+    if (file.size > _maxPdfBytes) throw const FileTooLargeFailure();
+    final bytes = file.bytes;
+    if (bytes == null ||
+        bytes.length < 4 ||
+        String.fromCharCodes(bytes.take(4)) != '%PDF') {
+      throw const InvalidPdfFailure();
+    }
+    final stored = StoredFile(
+      id: 'file-${DateTime.now().microsecondsSinceEpoch}',
+      ownerId: ownerId,
+      name: file.name,
+      mimeType: 'application/pdf',
+      sizeBytes: file.size,
+    );
+    final files = await _readFiles();
+    final usedBytes = files.fold<int>(
+      0,
+      (sum, value) => sum + (int.tryParse(value['sizeBytes'] ?? '') ?? 0),
+    );
+    if (usedBytes + stored.sizeBytes > await _storageLimit(ownerId)) {
+      throw const StorageQuotaExceededFailure();
+    }
+    files.add({
+      'id': stored.id,
+      'ownerId': stored.ownerId,
+      'name': stored.name,
+      'mimeType': stored.mimeType,
+      'sizeBytes': '${stored.sizeBytes}',
+      'content': base64Encode(bytes),
+    });
+    await _preferences.setString(_filesKey, jsonEncode(files));
+    return stored;
+  }
+
+  @override
+  Future<StoredFile?> readForOwner({
+    required String ownerId,
+    required String fileId,
+  }) async {
+    final file = (await _readFiles())
+        .where((value) => value['id'] == fileId)
+        .firstOrNull;
+    if (file == null) return null;
+    if (file['ownerId'] != ownerId) throw const FileAccessDeniedFailure();
+    return _toStoredFile(file);
+  }
+
+  Future<List<Map<String, String>>> _readFiles() async {
+    final raw = await _preferences.getString(_filesKey);
+    if (raw == null || raw.isEmpty) return [];
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return [];
+    return decoded
+        .whereType<Map>()
+        .map(
+          (value) => value.map(
+            (key, item) => MapEntry(key.toString(), item.toString()),
+          ),
+        )
+        .toList();
+  }
+
+  StoredFile _toStoredFile(Map<String, String> value) => StoredFile(
+    id: value['id']!,
+    ownerId: value['ownerId']!,
+    name: value['name']!,
+    mimeType: value['mimeType']!,
+    sizeBytes: int.parse(value['sizeBytes']!),
+  );
+
+  Future<int> _storageLimit(String ownerId) async {
+    final plan = await _preferences.getString('subscription.$ownerId.plan');
+    return switch (plan) {
+      'monthly' => 500 * 1024 * 1024,
+      'annual' => 2 * 1024 * 1024 * 1024,
+      _ => 100 * 1024 * 1024,
+    };
+  }
+}
+
+extension on Iterable<Map<String, String>> {
+  Map<String, String>? get firstOrNull => isEmpty ? null : first;
+}

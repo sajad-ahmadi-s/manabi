@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../features/settings/cubit/settings_cubit.dart';
+import '../features/authentication/cubit/authentication_cubit.dart';
 import 'app.dart';
 import 'l10n/app_localizations.dart';
 
@@ -9,11 +10,15 @@ final class AppBootstrap extends StatefulWidget {
   const AppBootstrap({
     required this.settingsCubit,
     required this.settingsReady,
+    required this.authenticationCubit,
+    required this.authenticationReady,
     super.key,
   });
 
   final SettingsCubit settingsCubit;
   final Future<void> settingsReady;
+  final AuthenticationCubit authenticationCubit;
+  final Future<void> authenticationReady;
 
   @override
   State<AppBootstrap> createState() => _AppBootstrapState();
@@ -24,7 +29,10 @@ final class _AppBootstrapState extends State<AppBootstrap> {
 
   Future<void> _prepare() async {
     try {
-      await widget.settingsReady.timeout(const Duration(seconds: 8));
+      await Future.wait([
+        widget.settingsReady,
+        widget.authenticationReady,
+      ]).timeout(const Duration(seconds: 8));
     } on Object catch (error) {
       debugPrint('App bootstrap continued before settings finished: $error');
     }
@@ -40,7 +48,12 @@ final class _AppBootstrapState extends State<AppBootstrap> {
         }
         return BlocProvider.value(
           value: widget.settingsCubit,
-          child: const AzmoonSazApp(),
+          child: BlocProvider.value(
+            value: widget.authenticationCubit,
+            child: AzmoonSazApp(
+              authenticationCubit: widget.authenticationCubit,
+            ),
+          ),
         );
       },
     );

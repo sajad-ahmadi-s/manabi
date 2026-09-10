@@ -22,6 +22,13 @@ class ExamCreationStateMapper extends ClassMapperBase<ExamCreationState> {
   @override
   final String id = 'ExamCreationState';
 
+  static String _$id(ExamCreationState v) => v.id;
+  static const Field<ExamCreationState, String> _f$id = Field(
+    'id',
+    _$id,
+    opt: true,
+    def: 'draft-new',
+  );
   static String _$title(ExamCreationState v) => v.title;
   static const Field<ExamCreationState, String> _f$title = Field(
     'title',
@@ -53,6 +60,7 @@ class ExamCreationStateMapper extends ClassMapperBase<ExamCreationState> {
 
   @override
   final MappableFields<ExamCreationState> fields = const {
+    #id: _f$id,
     #title: _f$title,
     #type: _f$type,
     #questionCount: _f$questionCount,
@@ -61,6 +69,7 @@ class ExamCreationStateMapper extends ClassMapperBase<ExamCreationState> {
 
   static ExamCreationState _instantiate(DecodingData data) {
     return ExamCreationState(
+      id: data.dec(_f$id),
       title: data.dec(_f$title),
       type: data.dec(_f$type),
       questionCount: data.dec(_f$questionCount),
@@ -140,6 +149,7 @@ abstract class ExamCreationStateCopyWith<
 >
     implements ClassCopyWith<$R, $In, $Out> {
   $R call({
+    String? id,
     String? title,
     ExamCreationType? type,
     int? questionCount,
@@ -160,12 +170,14 @@ class _ExamCreationStateCopyWithImpl<$R, $Out>
       ExamCreationStateMapper.ensureInitialized();
   @override
   $R call({
+    String? id,
     String? title,
     ExamCreationType? type,
     int? questionCount,
     int? durationMinutes,
   }) => $apply(
     FieldCopyWithData({
+      if (id != null) #id: id,
       if (title != null) #title: title,
       if (type != null) #type: type,
       if (questionCount != null) #questionCount: questionCount,
@@ -174,6 +186,7 @@ class _ExamCreationStateCopyWithImpl<$R, $Out>
   );
   @override
   ExamCreationState $make(CopyWithData data) => ExamCreationState(
+    id: data.get(#id, or: $value.id),
     title: data.get(#title, or: $value.title),
     type: data.get(#type, or: $value.type),
     questionCount: data.get(#questionCount, or: $value.questionCount),

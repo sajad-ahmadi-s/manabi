@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
 import '../../../app/widgets/app_select.dart';
+import '../../authentication/cubit/authentication_cubit.dart';
+import '../data/local_exam_repository.dart';
 import '../cubit/exam_creation_cubit.dart';
 import '../models/exam_creation_type.dart';
 import 'exam_content_page.dart';
@@ -16,8 +19,13 @@ final class ExamCreationPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final session = context.read<AuthenticationCubit>().state.session;
+    if (session == null) return const SizedBox.shrink();
     return BlocProvider(
-      create: (_) => ExamCreationCubit(),
+      create: (_) => ExamCreationCubit(
+        LocalExamRepository(SharedPreferencesAsync()),
+        session.userId,
+      ),
       child: const _ExamCreationView(),
     );
   }
@@ -72,7 +80,9 @@ final class _ExamCreationView extends StatelessWidget {
                 _ContentCard(
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => const ExamContentPage(),
+                      builder: (_) => ExamContentPage(
+                        examId: context.read<ExamCreationCubit>().state.id,
+                      ),
                     ),
                   ),
                 ),
@@ -90,7 +100,21 @@ final class _ExamCreationView extends StatelessWidget {
                   child: AppAction(
                     label: text.saveDraft,
                     icon: Icons.check_rounded,
-                    onPressed: () => _showSavedMessage(context),
+                    onPressed: () async {
+                      try {
+                        await context.read<ExamCreationCubit>().saveDraft();
+                        if (context.mounted) _showSavedMessage(context);
+                      } on ExamDraftFailure catch (error) {
+                        if (!context.mounted) return;
+                        final text = AppLocalizations.of(context)!;
+                        final message = error.code == 'exam_quota_exceeded'
+                            ? text.examQuotaExceeded
+                            : text.invalidExamDraft;
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text(message)));
+                      }
+                    },
                   ),
                 ),
               ],

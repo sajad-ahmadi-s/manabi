@@ -1,0 +1,33 @@
+import 'package:dart_mappable/dart_mappable.dart';
+
+part 'local_exam_record.mapper.dart';
+
+@MappableClass()
+final class LocalExamRecord with LocalExamRecordMappable {
+  const LocalExamRecord({
+    required this.id,
+    required this.ownerId,
+    required this.title,
+    required this.type,
+    required this.questionCount,
+    required this.durationMinutes,
+    this.bookletFileId,
+    this.scheduleLabel,
+  });
+
+  final String id;
+  final String ownerId;
+  final String title;
+  final String type;
+  final int questionCount;
+  final int durationMinutes;
+  final String? bookletFileId;
+  final String? scheduleLabel;
+}
+
+@MappableClass()
+final class LocalExamRecords with LocalExamRecordsMappable {
+  const LocalExamRecords({this.records = const []});
+
+  final List<LocalExamRecord> records;
+}
