@@ -84,4 +84,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
+
+  @override
+  String get dashboard => 'Dashboard';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get dashboardGreeting => 'Time to create a new exam';
+
+  @override
+  String get dashboardDescription =>
+      'Manage all your exams and their status from here.';
+
+  @override
+  String get recentExams => 'Recent exams';
+
+  @override
+  String get createExam => 'New exam';
+
+  @override
+  String get totalExams => 'All exams';
+
+  @override
+  String get totalParticipants => 'Participants';
+
+  @override
+  String get storageUsed => 'Storage used';
+
+  @override
+  String get questions => 'questions';
+
+  @override
+  String get participants => 'participants';
+
+  @override
+  String get examDraft => 'Draft';
+
+  @override
+  String get examScheduled => 'Scheduled';
+
+  @override
+  String get examActive => 'Active';
+
+  @override
+  String get examClosed => 'Closed';
+
+  @override
+  String get dashboardError => 'The dashboard could not be loaded.';
+
+  @override
+  String get retry => 'Try again';
 }

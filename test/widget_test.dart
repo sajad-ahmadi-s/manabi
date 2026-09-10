@@ -1,5 +1,4 @@
 import 'package:azmoon_saz/app/app.dart';
-import 'package:azmoon_saz/app/widgets/app_select.dart';
 import 'package:azmoon_saz/features/settings/cubit/settings_cubit.dart';
 import 'package:azmoon_saz/features/settings/data/settings_repository.dart';
 import 'package:azmoon_saz/features/settings/models/app_locale.dart';
@@ -9,7 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('renders the Persian settings shell', (tester) async {
+  testWidgets('renders the Persian dashboard shell', (tester) async {
     await tester.pumpWidget(
       BlocProvider(
         create: (_) => SettingsCubit(_MemorySettingsRepository()),
@@ -18,12 +17,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('آزمون ساز'), findsOneWidget);
-    expect(find.text('زبان'), findsOneWidget);
-    expect(
-      tester.getSize(find.byType(AppSelect<AppLocale>)).height,
-      lessThanOrEqualTo(64),
-    );
+    expect(find.text('داشبورد'), findsOneWidget);
+    expect(find.text('آزمون‌های اخیر'), findsOneWidget);
+    expect(find.text('آزمون نهایی جبر'), findsOneWidget);
   });
 }
 

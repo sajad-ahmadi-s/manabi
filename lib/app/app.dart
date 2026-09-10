@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../features/settings/cubit/settings_cubit.dart';
 import '../features/settings/models/app_theme_mode.dart';
-import '../features/settings/view/settings_page.dart';
+import '../features/dashboard/cubit/dashboard_cubit.dart';
+import '../features/dashboard/data/dashboard_repository.dart';
+import '../features/dashboard/view/dashboard_page.dart';
 import 'l10n/app_localizations.dart';
 import 'theme/app_theme.dart';
 
@@ -26,7 +28,10 @@ final class AzmoonSazApp extends StatelessWidget {
           AppThemeMode.light => ThemeMode.light,
           AppThemeMode.dark => ThemeMode.dark,
         },
-        home: const SettingsPage(),
+        home: BlocProvider(
+          create: (_) => DashboardCubit(DemoDashboardRepository())..load(),
+          child: const DashboardPage(),
+        ),
       ),
     );
   }

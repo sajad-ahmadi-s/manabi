@@ -247,6 +247,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
+
+  /// No description provided for @dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get dashboard;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @dashboardGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to create a new exam'**
+  String get dashboardGreeting;
+
+  /// No description provided for @dashboardDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage all your exams and their status from here.'**
+  String get dashboardDescription;
+
+  /// No description provided for @recentExams.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent exams'**
+  String get recentExams;
+
+  /// No description provided for @createExam.
+  ///
+  /// In en, this message translates to:
+  /// **'New exam'**
+  String get createExam;
+
+  /// No description provided for @totalExams.
+  ///
+  /// In en, this message translates to:
+  /// **'All exams'**
+  String get totalExams;
+
+  /// No description provided for @totalParticipants.
+  ///
+  /// In en, this message translates to:
+  /// **'Participants'**
+  String get totalParticipants;
+
+  /// No description provided for @storageUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage used'**
+  String get storageUsed;
+
+  /// No description provided for @questions.
+  ///
+  /// In en, this message translates to:
+  /// **'questions'**
+  String get questions;
+
+  /// No description provided for @participants.
+  ///
+  /// In en, this message translates to:
+  /// **'participants'**
+  String get participants;
+
+  /// No description provided for @examDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get examDraft;
+
+  /// No description provided for @examScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get examScheduled;
+
+  /// No description provided for @examActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get examActive;
+
+  /// No description provided for @examClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get examClosed;
+
+  /// No description provided for @dashboardError.
+  ///
+  /// In en, this message translates to:
+  /// **'The dashboard could not be loaded.'**
+  String get dashboardError;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
 }
 
 class _AppLocalizationsDelegate

@@ -29,6 +29,15 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: brightness == Brightness.light
           ? colors.lightBackground
           : colors.darkBackground,
+      appBarTheme: AppBarTheme(
+        backgroundColor: brightness == Brightness.light
+            ? colors.lightBackground
+            : colors.darkBackground,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        shadowColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+      ),
       textTheme: GoogleFonts.vazirmatnTextTheme(
         ThemeData(brightness: brightness).textTheme,
       ).apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface),
