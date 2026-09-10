@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
@@ -13,6 +12,7 @@ import '../../authentication/view/access_denied_page.dart';
 import '../../authentication/models/account_role.dart';
 import '../data/local_attempt_repository.dart';
 import '../../exam_creation/data/local_file_storage_repository.dart';
+import '../../exam_creation/data/pdf_opener.dart';
 import '../../results/data/local_results_repository.dart';
 
 final class ExamParticipationPage extends StatefulWidget {
@@ -37,7 +37,8 @@ final class ExamParticipationPage extends StatefulWidget {
   State<ExamParticipationPage> createState() => _ExamParticipationPageState();
 }
 
-final class _ExamParticipationPageState extends State<ExamParticipationPage> {
+final class _ExamParticipationPageState extends State<ExamParticipationPage>
+    with WidgetsBindingObserver {
   int _question = 1;
   final Map<int, int> _answers = {};
   late final LocalAttemptRepository _repository;
@@ -49,6 +50,12 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage> {
   bool _locked = false;
   bool _saving = false;
   bool _accessDenied = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   @override
   void didChangeDependencies() {
@@ -66,7 +73,13 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _syncTimer();
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     super.dispose();
   }
@@ -178,7 +191,8 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage> {
           ),
         );
       _locked = attempt.status != LocalAttemptStatus.inProgress;
-      _remaining = attempt.deadlineAt.difference(DateTime.now().toUtc());
+      final remaining = attempt.deadlineAt.difference(DateTime.now().toUtc());
+      _remaining = remaining.isNegative ? Duration.zero : remaining;
     });
     if (!_locked) _startTimer();
   }
@@ -196,6 +210,22 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage> {
       }
       if (mounted) setState(() => _remaining = remaining);
     });
+  }
+
+  void _syncTimer() {
+    final deadline = _deadlineAt;
+    if (deadline == null || _locked) return;
+    final remaining = deadline.difference(DateTime.now().toUtc());
+    if (mounted) {
+      setState(
+        () => _remaining = remaining.isNegative ? Duration.zero : remaining,
+      );
+    }
+    if (remaining.isNegative || remaining == Duration.zero) {
+      _timer?.cancel();
+      return;
+    }
+    _startTimer();
   }
 
   Future<void> _saveAnswer(int answer) async {
@@ -270,10 +300,7 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage> {
           fileId: fileId,
         );
     if (bytes == null || !mounted) return;
-    final opened = await launchUrl(
-      Uri.dataFromBytes(bytes, mimeType: 'application/pdf'),
-      mode: LaunchMode.externalApplication,
-    );
+    final opened = await openPdfBytes(bytes, fileName: 'exam-booklet.pdf');
     if (!opened && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context)!.openBooklet)),
@@ -395,19 +422,13 @@ final class _AttemptContent extends StatelessWidget {
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 24),
-            RadioGroup<int>(
-              groupValue: selectedAnswer,
-              onChanged: (value) {
-                if (value != null) onAnswerSelected(value);
-              },
-              child: Column(
-                children: List.generate(
-                  4,
-                  (option) => RadioListTile<int>(
-                    value: option,
-                    title: Text(_optionLabel(text, option)),
-                    contentPadding: EdgeInsets.zero,
-                  ),
+            Column(
+              children: List.generate(
+                4,
+                (option) => _AnswerChoice(
+                  label: _optionLabel(text, option),
+                  selected: selectedAnswer == option,
+                  onTap: () => onAnswerSelected(option),
                 ),
               ),
             ),
@@ -424,6 +445,64 @@ final class _AttemptContent extends StatelessWidget {
       2 => text.demoOptionC,
       _ => text.demoOptionD,
     };
+  }
+}
+
+final class _AnswerChoice extends StatelessWidget {
+  const _AnswerChoice({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            children: [
+              _AnswerChoiceIndicator(selected: selected),
+              const SizedBox(width: 12),
+              Expanded(child: Text(label)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+final class _AnswerChoiceIndicator extends StatelessWidget {
+  const _AnswerChoiceIndicator({required this.selected});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 150),
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: selected ? colors.primary : colors.outline,
+          width: selected ? 7 : 2,
+        ),
+      ),
+    );
   }
 }
 

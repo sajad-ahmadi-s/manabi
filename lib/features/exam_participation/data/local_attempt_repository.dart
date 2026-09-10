@@ -74,17 +74,20 @@ final class LocalAttemptRepository implements AttemptRepository {
     required Duration duration,
   }) async {
     final records = await _readRecords();
-    final index = records.indexWhere(
+    final index = records.lastIndexWhere(
       (value) => value.ownerId == ownerId && value.examId == examId,
     );
     if (index >= 0) {
       final existing = records[index];
-      if (existing.status != LocalAttemptStatus.inProgress) return existing;
-      if (existing.deadlineAt.isAfter(DateTime.now().toUtc())) return existing;
-      final timedOut = _copyWithStatus(existing, LocalAttemptStatus.timedOut);
-      records[index] = timedOut;
+      if (existing.status == LocalAttemptStatus.submitted) return existing;
+      if (existing.status == LocalAttemptStatus.inProgress &&
+          existing.deadlineAt.isAfter(DateTime.now().toUtc())) {
+        return existing;
+      }
+      if (existing.status == LocalAttemptStatus.inProgress) {
+        records[index] = _copyWithStatus(existing, LocalAttemptStatus.timedOut);
+      }
       await _writeRecords(records);
-      return timedOut;
     }
     final now = DateTime.now().toUtc();
     final attempt = LocalAttemptRecord(

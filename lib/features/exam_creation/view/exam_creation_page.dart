@@ -84,17 +84,21 @@ final class _ExamCreationView extends StatelessWidget {
                 ),
                 const SizedBox(height: 28),
                 _ContentCard(
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => ExamContentPage(
-                        examId: context.read<ExamCreationCubit>().state.id,
-                        questionCount: context
-                            .read<ExamCreationCubit>()
-                            .state
-                            .questionCount,
+                  onTap: () {
+                    final cubit = context.read<ExamCreationCubit>();
+                    final state = cubit.state;
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => BlocProvider.value(
+                          value: cubit,
+                          child: ExamContentPage(
+                            examId: state.id,
+                            questionCount: state.questionCount,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 28),
                 _ReviewCard(
