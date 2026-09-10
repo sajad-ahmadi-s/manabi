@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
+import '../../../app/widgets/app_icon.dart';
 import '../../settings/view/settings_page.dart';
 import '../cubit/dashboard_cubit.dart';
 import '../models/dashboard_exam.dart';
@@ -23,7 +24,7 @@ final class DashboardPage extends StatelessWidget {
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
             ),
-            icon: const Icon(Icons.tune_rounded),
+            icon: const AppIcon(kind: AppIconKind.cog),
           ),
           const SizedBox(width: 8),
         ],
@@ -151,7 +152,7 @@ final class _DashboardWelcome extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.auto_awesome_rounded, size: 52),
+            const AppIcon(kind: AppIconKind.sparkle, size: 52),
           ],
         ),
       ),
@@ -181,17 +182,17 @@ final class _SummaryGrid extends StatelessWidget {
             _SummaryCard(
               label: text.totalExams,
               value: '${summary.examCount}',
-              icon: Icons.assignment_rounded,
+              icon: AppIconKind.clipboard,
             ),
             _SummaryCard(
               label: text.totalParticipants,
               value: '${summary.participantCount}',
-              icon: Icons.groups_rounded,
+              icon: AppIconKind.team,
             ),
             _SummaryCard(
               label: text.storageUsed,
               value: '${summary.storageUsedPercent}%',
-              icon: Icons.cloud_rounded,
+              icon: AppIconKind.upload,
             ),
           ],
         );
@@ -209,7 +210,7 @@ final class _SummaryCard extends StatelessWidget {
 
   final String label;
   final String value;
-  final IconData icon;
+  final AppIconKind icon;
 
   @override
   Widget build(BuildContext context) {
@@ -222,7 +223,11 @@ final class _SummaryCard extends StatelessWidget {
             CircleAvatar(
               backgroundColor: colors.secondaryContainer,
               foregroundColor: colors.onSecondaryContainer,
-              child: Icon(icon),
+              child: AppIcon(
+                kind: icon,
+                size: 22,
+                color: colors.onSecondaryContainer,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -302,16 +307,16 @@ final class _ExamCard extends StatelessWidget {
               spacing: 16,
               runSpacing: 6,
               children: [
-                Icon(
-                  Icons.help_outline_rounded,
+                AppIcon(
+                  kind: AppIconKind.clipboard,
                   size: 17,
                   color: colors.onSurfaceVariant,
                 ),
                 const SizedBox(width: 5),
                 Text('${exam.questionCount} ${text.questions}'),
                 const SizedBox(width: 16),
-                Icon(
-                  Icons.person_outline_rounded,
+                AppIcon(
+                  kind: AppIconKind.team,
                   size: 17,
                   color: colors.onSurfaceVariant,
                 ),
