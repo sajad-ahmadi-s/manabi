@@ -111,7 +111,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDemoDescription =>
-      'Account connection will be added with the backend phase.';
+      'Use the provided demo accounts while local mode is active.';
 
   @override
   String get accountDemoMessage =>
@@ -123,6 +123,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountAlreadyExists =>
       'An account with this email already exists.';
+
+  @override
+  String get invalidAccountDetails =>
+      'Use a valid email and a password with at least 12 characters, including letters and numbers.';
+
+  @override
+  String get networkUnavailable =>
+      'We could not reach the server. Please try again.';
 
   @override
   String get accountRole => 'Account type';
@@ -180,7 +188,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidPdf => 'Choose a valid PDF file.';
 
   @override
-  String get fileTooLarge => 'The file must be 20 MB or smaller.';
+  String get fileTooLarge => 'The file must be 25 MB or smaller.';
 
   @override
   String get attemptDeadlinePassed => 'The exam deadline has passed.';
@@ -363,8 +371,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveDraft => 'Save draft';
 
   @override
-  String get draftSavedLocally =>
-      'The exam draft was saved in this demo version.';
+  String get draftSavedLocally => 'The exam draft was saved.';
 
   @override
   String get scheduleTitle => 'Set the exam schedule';

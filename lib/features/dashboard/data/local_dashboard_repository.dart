@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../exam_participation/data/local_attempt_repository.dart';
 import '../../../shared/local_exam_record.dart';
 import '../models/dashboard_exam.dart';
+import '../models/dashboard_data.dart';
 import '../models/dashboard_summary.dart';
 import 'dashboard_repository.dart';
 
@@ -18,20 +19,20 @@ final class LocalDashboardRepository implements DashboardRepository {
   final bool canManageExams;
 
   @override
-  Future<DashboardSummary> readSummary() async {
+  Future<DashboardData> readDashboard() async {
     final exams = await _readExams();
-    return DashboardSummary(
-      examCount: exams.length,
-      participantCount: exams.fold(
-        0,
-        (sum, exam) => sum + exam.participantCount,
+    return DashboardData(
+      summary: DashboardSummary(
+        examCount: exams.length,
+        participantCount: exams.fold(
+          0,
+          (sum, exam) => sum + exam.participantCount,
+        ),
+        storageUsedPercent: 0,
       ),
-      storageUsedPercent: 0,
+      exams: exams,
     );
   }
-
-  @override
-  Future<List<DashboardExam>> readExams() => _readExams();
 
   Future<List<DashboardExam>> _readExams() async {
     final raw = await preferences.getString('local_exams.records');

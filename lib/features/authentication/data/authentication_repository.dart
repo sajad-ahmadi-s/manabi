@@ -22,9 +22,19 @@ final class InvalidCredentialsFailure extends AuthenticationFailure {
     : super('The email or password is incorrect.');
 }
 
+final class InvalidAccountDetailsFailure extends AuthenticationFailure {
+  const InvalidAccountDetailsFailure()
+    : super('The account details do not meet the requirements.');
+}
+
 final class SessionNotFoundFailure extends AuthenticationFailure {
   const SessionNotFoundFailure()
     : super('The local session is no longer valid.');
+}
+
+final class AuthenticationRemoteFailure extends AuthenticationFailure {
+  const AuthenticationRemoteFailure()
+    : super('The account service could not be reached.');
 }
 
 abstract interface class AuthenticationRepository {
@@ -33,6 +43,7 @@ abstract interface class AuthenticationRepository {
   Future<AuthSession> register({
     required String email,
     required String password,
+    required AccountRole role,
   });
   Future<void> signOut();
 }
@@ -90,6 +101,7 @@ final class LocalAuthenticationRepository implements AuthenticationRepository {
   Future<AuthSession> register({
     required String email,
     required String password,
+    required AccountRole role,
   }) async {
     final normalizedEmail = _normalizeEmail(email);
     final users = await _ensureSeedAccounts();
@@ -100,7 +112,7 @@ final class LocalAuthenticationRepository implements AuthenticationRepository {
       'id': 'local-${DateTime.now().microsecondsSinceEpoch}',
       'email': normalizedEmail,
       'passwordHash': _hash(password),
-      'role': AccountRole.student.name,
+      'role': role.name,
       'sessionToken': _newToken(),
     };
     users.add(user);

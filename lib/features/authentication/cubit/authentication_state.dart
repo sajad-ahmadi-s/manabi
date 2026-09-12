@@ -1,6 +1,6 @@
 part of 'authentication_cubit.dart';
 
-enum AuthenticationStatus { initial, loading, success, error }
+enum AuthenticationStatus { initial, restoring, loading, success, error }
 
 @MappableClass()
 final class AuthenticationState with AuthenticationStateMappable {

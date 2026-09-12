@@ -11,13 +11,15 @@ import '../features/dashboard/cubit/dashboard_cubit.dart';
 import '../features/dashboard/data/dashboard_repository.dart';
 import '../features/dashboard/data/local_dashboard_repository.dart';
 import '../features/dashboard/view/dashboard_page.dart';
+import 'app_dependencies.dart';
 import 'l10n/app_localizations.dart';
 import 'theme/app_theme.dart';
 
 final class AzmoonSazApp extends StatelessWidget {
-  const AzmoonSazApp({super.key, this.authenticationCubit});
+  const AzmoonSazApp({super.key, this.authenticationCubit, this.dependencies});
 
   final AuthenticationCubit? authenticationCubit;
+  final AppDependencies? dependencies;
 
   @override
   Widget build(BuildContext context) {
@@ -34,21 +36,24 @@ final class AzmoonSazApp extends StatelessWidget {
                 builder: (context, authentication) =>
                     switch (authentication.status) {
                       AuthenticationStatus.initial ||
-                      AuthenticationStatus.loading => const Center(
-                        child: CircularProgressIndicator(),
-                      ),
+                      AuthenticationStatus.restoring =>
+                        const _AuthenticationLoadingPage(),
+                      AuthenticationStatus.loading ||
                       AuthenticationStatus.error => const AuthenticationPage(),
                       AuthenticationStatus.success
                           when authentication.session == null =>
                         const AuthenticationPage(),
                       AuthenticationStatus.success => BlocProvider(
                         create: (_) => DashboardCubit(
-                          LocalDashboardRepository(
-                            preferences: SharedPreferencesAsync(),
-                            ownerId: authentication.session!.userId,
-                            canManageExams:
-                                authentication.session!.role.canManageExams,
-                          ),
+                          dependencies?.dashboardRepositoryFor(
+                                authentication.session!,
+                              ) ??
+                              LocalDashboardRepository(
+                                preferences: SharedPreferencesAsync(),
+                                ownerId: authentication.session!.userId,
+                                canManageExams:
+                                    authentication.session!.role.canManageExams,
+                              ),
                         )..load(),
                         child: DashboardPage(
                           canManageExams:
@@ -75,4 +80,12 @@ final class AzmoonSazApp extends StatelessWidget {
       },
     );
   }
+}
+
+final class _AuthenticationLoadingPage extends StatelessWidget {
+  const _AuthenticationLoadingPage();
+
+  @override
+  Widget build(BuildContext context) =>
+      const Scaffold(body: Center(child: CircularProgressIndicator()));
 }

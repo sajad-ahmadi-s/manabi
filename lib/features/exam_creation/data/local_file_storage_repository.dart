@@ -28,8 +28,15 @@ final class StorageQuotaExceededFailure extends FileStorageFailure {
   const StorageQuotaExceededFailure() : super('storage_quota_exceeded');
 }
 
+final class FileTransferFailure extends FileStorageFailure {
+  const FileTransferFailure() : super('file_transfer_failed');
+}
+
 abstract interface class FileStorageRepository {
-  Future<StoredFile?> pickAndUploadPdf({required String ownerId});
+  Future<StoredFile?> pickAndUploadPdf({
+    required String ownerId,
+    required String examId,
+  });
   Future<StoredFile?> readForOwner({
     required String ownerId,
     required String fileId,
@@ -44,11 +51,14 @@ final class LocalFileStorageRepository implements FileStorageRepository {
   LocalFileStorageRepository(this._preferences);
 
   static const _filesKey = 'local_storage.files';
-  static const _maxPdfBytes = 20 * 1024 * 1024;
+  static const _maxPdfBytes = 25 * 1024 * 1024;
   final SharedPreferencesAsync _preferences;
 
   @override
-  Future<StoredFile?> pickAndUploadPdf({required String ownerId}) async {
+  Future<StoredFile?> pickAndUploadPdf({
+    required String ownerId,
+    required String examId,
+  }) async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['pdf'],
@@ -62,8 +72,8 @@ final class LocalFileStorageRepository implements FileStorageRepository {
     if (file.size > _maxPdfBytes) throw const FileTooLargeFailure();
     final bytes = file.bytes;
     if (bytes == null ||
-        bytes.length < 4 ||
-        String.fromCharCodes(bytes.take(4)) != '%PDF') {
+        bytes.length < 5 ||
+        String.fromCharCodes(bytes.take(5)) != '%PDF-') {
       throw const InvalidPdfFailure();
     }
     final stored = StoredFile(

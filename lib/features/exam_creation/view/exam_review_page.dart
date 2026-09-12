@@ -7,7 +7,7 @@ import '../../../app/widgets/app_icon.dart';
 import '../../exam_participation/view/exam_participation_page.dart';
 import '../../descriptive_participation/view/descriptive_participation_page.dart';
 import '../cubit/exam_creation_cubit.dart';
-import '../data/local_exam_repository.dart';
+import '../data/exam_repository.dart';
 import '../../results/view/exam_results_page.dart';
 import '../models/exam_creation_type.dart';
 

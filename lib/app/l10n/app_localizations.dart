@@ -299,7 +299,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDemoDescription.
   ///
   /// In en, this message translates to:
-  /// **'Account connection will be added with the backend phase.'**
+  /// **'Use the provided demo accounts while local mode is active.'**
   String get accountDemoDescription;
 
   /// No description provided for @accountDemoMessage.
@@ -319,6 +319,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An account with this email already exists.'**
   String get accountAlreadyExists;
+
+  /// No description provided for @invalidAccountDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a valid email and a password with at least 12 characters, including letters and numbers.'**
+  String get invalidAccountDetails;
+
+  /// No description provided for @networkUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not reach the server. Please try again.'**
+  String get networkUnavailable;
 
   /// No description provided for @accountRole.
   ///
@@ -431,7 +443,7 @@ abstract class AppLocalizations {
   /// No description provided for @fileTooLarge.
   ///
   /// In en, this message translates to:
-  /// **'The file must be 20 MB or smaller.'**
+  /// **'The file must be 25 MB or smaller.'**
   String get fileTooLarge;
 
   /// No description provided for @attemptDeadlinePassed.
@@ -779,7 +791,7 @@ abstract class AppLocalizations {
   /// No description provided for @draftSavedLocally.
   ///
   /// In en, this message translates to:
-  /// **'The exam draft was saved in this demo version.'**
+  /// **'The exam draft was saved.'**
   String get draftSavedLocally;
 
   /// No description provided for @scheduleTitle.

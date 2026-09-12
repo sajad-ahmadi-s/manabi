@@ -8,10 +8,10 @@ import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
+import '../../exam_creation/data/local_file_storage_repository.dart';
 import '../../authentication/view/access_denied_page.dart';
 import '../../authentication/models/account_role.dart';
 import '../data/local_attempt_repository.dart';
-import '../../exam_creation/data/local_file_storage_repository.dart';
 import '../../exam_creation/data/pdf_opener.dart';
 import '../../results/data/local_results_repository.dart';
 
@@ -294,11 +294,10 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
     final fileId = widget.bookletFileId;
     final session = context.read<AuthenticationCubit>().state.session;
     if (fileId == null || session == null) return;
-    final bytes = await LocalFileStorageRepository(SharedPreferencesAsync())
-        .readBytesForOwner(
-          ownerId: widget.examOwnerId ?? session.userId,
-          fileId: fileId,
-        );
+    final bytes = await context.read<FileStorageRepository>().readBytesForOwner(
+      ownerId: widget.examOwnerId ?? session.userId,
+      fileId: fileId,
+    );
     if (bytes == null || !mounted) return;
     final opened = await openPdfBytes(bytes, fileName: 'exam-booklet.pdf');
     if (!opened && mounted) {

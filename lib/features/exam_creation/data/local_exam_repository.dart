@@ -1,55 +1,9 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../shared/local_exam_record.dart';
+import '../models/exam_draft.dart';
 import '../models/exam_creation_type.dart';
-
-final class LocalExamDraft {
-  const LocalExamDraft({
-    required this.id,
-    required this.ownerId,
-    required this.title,
-    required this.type,
-    required this.questionCount,
-    required this.durationMinutes,
-    this.published = false,
-    this.bookletFileId,
-    this.scheduleLabel,
-  });
-
-  final String id;
-  final String ownerId;
-  final String title;
-  final ExamCreationType type;
-  final int questionCount;
-  final int durationMinutes;
-  final bool published;
-  final String? bookletFileId;
-  final String? scheduleLabel;
-}
-
-sealed class ExamDraftFailure implements Exception {
-  const ExamDraftFailure(this.code);
-
-  final String code;
-}
-
-final class InvalidExamDraftFailure extends ExamDraftFailure {
-  const InvalidExamDraftFailure() : super('invalid_exam_draft');
-}
-
-final class ExamQuotaExceededFailure extends ExamDraftFailure {
-  const ExamQuotaExceededFailure() : super('exam_quota_exceeded');
-}
-
-abstract interface class ExamRepository {
-  Future<LocalExamDraft> saveDraft(LocalExamDraft draft);
-  Future<List<LocalExamDraft>> readForOwner(String ownerId);
-  Future<void> attachBooklet({
-    required String ownerId,
-    required String examId,
-    required String fileId,
-  });
-}
+import 'exam_repository.dart';
 
 final class LocalExamRepository implements ExamRepository {
   LocalExamRepository(this._preferences);
@@ -58,7 +12,7 @@ final class LocalExamRepository implements ExamRepository {
   final SharedPreferencesAsync _preferences;
 
   @override
-  Future<LocalExamDraft> saveDraft(LocalExamDraft draft) async {
+  Future<ExamDraft> saveDraft(ExamDraft draft) async {
     if (draft.title.trim().isEmpty ||
         draft.questionCount <= 0 ||
         draft.durationMinutes <= 0) {
@@ -78,13 +32,16 @@ final class LocalExamRepository implements ExamRepository {
     } else {
       final existing = records[index];
       records[index] = _encode(
-        LocalExamDraft(
+        ExamDraft(
           id: draft.id,
           ownerId: draft.ownerId,
           title: draft.title,
           type: draft.type,
           questionCount: draft.questionCount,
           durationMinutes: draft.durationMinutes,
+          opensAt: draft.opensAt,
+          closesAt: draft.closesAt,
+          isPersisted: true,
           published: draft.published || existing.published,
           bookletFileId: draft.bookletFileId ?? existing.bookletFileId,
           scheduleLabel: draft.scheduleLabel ?? existing.scheduleLabel,
@@ -95,11 +52,11 @@ final class LocalExamRepository implements ExamRepository {
       examsKey,
       LocalExamRecords(records: records).toJson(),
     );
-    return draft;
+    return draft.copyWith(isPersisted: true);
   }
 
   @override
-  Future<List<LocalExamDraft>> readForOwner(String ownerId) async {
+  Future<List<ExamDraft>> readForOwner(String ownerId) async {
     return (await _readRecords())
         .where((value) => value.ownerId == ownerId)
         .map(_decode)
@@ -107,33 +64,8 @@ final class LocalExamRepository implements ExamRepository {
   }
 
   @override
-  Future<void> attachBooklet({
-    required String ownerId,
-    required String examId,
-    required String fileId,
-  }) async {
-    final records = await _readRecords();
-    final index = records.indexWhere(
-      (value) => value.id == examId && value.ownerId == ownerId,
-    );
-    if (index < 0) return;
-    final current = records[index];
-    records[index] = LocalExamRecord(
-      id: current.id,
-      ownerId: current.ownerId,
-      title: current.title,
-      type: current.type,
-      questionCount: current.questionCount,
-      durationMinutes: current.durationMinutes,
-      published: current.published,
-      bookletFileId: fileId,
-      scheduleLabel: current.scheduleLabel,
-    );
-    await _preferences.setString(
-      examsKey,
-      LocalExamRecords(records: records).toJson(),
-    );
-  }
+  Future<ExamDraft> publish(ExamDraft draft) =>
+      saveDraft(draft.copyWith(published: true));
 
   Future<List<LocalExamRecord>> _readRecords() async {
     final raw = await _preferences.getString(examsKey);
@@ -141,7 +73,7 @@ final class LocalExamRepository implements ExamRepository {
     return LocalExamRecordsMapper.fromJson(raw).records;
   }
 
-  LocalExamRecord _encode(LocalExamDraft draft) => LocalExamRecord(
+  LocalExamRecord _encode(ExamDraft draft) => LocalExamRecord(
     id: draft.id,
     ownerId: draft.ownerId,
     title: draft.title.trim(),
@@ -153,13 +85,16 @@ final class LocalExamRepository implements ExamRepository {
     scheduleLabel: draft.scheduleLabel,
   );
 
-  LocalExamDraft _decode(LocalExamRecord value) => LocalExamDraft(
+  ExamDraft _decode(LocalExamRecord value) => ExamDraft(
     id: value.id,
     ownerId: value.ownerId,
     title: value.title,
     type: ExamCreationType.values.byName(value.type),
     questionCount: value.questionCount,
     durationMinutes: value.durationMinutes,
+    opensAt: DateTime.now().toUtc().add(const Duration(days: 1)),
+    closesAt: DateTime.now().toUtc().add(const Duration(days: 1, hours: 2)),
+    isPersisted: true,
     published: value.published,
     bookletFileId: value.bookletFileId,
     scheduleLabel: value.scheduleLabel,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_jalali_date_picker/flutter_jalali_date_picker.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 
@@ -7,6 +8,7 @@ import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
 import '../../../app/widgets/app_pressable.dart';
 import '../../../app/widgets/app_surface.dart';
+import '../cubit/exam_creation_cubit.dart';
 
 final class ExamSchedulePage extends StatefulWidget {
   const ExamSchedulePage({super.key});
@@ -18,6 +20,15 @@ final class ExamSchedulePage extends StatefulWidget {
 final class _ExamSchedulePageState extends State<ExamSchedulePage> {
   Jalali? _date;
   TimeOfDay? _time;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_date != null || _time != null) return;
+    final opensAt = context.read<ExamCreationCubit>().state.opensAt.toLocal();
+    _date = Jalali.fromDateTime(opensAt);
+    _time = TimeOfDay.fromDateTime(opensAt);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +69,19 @@ final class _ExamSchedulePageState extends State<ExamSchedulePage> {
                   icon: Icons.check_rounded,
                   onPressed: _date == null || _time == null
                       ? null
-                      : () => Navigator.of(context).pop(),
+                      : () {
+                          final date = _date!.toDateTime();
+                          context.read<ExamCreationCubit>().setSchedule(
+                            DateTime(
+                              date.year,
+                              date.month,
+                              date.day,
+                              _time!.hour,
+                              _time!.minute,
+                            ),
+                          );
+                          Navigator.of(context).pop();
+                        },
                 ),
               ),
             ],

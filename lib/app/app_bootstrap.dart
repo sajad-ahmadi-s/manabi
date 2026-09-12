@@ -3,6 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../features/settings/cubit/settings_cubit.dart';
 import '../features/authentication/cubit/authentication_cubit.dart';
+import '../features/exam_creation/data/exam_repository.dart';
+import '../features/exam_creation/data/local_answer_key_repository.dart';
+import '../features/exam_creation/data/local_file_storage_repository.dart';
+import 'app_dependencies.dart';
 import '../features/settings/models/app_color_scheme.dart';
 import '../features/settings/models/app_theme_mode.dart';
 import 'app.dart';
@@ -15,6 +19,7 @@ final class AppBootstrap extends StatefulWidget {
     required this.settingsReady,
     required this.authenticationCubit,
     required this.authenticationReady,
+    required this.dependencies,
     super.key,
   });
 
@@ -22,6 +27,7 @@ final class AppBootstrap extends StatefulWidget {
   final Future<void> settingsReady;
   final AuthenticationCubit authenticationCubit;
   final Future<void> authenticationReady;
+  final AppDependencies dependencies;
 
   @override
   State<AppBootstrap> createState() => _AppBootstrapState();
@@ -52,12 +58,26 @@ final class _AppBootstrapState extends State<AppBootstrap> {
             themeMode: widget.settingsCubit.state.themeMode,
           );
         }
-        return BlocProvider.value(
-          value: widget.settingsCubit,
+        return MultiRepositoryProvider(
+          providers: [
+            RepositoryProvider<ExamRepository>.value(
+              value: widget.dependencies.examRepository,
+            ),
+            RepositoryProvider<AnswerKeyRepository>.value(
+              value: widget.dependencies.answerKeyRepository,
+            ),
+            RepositoryProvider<FileStorageRepository>.value(
+              value: widget.dependencies.fileStorageRepository,
+            ),
+          ],
           child: BlocProvider.value(
-            value: widget.authenticationCubit,
-            child: AzmoonSazApp(
-              authenticationCubit: widget.authenticationCubit,
+            value: widget.settingsCubit,
+            child: BlocProvider.value(
+              value: widget.authenticationCubit,
+              child: AzmoonSazApp(
+                authenticationCubit: widget.authenticationCubit,
+                dependencies: widget.dependencies,
+              ),
             ),
           ),
         );

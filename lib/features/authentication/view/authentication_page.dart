@@ -42,7 +42,7 @@ final class AuthenticationPage extends StatelessWidget {
                                   ],
                                 ),
                                 SizedBox(
-                                  height: 330,
+                                  height: 390,
                                   child: TabBarView(
                                     children: [
                                       _AuthForm(
@@ -50,24 +50,28 @@ final class AuthenticationPage extends StatelessWidget {
                                         passwordLabel: text.password,
                                         emailLabel: text.email,
                                         helper: text.accountDemoDescription,
-                                        onSubmit: (email, password) => context
-                                            .read<AuthenticationCubit>()
-                                            .signIn(
-                                              email: email,
-                                              password: password,
-                                            ),
+                                        onSubmit: (email, password, _) =>
+                                            context
+                                                .read<AuthenticationCubit>()
+                                                .signIn(
+                                                  email: email,
+                                                  password: password,
+                                                ),
                                       ),
                                       _AuthForm(
                                         buttonLabel: text.createAccount,
                                         passwordLabel: text.password,
                                         emailLabel: text.email,
                                         helper: text.accountDemoDescription,
-                                        onSubmit: (email, password) => context
-                                            .read<AuthenticationCubit>()
-                                            .register(
-                                              email: email,
-                                              password: password,
-                                            ),
+                                        showRoleSelector: true,
+                                        onSubmit: (email, password, role) =>
+                                            context
+                                                .read<AuthenticationCubit>()
+                                                .register(
+                                                  email: email,
+                                                  password: password,
+                                                  role: role,
+                                                ),
                                       ),
                                     ],
                                   ),
@@ -191,13 +195,15 @@ final class _AuthForm extends StatefulWidget {
     required this.emailLabel,
     required this.helper,
     required this.onSubmit,
+    this.showRoleSelector = false,
   });
 
   final String buttonLabel;
   final String passwordLabel;
   final String emailLabel;
   final String helper;
-  final void Function(String email, String password) onSubmit;
+  final void Function(String email, String password, AccountRole role) onSubmit;
+  final bool showRoleSelector;
 
   @override
   State<_AuthForm> createState() => _AuthFormState();
@@ -207,6 +213,7 @@ final class _AuthFormState extends State<_AuthForm> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  AccountRole _role = AccountRole.student;
 
   @override
   void dispose() {
@@ -249,11 +256,37 @@ final class _AuthFormState extends State<_AuthForm> {
                 ),
               ),
               const SizedBox(height: 12),
+              if (widget.showRoleSelector) ...[
+                DropdownButtonFormField<AccountRole>(
+                  initialValue: _role,
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context)!.accountRole,
+                  ),
+                  items: [
+                    DropdownMenuItem(
+                      value: AccountRole.organizer,
+                      child: Text(AppLocalizations.of(context)!.organizer),
+                    ),
+                    DropdownMenuItem(
+                      value: AccountRole.student,
+                      child: Text(AppLocalizations.of(context)!.student),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) setState(() => _role = value);
+                  },
+                ),
+                const SizedBox(height: 12),
+              ],
               Text(
                 state.errorMessage == 'invalid_credentials'
                     ? AppLocalizations.of(context)!.invalidCredentials
                     : state.errorMessage == 'account_exists'
                     ? AppLocalizations.of(context)!.accountAlreadyExists
+                    : state.errorMessage == 'invalid_account_details'
+                    ? AppLocalizations.of(context)!.invalidAccountDetails
+                    : state.errorMessage == 'network_unavailable'
+                    ? AppLocalizations.of(context)!.networkUnavailable
                     : widget.helper,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -262,12 +295,12 @@ final class _AuthFormState extends State<_AuthForm> {
               const Spacer(),
               AppAction(
                 label: widget.buttonLabel,
-                onPressed: state.status == AuthenticationStatus.loading
-                    ? null
-                    : () => widget.onSubmit(
-                        _emailController.text,
-                        _passwordController.text,
-                      ),
+                isLoading: state.status == AuthenticationStatus.loading,
+                onPressed: () => widget.onSubmit(
+                  _emailController.text,
+                  _passwordController.text,
+                  _role,
+                ),
               ),
             ],
           ),
