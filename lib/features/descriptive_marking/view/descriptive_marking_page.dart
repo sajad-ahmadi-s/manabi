@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_back_button.dart';
-import '../../../app/widgets/app_action.dart';
-import '../../../app/widgets/app_icon.dart';
 import '../../../core/network/api_models.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
 import '../data/local_descriptive_mark_repository.dart';
@@ -59,11 +58,15 @@ final class _DescriptiveMarkingPageState extends State<DescriptiveMarkingPage> {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
+    final theme = UiTheme.of(context);
     return Scaffold(
+      backgroundColor: theme.colors.cream0,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         leading: const AppBackButton(),
-        title: Text(text.descriptiveMarking),
+        backgroundColor: theme.colors.cream0,
+        surfaceTintColor: const Color(0x00000000),
+        title: UiText.h2(text.descriptiveMarking),
       ),
       body: Center(
         child: ConstrainedBox(
@@ -71,37 +74,32 @@ final class _DescriptiveMarkingPageState extends State<DescriptiveMarkingPage> {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              Text(
-                text.descriptiveMarkingTitle,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
+              UiText.h1(text.descriptiveMarkingTitle),
               const SizedBox(height: 8),
-              Text(text.descriptiveMarkingDescription),
+              UiText.body(text.descriptiveMarkingDescription),
               const SizedBox(height: 24),
-              DropdownButtonFormField<String>(
-                initialValue: _participant,
-                decoration: InputDecoration(labelText: text.participant),
-                items: _attempts.isEmpty
+              UiSelect(
+                label: text.participant,
+                value: _participant,
+                options: _attempts.isEmpty
                     ? [
-                        DropdownMenuItem(
+                        UiSelectOption(
                           value: 'participant-1',
-                          child: Text(text.demoParticipantOne),
+                          label: text.demoParticipantOne,
                         ),
-                        DropdownMenuItem(
+                        UiSelectOption(
                           value: 'participant-2',
-                          child: Text(text.demoParticipantTwo),
+                          label: text.demoParticipantTwo,
                         ),
                       ]
                     : [
                         for (final attempt in _attempts)
-                          DropdownMenuItem(
+                          UiSelectOption(
                             value: attempt.id,
-                            child: Text(attempt.studentDisplayName),
+                            label: attempt.studentDisplayName,
                           ),
                       ],
-                onChanged: (value) => setState(() {
-                  if (value != null) _participant = value;
-                }),
+                onChanged: (value) => setState(() => _participant = value),
               ),
               const SizedBox(height: 16),
               _AnswerImagePreview(
@@ -113,36 +111,31 @@ final class _DescriptiveMarkingPageState extends State<DescriptiveMarkingPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: TextField(
+                    child: UiTextEntry(
                       controller: _scoreController,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      decoration: InputDecoration(
-                        labelText: text.scoreOutOfTwenty,
-                        prefixIcon: const AppIcon(kind: AppIconKind.star),
-                      ),
+                      label: text.scoreOutOfTwenty,
+                      leadingIcon: UiIconKind.star,
                     ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
-                    child: TextField(
+                    child: UiTextEntry(
                       controller: _feedbackController,
                       minLines: 1,
                       maxLines: 3,
-                      decoration: InputDecoration(labelText: text.feedback),
+                      label: text.feedback,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 24),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: AppAction(
-                  label: text.saveMark,
-                  icon: Icons.check_rounded,
-                  onPressed: () => _saveMark(context),
-                ),
+              UiAction.primary(
+                label: text.saveMark,
+                leadingIcon: UiIconKind.check,
+                onPressed: () => _saveMark(context),
               ),
             ],
           ),
@@ -203,35 +196,20 @@ final class _AnswerImagePreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
     final image = attempt?.images.isNotEmpty == true
         ? attempt!.images.first
         : null;
-    return Container(
+    return UiSurface(
       height: 260,
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: colors.outlineVariant),
-      ),
       child: image == null
           ? Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                AppIcon(
-                  kind: AppIconKind.image,
-                  size: 42,
-                  color: colors.onSurfaceVariant,
-                ),
+                const UiIcon(kind: UiIconKind.image, size: 42),
                 const SizedBox(height: 12),
-                Text(text.answerImagePreview),
+                UiText.body(text.answerImagePreview),
                 const SizedBox(height: 4),
-                Text(
-                  text.demoImageName,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
+                UiText.small(text.demoImageName),
               ],
             )
           : FutureBuilder(

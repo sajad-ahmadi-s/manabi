@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../../../app/l10n/app_localizations.dart';
-import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_back_button.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
 import '../data/local_subscription_repository.dart';
@@ -44,23 +44,24 @@ final class _SubscriptionPageState extends State<SubscriptionPage> {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     final quota = _quota;
+    final theme = UiTheme.of(context);
     return Scaffold(
+      backgroundColor: theme.colors.cream0,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         leading: const AppBackButton(),
-        title: Text(text.subscription),
+        backgroundColor: theme.colors.cream0,
+        surfaceTintColor: const Color(0x00000000),
+        title: UiText.h2(text.subscription),
       ),
       body: quota == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: UiProgressRing(value: 0, size: 48))
           : ListView(
               padding: const EdgeInsets.all(24),
               children: [
-                Text(
-                  text.subscriptionTitle,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
+                UiText.h1(text.subscriptionTitle),
                 const SizedBox(height: 8),
-                Text(text.subscriptionDescription),
+                UiText.body(text.subscriptionDescription),
                 const SizedBox(height: 24),
                 _QuotaCard(
                   label: text.activeExamsQuota,
@@ -78,31 +79,31 @@ final class _SubscriptionPageState extends State<SubscriptionPage> {
                   progress: quota.storagePercent,
                 ),
                 const SizedBox(height: 20),
-                DropdownButtonFormField<SubscriptionPlan>(
-                  initialValue: _selectedPlan,
-                  decoration: InputDecoration(labelText: text.plan),
-                  items: [
-                    DropdownMenuItem(
-                      value: SubscriptionPlan.free,
-                      child: Text(text.freePlan),
+                UiSelect(
+                  label: text.plan,
+                  value: _selectedPlan.name,
+                  options: [
+                    UiSelectOption(
+                      value: SubscriptionPlan.free.name,
+                      label: text.freePlan,
                     ),
-                    DropdownMenuItem(
-                      value: SubscriptionPlan.monthly,
-                      child: Text(text.monthlyPlan),
+                    UiSelectOption(
+                      value: SubscriptionPlan.monthly.name,
+                      label: text.monthlyPlan,
                     ),
-                    DropdownMenuItem(
-                      value: SubscriptionPlan.annual,
-                      child: Text(text.annualPlan),
+                    UiSelectOption(
+                      value: SubscriptionPlan.annual.name,
+                      label: text.annualPlan,
                     ),
                   ],
-                  onChanged: (value) => setState(() {
-                    if (value != null) _selectedPlan = value;
-                  }),
+                  onChanged: (value) => setState(
+                    () => _selectedPlan = SubscriptionPlan.values.byName(value),
+                  ),
                 ),
                 const SizedBox(height: 20),
-                AppAction(
+                UiAction.primary(
                   label: text.savePlan,
-                  icon: Icons.check_rounded,
+                  leadingIcon: UiIconKind.check,
                   onPressed: _savePlan,
                 ),
               ],
@@ -132,22 +133,20 @@ final class _QuotaCard extends StatelessWidget {
   final double progress;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text(label)),
-              Text(value),
-            ],
-          ),
-          const SizedBox(height: 10),
-          LinearProgressIndicator(value: progress.clamp(0, 1)),
-        ],
-      ),
+  Widget build(BuildContext context) => UiSurface(
+    variant: UiSurfaceVariant.row,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: UiText.body(label)),
+            UiText.h3(value),
+          ],
+        ),
+        const SizedBox(height: 10),
+        UiProgressBar(value: progress.clamp(0, 1)),
+      ],
     ),
   );
 }

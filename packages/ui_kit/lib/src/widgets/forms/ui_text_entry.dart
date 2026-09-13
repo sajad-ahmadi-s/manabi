@@ -27,6 +27,8 @@ final class UiTextEntry extends StatelessWidget {
     this.focusNode,
     this.obscureText = false,
     this.autofillHints,
+    this.minLines,
+    this.maxLines,
   }) : assert(
          controller == null || initialValue == null,
          'Use either controller or initialValue, not both.',
@@ -53,6 +55,8 @@ final class UiTextEntry extends StatelessWidget {
   final FocusNode? focusNode;
   final bool obscureText;
   final Iterable<String>? autofillHints;
+  final int? minLines;
+  final int? maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +74,8 @@ final class UiTextEntry extends StatelessWidget {
       focusNode: focusNode,
       obscureText: obscureText,
       autofillHints: autofillHints,
+      minLines: minLines,
+      maxLines: maxLines,
       onChanged: onChanged,
       onSubmitted: onSubmitted,
     );
@@ -98,6 +104,8 @@ final class _UiTextEntryField extends StatelessWidget {
     this.focusNode,
     this.obscureText = false,
     this.autofillHints,
+    this.minLines,
+    this.maxLines,
     this.onChanged,
     this.onSubmitted,
   });
@@ -115,6 +123,8 @@ final class _UiTextEntryField extends StatelessWidget {
   final FocusNode? focusNode;
   final bool obscureText;
   final Iterable<String>? autofillHints;
+  final int? minLines;
+  final int? maxLines;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
@@ -145,6 +155,8 @@ final class _UiTextEntryField extends StatelessWidget {
           focusNode: focusNode,
           obscureText: obscureText,
           autofillHints: autofillHints,
+          minLines: obscureText ? 1 : minLines,
+          maxLines: obscureText ? 1 : maxLines,
           cursorColor: theme.colors.ai4,
           style: azmoonSazFormInputTextStyle(
             context: context,
