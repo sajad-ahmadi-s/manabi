@@ -8,10 +8,15 @@ import '../icons/ui_icon_kind.dart';
 import 'ui_select_entry.dart';
 
 final class UiSelectOption {
-  const UiSelectOption({required this.value, required this.label});
+  const UiSelectOption({
+    required this.value,
+    required this.label,
+    this.leading,
+  });
 
   final String value;
   final String label;
+  final Widget? leading;
 }
 
 final class UiSelect extends StatelessWidget {
@@ -107,6 +112,10 @@ final class UiSelect extends StatelessWidget {
           height: 42,
           child: Row(
             children: <Widget>[
+              if (option.leading != null) ...[
+                option.leading!,
+                const SizedBox(width: 10),
+              ],
               Expanded(
                 child: Text(
                   option.label,

@@ -8,11 +8,24 @@ final class AppBackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
-    return UiIconButton(
-      icon: isRtl ? UiIconKind.arrowR : UiIconKind.arrowL,
-      size: 30,
-      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-      onPressed: () => Navigator.of(context).maybePop(),
+    final tooltip = MaterialLocalizations.of(context).backButtonTooltip;
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: UiPressable(
+        semanticLabel: tooltip,
+        onTap: () => Navigator.of(context).maybePop(),
+        child: SizedBox.square(
+          dimension: 40,
+          child: Center(
+            child: UiIcon(
+              kind: isRtl ? UiIconKind.arrowR : UiIconKind.arrowL,
+              size: 20,
+              stroke: 2,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

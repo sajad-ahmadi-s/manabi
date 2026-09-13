@@ -4,6 +4,7 @@ import 'package:ui_kit/ui_kit.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_back_button.dart';
+import '../../../app/widgets/app_color_scheme_preview.dart';
 import '../cubit/settings_cubit.dart';
 import '../models/app_color_scheme.dart';
 import '../models/app_locale.dart';
@@ -74,42 +75,62 @@ final class _ColorSchemeSelector extends StatelessWidget {
           UiSelectOption(
             value: AppColorScheme.paper.name,
             label: text.paperScheme,
+            leading: AppColorSchemePreview(colorScheme: AppColorScheme.paper),
           ),
           UiSelectOption(
             value: AppColorScheme.sand.name,
             label: text.sandScheme,
+            leading: AppColorSchemePreview(colorScheme: AppColorScheme.sand),
           ),
           UiSelectOption(
             value: AppColorScheme.mist.name,
             label: text.mistScheme,
+            leading: AppColorSchemePreview(colorScheme: AppColorScheme.mist),
           ),
           UiSelectOption(
             value: AppColorScheme.sage.name,
             label: text.sageScheme,
+            leading: AppColorSchemePreview(colorScheme: AppColorScheme.sage),
           ),
           UiSelectOption(
             value: AppColorScheme.lavender.name,
             label: text.lavenderScheme,
+            leading: AppColorSchemePreview(
+              colorScheme: AppColorScheme.lavender,
+            ),
           ),
           UiSelectOption(
             value: AppColorScheme.rose.name,
             label: text.roseScheme,
+            leading: AppColorSchemePreview(colorScheme: AppColorScheme.rose),
           ),
           UiSelectOption(
             value: AppColorScheme.porcelain.name,
             label: text.porcelainScheme,
+            leading: AppColorSchemePreview(
+              colorScheme: AppColorScheme.porcelain,
+            ),
           ),
           UiSelectOption(
             value: AppColorScheme.midnight.name,
             label: text.midnightScheme,
+            leading: AppColorSchemePreview(
+              colorScheme: AppColorScheme.midnight,
+            ),
           ),
           UiSelectOption(
             value: AppColorScheme.charcoal.name,
             label: text.charcoalScheme,
+            leading: AppColorSchemePreview(
+              colorScheme: AppColorScheme.charcoal,
+            ),
           ),
           UiSelectOption(
             value: AppColorScheme.obsidian.name,
             label: text.obsidianScheme,
+            leading: AppColorSchemePreview(
+              colorScheme: AppColorScheme.obsidian,
+            ),
           ),
         ],
         onChanged: (value) => context.read<SettingsCubit>().selectColorScheme(
