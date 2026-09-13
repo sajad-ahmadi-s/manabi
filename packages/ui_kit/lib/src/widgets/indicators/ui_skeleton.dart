@@ -6,7 +6,7 @@ final class UiSkeletonGroup extends StatefulWidget {
   const UiSkeletonGroup({
     required this.child,
     super.key,
-    this.duration = const Duration(milliseconds: 900),
+    this.duration = const Duration(milliseconds: 1500),
   });
 
   final Widget child;
@@ -67,20 +67,13 @@ final class _UiSkeletonAnimationScope extends InheritedWidget {
   }
 
   @override
-  bool updateShouldNotify(
-    covariant _UiSkeletonAnimationScope oldWidget,
-  ) {
+  bool updateShouldNotify(covariant _UiSkeletonAnimationScope oldWidget) {
     return animation != oldWidget.animation;
   }
 }
 
 final class UiSkeleton extends StatefulWidget {
-  const UiSkeleton({
-    super.key,
-    this.width,
-    this.height = 14,
-    this.radius = 6,
-  });
+  const UiSkeleton({super.key, this.width, this.height = 14, this.radius = 6});
 
   final double? width;
   final double height;
@@ -101,7 +94,7 @@ final class _UiSkeletonState extends State<UiSkeleton>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
+      duration: const Duration(milliseconds: 1500),
     )..repeat();
   }
 
@@ -114,8 +107,7 @@ final class _UiSkeletonState extends State<UiSkeleton>
   @override
   Widget build(BuildContext context) {
     final theme = UiTheme.of(context);
-    final animation =
-        _UiSkeletonAnimationScope.maybeOf(context) ?? _controller;
+    final animation = _UiSkeletonAnimationScope.maybeOf(context) ?? _controller;
 
     return SizedBox(
       width: widget.width,
@@ -125,7 +117,9 @@ final class _UiSkeletonState extends State<UiSkeleton>
         child: AnimatedBuilder(
           animation: animation,
           builder: (context, _) {
-            final slidePercent = animation.value;
+            final slidePercent = Curves.easeInOutCubic.transform(
+              animation.value,
+            );
 
             return DecoratedBox(
               decoration: BoxDecoration(
@@ -137,8 +131,7 @@ final class _UiSkeletonState extends State<UiSkeleton>
                     theme.colors.cream0,
                     theme.colors.cream2,
                   ],
-                  stops: const <double>[0.25, 0.5, 0.75],
-                  tileMode: TileMode.repeated,
+                  stops: const <double>[0.18, 0.5, 0.82],
                   transform: _SlidingGradientTransform(
                     slidePercent: slidePercent,
                   ),
@@ -159,6 +152,10 @@ final class _SlidingGradientTransform extends GradientTransform {
 
   @override
   Matrix4? transform(Rect bounds, {TextDirection? textDirection}) {
-    return Matrix4.translationValues(bounds.width * slidePercent, 0, 0);
+    return Matrix4.translationValues(
+      bounds.width * ((slidePercent * 2) - 1),
+      0,
+      0,
+    );
   }
 }
