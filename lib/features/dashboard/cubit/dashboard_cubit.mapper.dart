@@ -44,6 +44,15 @@ class DashboardStateMapper extends ClassMapperBase<DashboardState> {
     opt: true,
     def: const [],
   );
+  static List<StudentDashboardAttempt> _$studentAttempts(DashboardState v) =>
+      v.studentAttempts;
+  static const Field<DashboardState, List<StudentDashboardAttempt>>
+  _f$studentAttempts = Field(
+    'studentAttempts',
+    _$studentAttempts,
+    opt: true,
+    def: const [],
+  );
   static String? _$errorMessage(DashboardState v) => v.errorMessage;
   static const Field<DashboardState, String> _f$errorMessage = Field(
     'errorMessage',
@@ -56,6 +65,7 @@ class DashboardStateMapper extends ClassMapperBase<DashboardState> {
     #status: _f$status,
     #summary: _f$summary,
     #exams: _f$exams,
+    #studentAttempts: _f$studentAttempts,
     #errorMessage: _f$errorMessage,
   };
 
@@ -64,6 +74,7 @@ class DashboardStateMapper extends ClassMapperBase<DashboardState> {
       status: data.dec(_f$status),
       summary: data.dec(_f$summary),
       exams: data.dec(_f$exams),
+      studentAttempts: data.dec(_f$studentAttempts),
       errorMessage: data.dec(_f$errorMessage),
     );
   }
@@ -137,10 +148,17 @@ abstract class DashboardStateCopyWith<$R, $In extends DashboardState, $Out>
     DashboardExamCopyWith<$R, DashboardExam, DashboardExam>
   >
   get exams;
+  ListCopyWith<
+    $R,
+    StudentDashboardAttempt,
+    ObjectCopyWith<$R, StudentDashboardAttempt, StudentDashboardAttempt>
+  >
+  get studentAttempts;
   $R call({
     DashboardStatus? status,
     DashboardSummary? summary,
     List<DashboardExam>? exams,
+    List<StudentDashboardAttempt>? studentAttempts,
     String? errorMessage,
   });
   DashboardStateCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(
@@ -171,16 +189,29 @@ class _DashboardStateCopyWithImpl<$R, $Out>
     (v) => call(exams: v),
   );
   @override
+  ListCopyWith<
+    $R,
+    StudentDashboardAttempt,
+    ObjectCopyWith<$R, StudentDashboardAttempt, StudentDashboardAttempt>
+  >
+  get studentAttempts => ListCopyWith(
+    $value.studentAttempts,
+    (v, t) => ObjectCopyWith(v, $identity, t),
+    (v) => call(studentAttempts: v),
+  );
+  @override
   $R call({
     DashboardStatus? status,
     Object? summary = $none,
     List<DashboardExam>? exams,
+    List<StudentDashboardAttempt>? studentAttempts,
     Object? errorMessage = $none,
   }) => $apply(
     FieldCopyWithData({
       if (status != null) #status: status,
       if (summary != $none) #summary: summary,
       if (exams != null) #exams: exams,
+      if (studentAttempts != null) #studentAttempts: studentAttempts,
       if (errorMessage != $none) #errorMessage: errorMessage,
     }),
   );
@@ -189,6 +220,7 @@ class _DashboardStateCopyWithImpl<$R, $Out>
     status: data.get(#status, or: $value.status),
     summary: data.get(#summary, or: $value.summary),
     exams: data.get(#exams, or: $value.exams),
+    studentAttempts: data.get(#studentAttempts, or: $value.studentAttempts),
     errorMessage: data.get(#errorMessage, or: $value.errorMessage),
   );
 

@@ -50,7 +50,12 @@ final class AzmoonSazApp extends StatelessWidget {
                           when !authentication.session!.role.canManageExams &&
                               dependencies?.attemptRepository.isServerBacked ==
                                   true =>
-                        const DashboardPage(isRemoteStudentMode: true),
+                        BlocProvider(
+                          create: (_) => DashboardCubit(
+                            dependencies!.studentDashboardRepository,
+                          )..load(),
+                          child: const DashboardPage(isRemoteStudentMode: true),
+                        ),
                       AuthenticationStatus.success => BlocProvider(
                         create: (_) => DashboardCubit(
                           dependencies?.dashboardRepositoryFor(

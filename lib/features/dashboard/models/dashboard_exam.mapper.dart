@@ -2,6 +2,7 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 // ignore_for_file: type=lint
+// ignore_for_file: invalid_use_of_protected_member
 // ignore_for_file: unused_element, unnecessary_cast, override_on_non_overriding_member
 // ignore_for_file: strict_raw_type, inference_failure_on_untyped_parameter
 
@@ -56,6 +57,18 @@ class DashboardExamMapper extends ClassMapperBase<DashboardExam> {
     _$scheduleLabel,
     opt: true,
   );
+  static DateTime? _$opensAt(DashboardExam v) => v.opensAt;
+  static const Field<DashboardExam, DateTime> _f$opensAt = Field(
+    'opensAt',
+    _$opensAt,
+    opt: true,
+  );
+  static DateTime? _$closesAt(DashboardExam v) => v.closesAt;
+  static const Field<DashboardExam, DateTime> _f$closesAt = Field(
+    'closesAt',
+    _$closesAt,
+    opt: true,
+  );
   static String? _$bookletFileId(DashboardExam v) => v.bookletFileId;
   static const Field<DashboardExam, String> _f$bookletFileId = Field(
     'bookletFileId',
@@ -79,6 +92,8 @@ class DashboardExamMapper extends ClassMapperBase<DashboardExam> {
     #questionCount: _f$questionCount,
     #durationMinutes: _f$durationMinutes,
     #scheduleLabel: _f$scheduleLabel,
+    #opensAt: _f$opensAt,
+    #closesAt: _f$closesAt,
     #bookletFileId: _f$bookletFileId,
     #publicCode: _f$publicCode,
   };
@@ -93,6 +108,8 @@ class DashboardExamMapper extends ClassMapperBase<DashboardExam> {
       questionCount: data.dec(_f$questionCount),
       durationMinutes: data.dec(_f$durationMinutes),
       scheduleLabel: data.dec(_f$scheduleLabel),
+      opensAt: data.dec(_f$opensAt),
+      closesAt: data.dec(_f$closesAt),
       bookletFileId: data.dec(_f$bookletFileId),
       publicCode: data.dec(_f$publicCode),
     );
@@ -169,6 +186,8 @@ abstract class DashboardExamCopyWith<$R, $In extends DashboardExam, $Out>
     int? questionCount,
     int? durationMinutes,
     String? scheduleLabel,
+    DateTime? opensAt,
+    DateTime? closesAt,
     String? bookletFileId,
     String? publicCode,
   });
@@ -193,6 +212,8 @@ class _DashboardExamCopyWithImpl<$R, $Out>
     int? questionCount,
     int? durationMinutes,
     Object? scheduleLabel = $none,
+    Object? opensAt = $none,
+    Object? closesAt = $none,
     Object? bookletFileId = $none,
     Object? publicCode = $none,
   }) => $apply(
@@ -205,6 +226,8 @@ class _DashboardExamCopyWithImpl<$R, $Out>
       if (questionCount != null) #questionCount: questionCount,
       if (durationMinutes != null) #durationMinutes: durationMinutes,
       if (scheduleLabel != $none) #scheduleLabel: scheduleLabel,
+      if (opensAt != $none) #opensAt: opensAt,
+      if (closesAt != $none) #closesAt: closesAt,
       if (bookletFileId != $none) #bookletFileId: bookletFileId,
       if (publicCode != $none) #publicCode: publicCode,
     }),
@@ -219,6 +242,8 @@ class _DashboardExamCopyWithImpl<$R, $Out>
     questionCount: data.get(#questionCount, or: $value.questionCount),
     durationMinutes: data.get(#durationMinutes, or: $value.durationMinutes),
     scheduleLabel: data.get(#scheduleLabel, or: $value.scheduleLabel),
+    opensAt: data.get(#opensAt, or: $value.opensAt),
+    closesAt: data.get(#closesAt, or: $value.closesAt),
     bookletFileId: data.get(#bookletFileId, or: $value.bookletFileId),
     publicCode: data.get(#publicCode, or: $value.publicCode),
   );
@@ -228,4 +253,3 @@ class _DashboardExamCopyWithImpl<$R, $Out>
     Then<$Out2, $R2> t,
   ) => _DashboardExamCopyWithImpl<$R2, $Out2>($value, $cast, t);
 }
-

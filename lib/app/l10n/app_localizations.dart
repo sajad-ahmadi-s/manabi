@@ -470,6 +470,12 @@ abstract class AppLocalizations {
   /// **'The result becomes visible to the student after organizer finalization.'**
   String get resultPendingDescription;
 
+  /// No description provided for @organizerResultsNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Results will be available after the exam closes and all attempts are completed.'**
+  String get organizerResultsNotReady;
+
   /// No description provided for @finalizeResults.
   ///
   /// In en, this message translates to:
@@ -685,6 +691,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Closed'**
   String get examClosed;
+
+  /// No description provided for @examStartsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts in {time}'**
+  String examStartsIn(Object time);
+
+  /// No description provided for @examRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} remaining'**
+  String examRemaining(Object time);
+
+  /// No description provided for @examTimeWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String examTimeWindow(Object end, Object start);
+
+  /// No description provided for @examEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam ended'**
+  String get examEnded;
+
+  /// No description provided for @examTimeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String examTimeDays(num count);
+
+  /// No description provided for @examTimeHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String examTimeHours(num count);
+
+  /// No description provided for @examTimeMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String examTimeMinutes(num count);
 
   /// No description provided for @dashboardError.
   ///
@@ -1261,6 +1309,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter the exam code shared by your organizer to start or resume your attempt.'**
   String get studentDashboardDescription;
+
+  /// No description provided for @studentAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'My attempts'**
+  String get studentAttempts;
+
+  /// No description provided for @studentAttemptInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get studentAttemptInProgress;
+
+  /// No description provided for @studentAttemptSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get studentAttemptSubmitted;
+
+  /// No description provided for @studentAttemptTimedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Time expired'**
+  String get studentAttemptTimedOut;
+
+  /// No description provided for @studentResumeExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume exam'**
+  String get studentResumeExam;
+
+  /// No description provided for @studentNoAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Your completed and active exams will appear here.'**
+  String get studentNoAttempts;
 
   /// No description provided for @enterExamCode.
   ///

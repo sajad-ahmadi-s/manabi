@@ -165,6 +165,34 @@ ApiAttempt _$ApiAttemptFromJson(Map<String, dynamic> json) => ApiAttempt(
   answers: Map<String, int>.from(json['answers'] as Map),
 );
 
+ApiStudentAttemptSummary _$ApiStudentAttemptSummaryFromJson(
+  Map<String, dynamic> json,
+) => ApiStudentAttemptSummary(
+  id: json['id'] as String,
+  examId: json['exam_id'] as String,
+  examTitle: json['exam_title'] as String,
+  publicSlug: json['public_slug'] as String,
+  examType: $enumDecode(_$ApiExamTypeEnumMap, json['exam_type']),
+  status: json['status'] as String,
+  startedAt: DateTime.parse(json['started_at'] as String),
+  deadlineAt: DateTime.parse(json['deadline_at'] as String),
+  opensAt: DateTime.parse(json['opens_at'] as String),
+  closesAt: DateTime.parse(json['closes_at'] as String),
+  questionCount: (json['question_count'] as num).toInt(),
+  resultReleased: json['result_released'] as bool,
+  submittedAt: json['submitted_at'] == null
+      ? null
+      : DateTime.parse(json['submitted_at'] as String),
+);
+
+ApiStudentAttemptListResponse _$ApiStudentAttemptListResponseFromJson(
+  Map<String, dynamic> json,
+) => ApiStudentAttemptListResponse(
+  items: (json['items'] as List<dynamic>)
+      .map((e) => ApiStudentAttemptSummary.fromJson(e as Map<String, dynamic>))
+      .toList(),
+);
+
 Map<String, dynamic> _$ApiAttemptAnswerRequestToJson(
   ApiAttemptAnswerRequest instance,
 ) => <String, dynamic>{

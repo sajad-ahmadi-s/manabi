@@ -29,6 +29,9 @@ abstract class AzmoonSazApi {
     @Query('include_archived') bool includeArchived,
   );
 
+  @GET('/v1/me/attempts')
+  Future<ApiStudentAttemptListResponse> listStudentAttempts();
+
   @POST('/v1/exams')
   Future<ApiExam> createExam(@Body() ApiUpsertExamRequest request);
 

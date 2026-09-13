@@ -8,11 +8,13 @@ final class DashboardState with DashboardStateMappable {
     this.status = DashboardStatus.initial,
     this.summary,
     this.exams = const [],
+    this.studentAttempts = const [],
     this.errorMessage,
   });
 
   final DashboardStatus status;
   final DashboardSummary? summary;
   final List<DashboardExam> exams;
+  final List<StudentDashboardAttempt> studentAttempts;
   final String? errorMessage;
 }

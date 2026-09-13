@@ -202,6 +202,10 @@ class AppLocalizationsFa extends AppLocalizations {
       'پس از نهایی‌سازی توسط برگزارکننده، نتیجه برای دانش‌آموز قابل مشاهده خواهد بود.';
 
   @override
+  String get organizerResultsNotReady =>
+      'نتایج پس از پایان آزمون و تکمیل همه پاسخ‌ها برای بررسی و انتشار آماده خواهد شد.';
+
+  @override
   String get finalizeResults => 'نهایی‌سازی و انتشار';
 
   @override
@@ -312,6 +316,60 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get examClosed => 'بسته‌شده';
+
+  @override
+  String examStartsIn(Object time) {
+    return 'شروع آزمون تا $time دیگر';
+  }
+
+  @override
+  String examRemaining(Object time) {
+    return '$time باقی‌مانده';
+  }
+
+  @override
+  String examTimeWindow(Object end, Object start) {
+    return '$start تا $end';
+  }
+
+  @override
+  String get examEnded => 'آزمون به پایان رسیده است';
+
+  @override
+  String examTimeDays(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count روز',
+      one: '۱ روز',
+      zero: '',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String examTimeHours(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ساعت',
+      one: '۱ ساعت',
+      zero: '',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String examTimeMinutes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقیقه',
+      one: '۱ دقیقه',
+      zero: '',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dashboardError => 'بارگذاری داشبورد انجام نشد.';
@@ -614,6 +672,25 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get studentDashboardDescription =>
       'کد آزمون را که برگزارکننده برایتان ارسال کرده وارد کنید تا آزمون را شروع یا ادامه دهید.';
+
+  @override
+  String get studentAttempts => 'آزمون‌های من';
+
+  @override
+  String get studentAttemptInProgress => 'در حال برگزاری';
+
+  @override
+  String get studentAttemptSubmitted => 'ارسال شده';
+
+  @override
+  String get studentAttemptTimedOut => 'زمان به پایان رسیده';
+
+  @override
+  String get studentResumeExam => 'ادامه آزمون';
+
+  @override
+  String get studentNoAttempts =>
+      'آزمون‌های فعال و تکمیل‌شده شما در اینجا نمایش داده می‌شوند.';
 
   @override
   String get enterExamCode => 'ورود کد آزمون';

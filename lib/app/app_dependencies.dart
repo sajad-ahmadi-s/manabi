@@ -11,6 +11,7 @@ import '../features/authentication/models/auth_session.dart';
 import '../features/dashboard/data/dashboard_repository.dart';
 import '../features/dashboard/data/local_dashboard_repository.dart';
 import '../features/dashboard/data/remote_dashboard_repository.dart';
+import '../features/dashboard/data/remote_student_dashboard_repository.dart';
 import '../features/exam_participation/data/attempt_repository.dart';
 import '../features/exam_participation/data/local_attempt_repository.dart';
 import '../features/exam_participation/data/remote_attempt_repository.dart';
@@ -43,6 +44,7 @@ final class AppDependencies {
     required this.descriptiveMarkRepository,
     required DashboardRepository Function(AuthSession session)
     dashboardRepositoryFor,
+    required this.studentDashboardRepository,
   }) : _dashboardRepositoryFor = dashboardRepositoryFor;
 
   factory AppDependencies.create({
@@ -75,6 +77,11 @@ final class AppDependencies {
         descriptiveRepository: localDescriptive,
         descriptiveMarkRepository: localDescriptiveMarks,
         dashboardRepositoryFor: localDashboard,
+        studentDashboardRepository: LocalDashboardRepository(
+          preferences: preferences,
+          ownerId: '',
+          canManageExams: false,
+        ),
       );
     }
 
@@ -97,6 +104,7 @@ final class AppDependencies {
       dashboardRepositoryFor: (session) => session.role.canManageExams
           ? RemoteDashboardRepository(api: client.api, ownerId: session.userId)
           : localDashboard(session),
+      studentDashboardRepository: RemoteStudentDashboardRepository(client.api),
     );
   }
 
@@ -110,6 +118,7 @@ final class AppDependencies {
   final DescriptiveMarkRepository descriptiveMarkRepository;
   final DashboardRepository Function(AuthSession session)
   _dashboardRepositoryFor;
+  final DashboardRepository studentDashboardRepository;
 
   DashboardRepository dashboardRepositoryFor(AuthSession session) =>
       _dashboardRepositoryFor(session);

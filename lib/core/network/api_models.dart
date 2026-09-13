@@ -300,6 +300,52 @@ final class ApiAttempt {
   final Map<String, int> answers;
 }
 
+@JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)
+final class ApiStudentAttemptSummary {
+  const ApiStudentAttemptSummary({
+    required this.id,
+    required this.examId,
+    required this.examTitle,
+    required this.publicSlug,
+    required this.examType,
+    required this.status,
+    required this.startedAt,
+    required this.deadlineAt,
+    required this.opensAt,
+    required this.closesAt,
+    required this.questionCount,
+    required this.resultReleased,
+    this.submittedAt,
+  });
+
+  factory ApiStudentAttemptSummary.fromJson(Map<String, dynamic> json) =>
+      _$ApiStudentAttemptSummaryFromJson(json);
+
+  final String id;
+  final String examId;
+  final String examTitle;
+  final String publicSlug;
+  final ApiExamType examType;
+  final String status;
+  final DateTime startedAt;
+  final DateTime deadlineAt;
+  final DateTime? submittedAt;
+  final DateTime opensAt;
+  final DateTime closesAt;
+  final int questionCount;
+  final bool resultReleased;
+}
+
+@JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)
+final class ApiStudentAttemptListResponse {
+  const ApiStudentAttemptListResponse({required this.items});
+
+  factory ApiStudentAttemptListResponse.fromJson(Map<String, dynamic> json) =>
+      _$ApiStudentAttemptListResponseFromJson(json);
+
+  final List<ApiStudentAttemptSummary> items;
+}
+
 @JsonSerializable(fieldRename: FieldRename.snake, createFactory: false)
 final class ApiAttemptAnswerRequest {
   const ApiAttemptAnswerRequest({

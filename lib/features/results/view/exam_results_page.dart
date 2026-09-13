@@ -4,7 +4,6 @@ import 'package:ui_kit/ui_kit.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_back_button.dart';
-import '../../../app/widgets/app_icon.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
 import '../../authentication/models/account_role.dart';
 import '../../authentication/view/access_denied_page.dart';
@@ -86,6 +85,7 @@ final class _ResultsView extends StatelessWidget {
             message: _messageFor(
               AppLocalizations.of(context)!,
               state.errorCode,
+              isOrganizer: isOrganizer,
             ),
             onRetry: () => _reload(context),
           );
@@ -169,7 +169,11 @@ final class _ResultsScaffold extends StatelessWidget {
               if (state.errorCode != null) ...[
                 const SizedBox(height: 16),
                 _InlineError(
-                  message: _messageFor(text, state.errorCode),
+                  message: _messageFor(
+                    text,
+                    state.errorCode,
+                    isOrganizer: isOrganizer,
+                  ),
                   onRetry: onRetry,
                 ),
               ],
@@ -266,13 +270,14 @@ final class _ResultsHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        UiText.h1(text.resultsTitle),
+        UiText.h1(text.resultsTitle, textAlign: TextAlign.center),
         const SizedBox(height: 8),
-        UiText.h2(title),
+        UiText.h2(title, textAlign: TextAlign.center, maxLines: 2),
         const SizedBox(height: 12),
         Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const UiIcon(kind: UiIconKind.checkCircle, size: 18),
             const SizedBox(width: 8),
@@ -388,31 +393,35 @@ final class _ScoreCard extends StatelessWidget {
     final theme = UiTheme.of(context);
     return UiSurface(
       child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Row(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 30),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  UiText.body(text.finalScore, color: theme.colors.ink1),
-                  const SizedBox(height: 4),
-                  UiText.display(
-                    '${result.score.toStringAsFixed(2)} / ${result.maxScore.toStringAsFixed(0)}',
-                    color: theme.colors.ink0,
-                  ),
-                  const SizedBox(height: 4),
-                  UiText.body(
-                    '${result.percentage.toStringAsFixed(1)}٪',
-                    color: theme.colors.ink1,
-                  ),
-                ],
+            UiText.small(text.finalScore, color: theme.colors.ink2),
+            const SizedBox(height: 8),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: UiText.display(
+                '${result.score.toStringAsFixed(2)} / ${result.maxScore.toStringAsFixed(0)}',
+                color: theme.colors.ink0,
+                textAlign: TextAlign.center,
               ),
             ),
-            CircleAvatar(
-              radius: 38,
-              backgroundColor: theme.colors.cream1,
-              child: const UiIcon(kind: UiIconKind.star, size: 34),
+            const SizedBox(height: 14),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                UiIcon(
+                  kind: UiIconKind.star,
+                  size: 20,
+                  color: theme.colors.ai4,
+                ),
+                const SizedBox(width: 8),
+                UiText.body(
+                  '${result.percentage.toStringAsFixed(1)}٪',
+                  color: theme.colors.ink1,
+                ),
+              ],
             ),
           ],
         ),
@@ -429,31 +438,29 @@ final class _BreakdownCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    return Card(
+    final colors = UiTheme.of(context).colors;
+    return UiSurface(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              text.answerBreakdown,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            UiText.h3(text.answerBreakdown),
             const SizedBox(height: 18),
             _BreakdownRow(
               label: text.correctAnswers,
               value: '${result.correctCount}',
-              color: Colors.green,
+              color: colors.success,
             ),
             _BreakdownRow(
               label: text.wrongAnswers,
               value: '${result.wrongCount}',
-              color: Colors.red,
+              color: colors.terracotta,
             ),
             _BreakdownRow(
               label: text.unanswered,
               value: '${result.unansweredCount}',
-              color: Colors.grey,
+              color: colors.ink3,
             ),
           ],
         ),
@@ -484,8 +491,8 @@ final class _BreakdownRow extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 10),
-        Expanded(child: Text(label)),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
+        Expanded(child: UiText.body(label)),
+        UiText.h3(value),
       ],
     ),
   );
@@ -499,22 +506,26 @@ final class _RankCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
-    return Card(
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(16),
-        leading: CircleAvatar(
-          backgroundColor: colors.secondaryContainer,
-          child: AppIcon(
-            kind: AppIconKind.team,
-            color: colors.onSecondaryContainer,
-          ),
-        ),
-        title: Text(text.rank),
-        subtitle: Text(text.rankDescription),
-        trailing: Text(
-          '${result.rank}',
-          style: Theme.of(context).textTheme.headlineSmall,
+    final colors = UiTheme.of(context).colors;
+    return UiSurface(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Row(
+          children: [
+            UiIcon(kind: UiIconKind.team, color: colors.ai4, size: 28),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  UiText.h3(text.rank),
+                  const SizedBox(height: 4),
+                  UiText.small(text.rankDescription),
+                ],
+              ),
+            ),
+            UiText.display('${result.rank}', color: colors.ink0),
+          ],
         ),
       ),
     );
@@ -547,8 +558,13 @@ final class _InlineError extends StatelessWidget {
   );
 }
 
-String _messageFor(AppLocalizations text, String? code) => switch (code) {
-  'results_not_ready' => text.resultPendingDescription,
+String _messageFor(
+  AppLocalizations text,
+  String? code, {
+  required bool isOrganizer,
+}) => switch (code) {
+  'results_not_ready' =>
+    isOrganizer ? text.organizerResultsNotReady : text.resultPendingDescription,
   'results_unavailable' => text.examCodeUnavailable,
   _ => text.networkUnavailable,
 };

@@ -204,6 +204,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The result becomes visible to the student after organizer finalization.';
 
   @override
+  String get organizerResultsNotReady =>
+      'Results will be available after the exam closes and all attempts are completed.';
+
+  @override
   String get finalizeResults => 'Finalize and release';
 
   @override
@@ -315,6 +319,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get examClosed => 'Closed';
+
+  @override
+  String examStartsIn(Object time) {
+    return 'Starts in $time';
+  }
+
+  @override
+  String examRemaining(Object time) {
+    return '$time remaining';
+  }
+
+  @override
+  String examTimeWindow(Object end, Object start) {
+    return '$start – $end';
+  }
+
+  @override
+  String get examEnded => 'Exam ended';
+
+  @override
+  String examTimeDays(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String examTimeHours(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String examTimeMinutes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dashboardError => 'The dashboard could not be loaded.';
@@ -617,6 +672,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get studentDashboardDescription =>
       'Enter the exam code shared by your organizer to start or resume your attempt.';
+
+  @override
+  String get studentAttempts => 'My attempts';
+
+  @override
+  String get studentAttemptInProgress => 'In progress';
+
+  @override
+  String get studentAttemptSubmitted => 'Submitted';
+
+  @override
+  String get studentAttemptTimedOut => 'Time expired';
+
+  @override
+  String get studentResumeExam => 'Resume exam';
+
+  @override
+  String get studentNoAttempts =>
+      'Your completed and active exams will appear here.';
 
   @override
   String get enterExamCode => 'Enter exam code';
