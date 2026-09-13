@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../../../app/l10n/app_localizations.dart';
-import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_back_button.dart';
 import '../../../app/widgets/app_icon.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
@@ -269,22 +268,15 @@ final class _ResultsHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          text.resultsTitle,
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
+        UiText.h1(text.resultsTitle),
         const SizedBox(height: 8),
-        Text(title),
+        UiText.h2(title),
         const SizedBox(height: 12),
         Row(
           children: [
-            AppIcon(
-              kind: AppIconKind.checkCirc,
-              size: 18,
-              color: Theme.of(context).colorScheme.primary,
-            ),
+            const UiIcon(kind: UiIconKind.checkCircle, size: 18),
             const SizedBox(width: 8),
-            Text(released ? text.resultsReleased : text.resultPending),
+            UiText.body(released ? text.resultsReleased : text.resultPending),
           ],
         ),
       ],
@@ -306,44 +298,50 @@ final class _OrganizerResultsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(text.results, style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 12),
-            if (results.attempts.isEmpty)
-              Text(text.resultPendingDescription)
-            else
-              ...results.attempts.map(
-                (result) => ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: CircleAvatar(child: Text('${result.rank}')),
-                  title: Text(result.studentDisplayName),
-                  subtitle: Text(
-                    '${result.correctCount} ${text.correctAnswers} · '
-                    '${result.wrongCount} ${text.wrongAnswers} · '
-                    '${result.unansweredCount} ${text.unanswered}',
-                  ),
-                  trailing: Text(
-                    '${result.percentage.toStringAsFixed(1)}٪',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+    return UiSurface(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          UiText.h2(text.results),
+          const SizedBox(height: 12),
+          if (results.attempts.isEmpty)
+            UiText.body(text.resultPendingDescription)
+          else
+            ...results.attempts.map(
+              (result) => UiSurface(
+                variant: UiSurfaceVariant.row,
+                child: Row(
+                  children: [
+                    UiText.h3('${result.rank}'),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          UiText.body(result.studentDisplayName),
+                          UiText.small(
+                            '${result.correctCount} ${text.correctAnswers} · '
+                            '${result.wrongCount} ${text.wrongAnswers} · '
+                            '${result.unansweredCount} ${text.unanswered}',
+                          ),
+                        ],
+                      ),
+                    ),
+                    UiText.h3('${result.percentage.toStringAsFixed(1)}٪'),
+                  ],
                 ),
               ),
-            if (onRelease != null) ...[
-              const SizedBox(height: 12),
-              AppAction(
-                label: text.finalizeResults,
-                icon: Icons.lock_open_rounded,
-                isLoading: isReleasing,
-                onPressed: onRelease,
-              ),
-            ],
+            ),
+          if (onRelease != null) ...[
+            const SizedBox(height: 12),
+            UiAction.primary(
+              label: text.finalizeResults,
+              leadingIcon: UiIconKind.lock,
+              isLoading: isReleasing,
+              onPressed: onRelease,
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -357,25 +355,19 @@ final class _PendingResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
-    return Card(
-      color: colors.secondaryContainer,
+    return UiSurface(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              text.resultPending,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            UiText.h2(text.resultPending),
             const SizedBox(height: 8),
-            Text(text.resultPendingDescription),
+            UiText.body(text.resultPendingDescription),
             const SizedBox(height: 20),
-            AppAction(
+            UiAction.secondary(
               label: text.retry,
-              icon: Icons.refresh_rounded,
-              variant: AppActionVariant.secondary,
+              leadingIcon: UiIconKind.refresh,
               onPressed: onRefresh,
             ),
           ],
@@ -393,9 +385,8 @@ final class _ScoreCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
-    return Card(
-      color: colors.primaryContainer,
+    final theme = UiTheme.of(context);
+    return UiSurface(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Row(
@@ -404,34 +395,24 @@ final class _ScoreCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    text.finalScore,
-                    style: TextStyle(color: colors.onPrimaryContainer),
-                  ),
+                  UiText.body(text.finalScore, color: theme.colors.ink1),
                   const SizedBox(height: 4),
-                  Text(
+                  UiText.display(
                     '${result.score.toStringAsFixed(2)} / ${result.maxScore.toStringAsFixed(0)}',
-                    style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                      color: colors.onPrimaryContainer,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    color: theme.colors.ink0,
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  UiText.body(
                     '${result.percentage.toStringAsFixed(1)}٪',
-                    style: TextStyle(color: colors.onPrimaryContainer),
+                    color: theme.colors.ink1,
                   ),
                 ],
               ),
             ),
             CircleAvatar(
               radius: 38,
-              backgroundColor: colors.surface,
-              child: AppIcon(
-                kind: AppIconKind.star,
-                size: 34,
-                color: colors.primary,
-              ),
+              backgroundColor: theme.colors.cream1,
+              child: const UiIcon(kind: UiIconKind.star, size: 34),
             ),
           ],
         ),

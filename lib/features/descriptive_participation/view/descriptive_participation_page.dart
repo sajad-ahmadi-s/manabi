@@ -4,7 +4,6 @@ import 'package:ui_kit/ui_kit.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_back_button.dart';
-import '../../../app/widgets/app_icon.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
 import '../data/local_descriptive_repository.dart';
 
@@ -184,13 +183,13 @@ final class _TimeBadge extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppIcon(
-              kind: AppIconKind.stopwatch,
+            UiIcon(
+              kind: UiIconKind.stopwatch,
               size: 17,
               color: colors.onErrorContainer,
             ),
             const SizedBox(width: 6),
-            Text(label, style: TextStyle(color: colors.onErrorContainer)),
+            UiText.body(label, color: colors.onErrorContainer),
           ],
         ),
       ),
@@ -204,20 +203,23 @@ final class _BookletCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
-    return Card(
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(16),
-        leading: CircleAvatar(
-          backgroundColor: colors.primaryContainer,
-          child: AppIcon(
-            kind: AppIconKind.doc,
-            color: colors.onPrimaryContainer,
+    return UiSurface(
+      variant: UiSurfaceVariant.row,
+      child: Row(
+        children: [
+          const UiIcon(kind: UiIconKind.doc, size: 22),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                UiText.h3(text.questionBooklet),
+                UiText.body(text.bookletPreviewDescription),
+              ],
+            ),
           ),
-        ),
-        title: Text(text.questionBooklet),
-        subtitle: Text(text.bookletPreviewDescription),
-        trailing: const AppIcon(kind: AppIconKind.external),
+          const UiIcon(kind: UiIconKind.external),
+        ],
       ),
     );
   }
@@ -237,36 +239,30 @@ final class _AnswerPagesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              text.answerPages,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 6),
-            Text(text.answerPagesDescription),
-            const SizedBox(height: 16),
-            if (pages.isEmpty)
-              _EmptyPages(onAddPage: onAddPage)
-            else
-              ...pages.asMap().entries.map(
-                (entry) => _PageRow(
-                  pageNumber: entry.key + 1,
-                  onRemove: () => onRemovePage(entry.key),
-                ),
+    return UiSurface(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          UiText.h3(text.answerPages),
+          const SizedBox(height: 6),
+          UiText.body(text.answerPagesDescription),
+          const SizedBox(height: 16),
+          if (pages.isEmpty)
+            _EmptyPages(onAddPage: onAddPage)
+          else
+            ...pages.asMap().entries.map(
+              (entry) => _PageRow(
+                pageNumber: entry.key + 1,
+                onRemove: () => onRemovePage(entry.key),
               ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: onAddPage,
-              icon: const AppIcon(kind: AppIconKind.plus, size: 18),
-              label: Text(text.addAnswerPage),
             ),
-          ],
-        ),
+          const SizedBox(height: 12),
+          UiAction.secondary(
+            label: text.addAnswerPage,
+            leadingIcon: UiIconKind.plus,
+            onPressed: onAddPage,
+          ),
+        ],
       ),
     );
   }
@@ -280,27 +276,16 @@ final class _EmptyPages extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
-    return InkWell(
+    return UiPressable(
       onTap: onAddPage,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 28),
-        decoration: BoxDecoration(
-          color: colors.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: colors.outlineVariant),
-        ),
+      variant: UiPressableVariant.surface,
+      child: UiSurface(
+        variant: UiSurfaceVariant.row,
         child: Column(
           children: [
-            AppIcon(
-              kind: AppIconKind.image,
-              size: 28,
-              color: colors.onSurfaceVariant,
-            ),
+            const UiIcon(kind: UiIconKind.image, size: 28),
             const SizedBox(height: 10),
-            Text(text.noAnswerPages),
+            UiText.body(text.noAnswerPages),
           ],
         ),
       ),
@@ -317,15 +302,28 @@ final class _PageRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: const AppIcon(kind: AppIconKind.image),
-      title: Text('${text.answerPage} $pageNumber'),
-      subtitle: Text(text.demoImageName),
-      trailing: IconButton(
-        tooltip: text.removeAnswerPage,
-        onPressed: onRemove,
-        icon: const AppIcon(kind: AppIconKind.trash),
+    return UiSurface(
+      variant: UiSurfaceVariant.row,
+      child: Row(
+        children: [
+          const UiIcon(kind: UiIconKind.image, size: 20),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                UiText.body('${text.answerPage} $pageNumber'),
+                UiText.small(text.demoImageName),
+              ],
+            ),
+          ),
+          UiIconButton(
+            tooltip: text.removeAnswerPage,
+            onPressed: onRemove,
+            icon: UiIconKind.trash,
+            size: 32,
+          ),
+        ],
       ),
     );
   }
