@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../app/l10n/app_localizations.dart';
+import '../../../app/widgets/app_back_button.dart';
 import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
@@ -100,7 +101,11 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
     final text = AppLocalizations.of(context)!;
     if (_loadFailure case final AttemptFailure failure) {
       return Scaffold(
-        appBar: AppBar(title: Text(widget.title ?? text.demoExamName)),
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          leading: const AppBackButton(),
+          title: Text(widget.title ?? text.demoExamName),
+        ),
         body: _AttemptLoadError(
           message: _messageFor(text, failure),
           onRetry: _restoreAttempt,
@@ -112,6 +117,8 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
     }
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: const AppBackButton(),
         title: Text(widget.title ?? text.demoExamName),
         actions: [
           if (_saving)

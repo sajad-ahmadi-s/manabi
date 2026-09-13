@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/l10n/app_localizations.dart';
+import '../../../app/widgets/app_back_button.dart';
 import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
@@ -61,6 +62,8 @@ final class _DescriptiveParticipationPageState
     final text = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: const AppBackButton(),
         title: Text(widget.title ?? text.descriptiveExam),
         actions: [
           _TimeBadge(label: text.demoTimer),

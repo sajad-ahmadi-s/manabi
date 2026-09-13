@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
+import '../../../app/widgets/app_back_button.dart';
 import '../../../app/widgets/app_icon.dart';
 import '../../exam_participation/view/exam_participation_page.dart';
 import '../../descriptive_participation/view/descriptive_participation_page.dart';
@@ -31,7 +32,11 @@ final class ExamReviewPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(text.reviewAndPublish)),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: const AppBackButton(),
+        title: Text(text.reviewAndPublish),
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),

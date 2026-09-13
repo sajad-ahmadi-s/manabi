@@ -5,6 +5,7 @@ import 'package:shamsi_date/shamsi_date.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
+import '../../../app/widgets/app_back_button.dart';
 import '../../../app/widgets/app_icon.dart';
 import '../../../app/widgets/app_pressable.dart';
 import '../../../app/widgets/app_surface.dart';
@@ -34,7 +35,11 @@ final class _ExamSchedulePageState extends State<ExamSchedulePage> {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(text.schedule)),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: const AppBackButton(),
+        title: Text(text.schedule),
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),

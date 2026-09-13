@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
+import '../../../app/widgets/app_back_button.dart';
 import '../../../app/widgets/app_icon.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
 import '../../authentication/models/account_role.dart';
@@ -143,7 +144,11 @@ final class _ResultsScaffold extends StatelessWidget {
         examTitle ??
         '';
     return Scaffold(
-      appBar: AppBar(title: Text(text.results)),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: const AppBackButton(),
+        title: Text(text.results),
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 900),
@@ -199,7 +204,11 @@ final class _ResultsLoadingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(AppLocalizations.of(context)!.results)),
+    appBar: AppBar(
+      automaticallyImplyLeading: false,
+      leading: const AppBackButton(),
+      title: Text(AppLocalizations.of(context)!.results),
+    ),
     body: const Center(child: CircularProgressIndicator()),
   );
 }
@@ -212,7 +221,11 @@ final class _ResultsErrorPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(AppLocalizations.of(context)!.results)),
+    appBar: AppBar(
+      automaticallyImplyLeading: false,
+      leading: const AppBackButton(),
+      title: Text(AppLocalizations.of(context)!.results),
+    ),
     body: Center(
       child: Padding(
         padding: const EdgeInsets.all(24),

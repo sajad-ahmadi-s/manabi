@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../../../app/l10n/app_localizations.dart';
+import '../../../app/widgets/app_back_button.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
 import '../../authentication/models/account_role.dart';
 import '../../authentication/view/access_denied_page.dart';
@@ -42,6 +43,8 @@ final class _ExamCreationView extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: theme.colors.cream0,
         surfaceTintColor: const Color(0x00000000),
+        automaticallyImplyLeading: false,
+        leading: const AppBackButton(),
         title: UiText.h2(text.createExam),
       ),
       body: LayoutBuilder(

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../../../app/l10n/app_localizations.dart';
+import '../../../app/widgets/app_back_button.dart';
 import '../cubit/settings_cubit.dart';
 import '../models/app_color_scheme.dart';
 import '../models/app_locale.dart';
@@ -16,6 +17,13 @@ final class SettingsPage extends StatelessWidget {
     final text = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: UiTheme.of(context).colors.cream0,
+      appBar: AppBar(
+        backgroundColor: UiTheme.of(context).colors.cream0,
+        surfaceTintColor: const Color(0x00000000),
+        automaticallyImplyLeading: false,
+        leading: const AppBackButton(),
+        title: UiText.h2(text.appTitle),
+      ),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) => Center(
@@ -26,22 +34,7 @@ final class SettingsPage extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(24),
                 children: [
-                  Row(
-                    children: [
-                      UiIconButton(
-                        icon: Directionality.of(context) == TextDirection.rtl
-                            ? UiIconKind.right
-                            : UiIconKind.left,
-                        tooltip: MaterialLocalizations.of(
-                          context,
-                        ).backButtonTooltip,
-                        onPressed: () => Navigator.of(context).maybePop(),
-                      ),
-                      const SizedBox(width: 12),
-                      UiText.h2(text.appTitle),
-                    ],
-                  ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 4),
                   UiText.h1(text.welcomeTitle),
                   const SizedBox(height: 12),
                   UiText.body(text.welcomeDescription),

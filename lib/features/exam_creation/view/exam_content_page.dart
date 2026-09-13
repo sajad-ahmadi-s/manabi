@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
+import '../../../app/widgets/app_back_button.dart';
 import '../../../app/widgets/app_icon.dart';
 import '../../../app/widgets/app_pressable.dart';
 import '../../../app/widgets/app_surface.dart';
@@ -40,7 +41,11 @@ final class _ExamContentPageState extends State<ExamContentPage> {
       (cubit) => cubit.state.type == ExamCreationType.multipleChoice,
     );
     return Scaffold(
-      appBar: AppBar(title: Text(text.contentSetup)),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: const AppBackButton(),
+        title: Text(text.contentSetup),
+      ),
       body: LayoutBuilder(
         builder: (context, constraints) => Center(
           child: ConstrainedBox(

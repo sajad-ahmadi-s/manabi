@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/l10n/app_localizations.dart';
+import '../../../app/widgets/app_back_button.dart';
 import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
 import '../../../app/widgets/app_surface.dart';
@@ -45,7 +46,11 @@ final class _ExamCodeView extends StatelessWidget {
         }
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(text.enterExamCode)),
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          leading: const AppBackButton(),
+          title: Text(text.enterExamCode),
+        ),
         body: const _ExamCodeForm(),
       ),
     );
