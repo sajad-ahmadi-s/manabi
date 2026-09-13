@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../../../app/l10n/app_localizations.dart';
+import '../../../app/widgets/app_back_button.dart';
 import '../cubit/authentication_cubit.dart';
 import '../models/account_role.dart';
 import '../models/auth_session.dart';
@@ -18,6 +19,13 @@ final class AuthenticationPage extends StatelessWidget {
         ? _SignedInAccountPage(session: session)
         : Scaffold(
             backgroundColor: UiTheme.of(context).colors.cream0,
+            appBar: AppBar(
+              automaticallyImplyLeading: false,
+              leading: const AppBackButton(),
+              backgroundColor: UiTheme.of(context).colors.cream0,
+              surfaceTintColor: const Color(0x00000000),
+              title: UiText.h2(text.accountTitle),
+            ),
             body: SafeArea(
               child: LayoutBuilder(
                 builder: (context, constraints) => Center(
@@ -112,6 +120,13 @@ final class _SignedInAccountPage extends StatelessWidget {
     };
     return Scaffold(
       backgroundColor: UiTheme.of(context).colors.cream0,
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: const AppBackButton(),
+        backgroundColor: UiTheme.of(context).colors.cream0,
+        surfaceTintColor: const Color(0x00000000),
+        title: UiText.h2(text.accountTitle),
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_back_button.dart';
@@ -100,11 +101,15 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
     if (_accessDenied) return const AccessDeniedPage();
     final text = AppLocalizations.of(context)!;
     if (_loadFailure case final AttemptFailure failure) {
+      final theme = UiTheme.of(context);
       return Scaffold(
+        backgroundColor: theme.colors.cream0,
         appBar: AppBar(
           automaticallyImplyLeading: false,
           leading: const AppBackButton(),
-          title: Text(widget.title ?? text.demoExamName),
+          backgroundColor: theme.colors.cream0,
+          surfaceTintColor: const Color(0x00000000),
+          title: UiText.h2(widget.title ?? text.demoExamName),
         ),
         body: _AttemptLoadError(
           message: _messageFor(text, failure),
@@ -113,13 +118,20 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
       );
     }
     if (_attemptId == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        backgroundColor: UiTheme.of(context).colors.cream0,
+        body: const Center(child: UiProgressRing(value: 0, size: 48)),
+      );
     }
+    final theme = UiTheme.of(context);
     return Scaffold(
+      backgroundColor: theme.colors.cream0,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         leading: const AppBackButton(),
-        title: Text(widget.title ?? text.demoExamName),
+        backgroundColor: theme.colors.cream0,
+        surfaceTintColor: const Color(0x00000000),
+        title: UiText.h2(widget.title ?? text.demoExamName),
         actions: [
           if (_saving)
             const Padding(
@@ -176,9 +188,9 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
                   const SizedBox(height: 24),
                   Align(
                     alignment: AlignmentDirectional.centerEnd,
-                    child: AppAction(
+                    child: UiAction.primary(
                       label: text.submitAttempt,
-                      icon: Icons.check_rounded,
+                      leadingIcon: UiIconKind.check,
                       onPressed: _locked || _saving
                           ? null
                           : () => _confirmSubmit(context),
