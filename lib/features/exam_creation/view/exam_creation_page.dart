@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../../../app/l10n/app_localizations.dart';
-import '../../../app/widgets/app_action.dart';
-import '../../../app/widgets/app_icon.dart';
-import '../../../app/widgets/app_pressable.dart';
-import '../../../app/widgets/app_select.dart';
-import '../../../app/widgets/app_surface.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
 import '../../authentication/models/account_role.dart';
 import '../../authentication/view/access_denied_page.dart';
@@ -40,8 +36,14 @@ final class _ExamCreationView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
+    final theme = UiTheme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(text.createExam)),
+      backgroundColor: theme.colors.cream0,
+      appBar: AppBar(
+        backgroundColor: theme.colors.cream0,
+        surfaceTintColor: const Color(0x00000000),
+        title: UiText.h2(text.createExam),
+      ),
       body: LayoutBuilder(
         builder: (context, constraints) => Center(
           child: ConstrainedBox(
@@ -49,26 +51,17 @@ final class _ExamCreationView extends StatelessWidget {
             child: ListView(
               padding: EdgeInsets.all(constraints.maxWidth >= 600 ? 32 : 20),
               children: [
-                Text(
-                  text.examBasics,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
+                UiText.h1(text.examBasics),
                 const SizedBox(height: 8),
-                Text(
-                  text.examBasicsDescription,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
+                UiText.body(text.examBasicsDescription),
                 const SizedBox(height: 28),
                 _ExamTitleField(),
                 const SizedBox(height: 16),
                 const _ExamTypeField(),
                 const SizedBox(height: 16),
-                Text(
-                  text.examConfiguration,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
+                UiText.h3(text.examConfiguration),
                 const SizedBox(height: 4),
-                Text(text.examConfigurationDescription),
+                UiText.body(text.examConfigurationDescription),
                 const SizedBox(height: 12),
                 const _ExamNumbersRow(),
                 const SizedBox(height: 28),
@@ -136,20 +129,17 @@ final class _ExamCreationView extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: 28),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: AppAction(
-                    label: text.saveDraft,
-                    icon: Icons.check_rounded,
-                    onPressed: () async {
-                      try {
-                        await context.read<ExamCreationCubit>().saveDraft();
-                        if (context.mounted) _showSavedMessage(context);
-                      } on ExamDraftFailure catch (error) {
-                        if (context.mounted) _showDraftError(context, error);
-                      }
-                    },
-                  ),
+                UiAction.primary(
+                  label: text.saveDraft,
+                  leadingIcon: UiIconKind.check,
+                  onPressed: () async {
+                    try {
+                      await context.read<ExamCreationCubit>().saveDraft();
+                      if (context.mounted) _showSavedMessage(context);
+                    } on ExamDraftFailure catch (error) {
+                      if (context.mounted) _showDraftError(context, error);
+                    }
+                  },
                 ),
               ],
             ),
@@ -187,36 +177,26 @@ final class _ContentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
-    return AppPressable(
+    return UiPressable(
       onTap: onTap,
-      variant: AppPressableVariant.surface,
+      variant: UiPressableVariant.surface,
       semanticLabel: text.contentSetup,
-      child: AppSurface(
+      child: UiSurface(
         child: Row(
           children: [
-            CircleAvatar(
-              backgroundColor: colors.tertiaryContainer,
-              child: AppIcon(
-                kind: AppIconKind.doc,
-                color: colors.onTertiaryContainer,
-              ),
-            ),
+            const UiIcon(kind: UiIconKind.doc, size: 24),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    text.contentSetup,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+                  UiText.h3(text.contentSetup),
                   const SizedBox(height: 4),
-                  Text(text.contentSetupDescription),
+                  UiText.body(text.contentSetupDescription),
                 ],
               ),
             ),
-            const AppIcon(kind: AppIconKind.left),
+            const UiIcon(kind: UiIconKind.left),
           ],
         ),
       ),
@@ -232,36 +212,26 @@ final class _ReviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
-    return AppPressable(
+    return UiPressable(
       onTap: onTap,
-      variant: AppPressableVariant.surface,
+      variant: UiPressableVariant.surface,
       semanticLabel: text.reviewAndPublish,
-      child: AppSurface(
+      child: UiSurface(
         child: Row(
           children: [
-            CircleAvatar(
-              backgroundColor: colors.primaryContainer,
-              child: AppIcon(
-                kind: AppIconKind.checkCirc,
-                color: colors.onPrimaryContainer,
-              ),
-            ),
+            const UiIcon(kind: UiIconKind.checkCircle, size: 24),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    text.reviewAndPublish,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+                  UiText.h3(text.reviewAndPublish),
                   const SizedBox(height: 4),
-                  Text(text.reviewAndPublishDescription),
+                  UiText.body(text.reviewAndPublishDescription),
                 ],
               ),
             ),
-            const AppIcon(kind: AppIconKind.left),
+            const UiIcon(kind: UiIconKind.left),
           ],
         ),
       ),
@@ -273,18 +243,11 @@ final class _ExamTitleField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
-    return TextField(
+    return UiTextEntry(
+      label: text.examTitle,
+      placeholder: text.examTitleHint,
       onChanged: context.read<ExamCreationCubit>().setTitle,
       textInputAction: TextInputAction.next,
-      decoration: InputDecoration(
-        labelText: text.examTitle,
-        hintText: text.examTitleHint,
-        hintStyle: TextStyle(
-          color: colors.onSurfaceVariant.withValues(alpha: .58),
-        ),
-        contentPadding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 16),
-      ),
     );
   }
 }
@@ -297,20 +260,22 @@ final class _ExamTypeField extends StatelessWidget {
     final text = AppLocalizations.of(context)!;
     return BlocBuilder<ExamCreationCubit, ExamCreationState>(
       buildWhen: (previous, current) => previous.type != current.type,
-      builder: (context, state) => AppSelect<ExamCreationType>(
+      builder: (context, state) => UiSelect(
         label: text.examType,
-        value: state.type,
+        value: state.type.name,
         options: [
-          AppSelectOption(
-            value: ExamCreationType.multipleChoice,
+          UiSelectOption(
+            value: ExamCreationType.multipleChoice.name,
             label: text.multipleChoice,
           ),
-          AppSelectOption(
-            value: ExamCreationType.descriptive,
+          UiSelectOption(
+            value: ExamCreationType.descriptive.name,
             label: text.descriptive,
           ),
         ],
-        onChanged: context.read<ExamCreationCubit>().setType,
+        onChanged: (value) => context.read<ExamCreationCubit>().setType(
+          ExamCreationType.values.byName(value),
+        ),
       ),
     );
   }
@@ -324,33 +289,17 @@ final class _ExamNumbersRow extends StatelessWidget {
     final text = AppLocalizations.of(context)!;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final questionField = TextField(
+        final questionField = UiTextEntry(
+          label: text.questionCount,
+          suffix: UiText.caption(text.questions),
           onChanged: context.read<ExamCreationCubit>().setQuestionCount,
           keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            labelText: text.questionCount,
-            suffixText: text.questions,
-            contentPadding: const EdgeInsetsDirectional.fromSTEB(
-              18,
-              15,
-              18,
-              15,
-            ),
-          ),
         );
-        final durationField = TextField(
+        final durationField = UiTextEntry(
+          label: text.duration,
+          suffix: UiText.caption(text.minutes),
           onChanged: context.read<ExamCreationCubit>().setDuration,
           keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            labelText: text.duration,
-            suffixText: text.minutes,
-            contentPadding: const EdgeInsetsDirectional.fromSTEB(
-              18,
-              15,
-              18,
-              15,
-            ),
-          ),
         );
         if (constraints.maxWidth < 520) {
           return Column(
@@ -381,36 +330,26 @@ final class _ScheduleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
-    return AppPressable(
+    return UiPressable(
       onTap: onTap,
-      variant: AppPressableVariant.surface,
+      variant: UiPressableVariant.surface,
       semanticLabel: text.schedule,
-      child: AppSurface(
+      child: UiSurface(
         child: Row(
           children: [
-            CircleAvatar(
-              backgroundColor: colors.secondaryContainer,
-              child: AppIcon(
-                kind: AppIconKind.calendar,
-                color: colors.onSecondaryContainer,
-              ),
-            ),
+            const UiIcon(kind: UiIconKind.calendar, size: 24),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    text.schedule,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+                  UiText.h3(text.schedule),
                   const SizedBox(height: 4),
-                  Text(text.scheduleDescription),
+                  UiText.body(text.scheduleDescription),
                 ],
               ),
             ),
-            const AppIcon(kind: AppIconKind.left),
+            const UiIcon(kind: UiIconKind.left),
           ],
         ),
       ),
