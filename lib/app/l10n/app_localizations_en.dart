@@ -111,7 +111,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDemoDescription =>
-      'Account connection will be added with the backend phase.';
+      'Use the provided demo accounts while local mode is active.';
 
   @override
   String get accountDemoMessage =>
@@ -123,6 +123,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountAlreadyExists =>
       'An account with this email already exists.';
+
+  @override
+  String get invalidAccountDetails =>
+      'Use a valid email and a password with at least 12 characters, including letters and numbers.';
+
+  @override
+  String get networkUnavailable =>
+      'We could not reach the server. Please try again.';
 
   @override
   String get accountRole => 'Account type';
@@ -180,7 +188,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidPdf => 'Choose a valid PDF file.';
 
   @override
-  String get fileTooLarge => 'The file must be 20 MB or smaller.';
+  String get fileTooLarge => 'The file must be 25 MB or smaller.';
 
   @override
   String get attemptDeadlinePassed => 'The exam deadline has passed.';
@@ -363,8 +371,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveDraft => 'Save draft';
 
   @override
-  String get draftSavedLocally =>
-      'The exam draft was saved in this demo version.';
+  String get draftSavedLocally => 'The exam draft was saved.';
 
   @override
   String get scheduleTitle => 'Set the exam schedule';
@@ -603,4 +610,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get previewDescriptive => 'Preview descriptive exam';
+
+  @override
+  String get studentDashboardGreeting => 'Ready to take an exam?';
+
+  @override
+  String get studentDashboardDescription =>
+      'Enter the exam code shared by your organizer to start or resume your attempt.';
+
+  @override
+  String get enterExamCode => 'Enter exam code';
+
+  @override
+  String get examCode => 'Exam code';
+
+  @override
+  String get examCodeDescription =>
+      'Enter the code shared by your organizer. You can safely leave and resume while the exam is open.';
+
+  @override
+  String get examCodeRequired => 'Enter an exam code.';
+
+  @override
+  String get examCodeUnavailable =>
+      'This exam is unavailable or is not currently open.';
+
+  @override
+  String get examAccessCode => 'Student access code';
+
+  @override
+  String get examCodeCopied => 'Exam code copied.';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get attemptChanged =>
+      'Your answers changed in another session. The latest attempt has been restored.';
 }

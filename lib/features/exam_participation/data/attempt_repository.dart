@@ -1,0 +1,50 @@
+import 'dart:typed_data';
+
+import '../models/attempt_record.dart';
+import '../models/participant_exam.dart';
+
+sealed class AttemptFailure implements Exception {
+  const AttemptFailure(this.code);
+
+  final String code;
+}
+
+final class AttemptAlreadySubmittedFailure extends AttemptFailure {
+  const AttemptAlreadySubmittedFailure() : super('attempt_submitted');
+}
+
+final class AttemptDeadlinePassedFailure extends AttemptFailure {
+  const AttemptDeadlinePassedFailure() : super('attempt_deadline_passed');
+}
+
+final class AttemptStaleRevisionFailure extends AttemptFailure {
+  const AttemptStaleRevisionFailure() : super('attempt_stale_revision');
+}
+
+final class AttemptExamUnavailableFailure extends AttemptFailure {
+  const AttemptExamUnavailableFailure() : super('attempt_exam_unavailable');
+}
+
+final class AttemptRemoteFailure extends AttemptFailure {
+  const AttemptRemoteFailure() : super('attempt_remote_failure');
+}
+
+abstract interface class AttemptRepository {
+  bool get isServerBacked;
+
+  Future<ParticipantExam> resolveExamCode(String code);
+  Future<AttemptRecord> startOrRestore({
+    required String ownerId,
+    required String examId,
+    required Duration duration,
+  });
+  Future<AttemptRecord> saveAnswer({
+    required String attemptId,
+    required int question,
+    required int option,
+    required int expectedRevision,
+  });
+  Future<AttemptRecord> submit({required String attemptId});
+  Future<AttemptRecord?> read({required String attemptId});
+  Future<Uint8List> readBooklet({required String attemptId});
+}

@@ -1,66 +1,147 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
 import '../../authentication/models/account_role.dart';
-import '../data/local_results_repository.dart';
+import '../../authentication/view/access_denied_page.dart';
+import '../cubit/results_cubit.dart';
+import '../data/results_repository.dart';
+import '../models/organizer_exam_results.dart';
+import '../models/result_entry.dart';
 
-final class ExamResultsPage extends StatefulWidget {
-  const ExamResultsPage({super.key, this.examId = 'algebra-final'});
+final class ExamResultsPage extends StatelessWidget {
+  const ExamResultsPage({
+    super.key,
+    required this.examId,
+    this.attemptId,
+    this.examTitle,
+  });
 
   final String examId;
+  final String? attemptId;
+  final String? examTitle;
 
   @override
-  State<ExamResultsPage> createState() => _ExamResultsPageState();
+  Widget build(BuildContext context) {
+    final session = context.watch<AuthenticationCubit>().state.session;
+    if (session == null) return const AccessDeniedPage();
+    final isOrganizer = session.role == AccountRole.organizer;
+    return BlocProvider(
+      create: (context) {
+        final cubit = ResultsCubit(context.read<ResultsRepository>());
+        if (isOrganizer) {
+          cubit.loadOrganizer(organizerId: session.userId, examId: examId);
+        } else {
+          cubit.loadStudent(
+            studentId: session.userId,
+            examId: examId,
+            attemptId: attemptId,
+          );
+        }
+        return cubit;
+      },
+      child: _ResultsView(
+        examId: examId,
+        attemptId: attemptId,
+        examTitle: examTitle,
+        sessionId: session.userId,
+        isOrganizer: isOrganizer,
+      ),
+    );
+  }
 }
 
-final class _ExamResultsPageState extends State<ExamResultsPage> {
-  LocalExamResult? _result;
-  List<LocalExamResult> _studentResults = const [];
-  bool _teacherView = false;
-  bool _loaded = false;
+final class _ResultsView extends StatelessWidget {
+  const _ResultsView({
+    required this.examId,
+    required this.attemptId,
+    required this.examTitle,
+    required this.sessionId,
+    required this.isOrganizer,
+  });
+
+  final String examId;
+  final String? attemptId;
+  final String? examTitle;
+  final String sessionId;
+  final bool isOrganizer;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_loaded) return;
-    _loaded = true;
-    _loadResult();
+  Widget build(BuildContext context) {
+    return BlocBuilder<ResultsCubit, ResultsState>(
+      builder: (context, state) {
+        final loading =
+            state.status == ResultsStatus.loading &&
+            state.organizerResults == null &&
+            state.studentResult == null;
+        if (loading) return const _ResultsLoadingPage();
+        if (state.status == ResultsStatus.error &&
+            state.organizerResults == null &&
+            state.studentResult == null) {
+          return _ResultsErrorPage(
+            message: _messageFor(
+              AppLocalizations.of(context)!,
+              state.errorCode,
+            ),
+            onRetry: () => _reload(context),
+          );
+        }
+        return _ResultsScaffold(
+          state: state,
+          examTitle: examTitle,
+          isOrganizer: isOrganizer,
+          onRetry: () => _reload(context),
+          onRelease: () => context.read<ResultsCubit>().release(
+            organizerId: sessionId,
+            examId: examId,
+          ),
+        );
+      },
+    );
   }
 
-  Future<void> _loadResult() async {
-    final session = context.read<AuthenticationCubit>().state.session;
-    if (session == null) return;
-    final repository = LocalResultsRepository(SharedPreferencesAsync());
-    if (session.role == AccountRole.organizer) {
-      final results = await repository.readForExam(
-        examOwnerId: session.userId,
-        examId: widget.examId,
-      );
-      if (mounted) {
-        setState(() {
-          _teacherView = true;
-          _studentResults = results;
-        });
-      }
+  void _reload(BuildContext context) {
+    final cubit = context.read<ResultsCubit>();
+    if (isOrganizer) {
+      cubit.loadOrganizer(organizerId: sessionId, examId: examId);
       return;
     }
-    final result = await repository.readForOwner(
-      ownerId: session.userId,
-      examId: widget.examId,
+    cubit.loadStudent(
+      studentId: sessionId,
+      examId: examId,
+      attemptId: attemptId,
     );
-    if (mounted) setState(() => _result = result);
   }
+}
+
+final class _ResultsScaffold extends StatelessWidget {
+  const _ResultsScaffold({
+    required this.state,
+    required this.examTitle,
+    required this.isOrganizer,
+    required this.onRetry,
+    required this.onRelease,
+  });
+
+  final ResultsState state;
+  final String? examTitle;
+  final bool isOrganizer;
+  final VoidCallback onRetry;
+  final VoidCallback onRelease;
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final result = _result;
-    final session = context.watch<AuthenticationCubit>().state.session;
+    final organizerResults = state.organizerResults;
+    final studentResult = state.studentResult;
+    final title =
+        organizerResults?.examTitle ??
+        studentResult?.examTitle ??
+        examTitle ??
+        '';
     return Scaffold(
       appBar: AppBar(title: Text(text.results)),
       body: Center(
@@ -69,22 +150,30 @@ final class _ExamResultsPageState extends State<ExamResultsPage> {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              _ResultsHeader(result: result),
+              _ResultsHeader(
+                title: title.isEmpty ? text.demoExamName : title,
+                released:
+                    organizerResults?.released ??
+                    studentResult?.released ??
+                    false,
+              ),
+              if (state.errorCode != null) ...[
+                const SizedBox(height: 16),
+                _InlineError(
+                  message: _messageFor(text, state.errorCode),
+                  onRetry: onRetry,
+                ),
+              ],
               const SizedBox(height: 24),
-              if (_teacherView)
-                _TeacherResultsCard(
-                  results: _studentResults,
-                  onFinalize: _studentResults.any((value) => !value.released)
-                      ? () => _finalizeAll(context)
-                      : null,
+              if (isOrganizer && organizerResults != null)
+                _OrganizerResultsCard(
+                  results: organizerResults,
+                  isReleasing: state.isReleasing,
+                  onRelease: organizerResults.released ? null : onRelease,
                 )
-              else if (result != null && !result.released)
-                _PendingResultCard(
-                  onFinalize: result.examOwnerId == session?.userId
-                      ? () => _finalizeResult(context)
-                      : null,
-                )
-              else ...[
+              else if (studentResult != null && !studentResult.released)
+                _PendingResultCard(onRefresh: onRetry)
+              else if (studentResult?.result case final ResultEntry result) ...[
                 _ScoreCard(result: result),
                 const SizedBox(height: 16),
                 _BreakdownCard(result: result),
@@ -103,53 +192,95 @@ final class _ExamResultsPageState extends State<ExamResultsPage> {
       ),
     );
   }
-
-  Future<void> _finalizeResult(BuildContext context) async {
-    final session = context.read<AuthenticationCubit>().state.session;
-    if (session == null) return;
-    final result = await LocalResultsRepository(
-      SharedPreferencesAsync(),
-    ).finalize(examOwnerId: session.userId, examId: widget.examId);
-    if (result != null && mounted) setState(() => _result = result);
-  }
-
-  Future<void> _finalizeAll(BuildContext context) async {
-    final session = context.read<AuthenticationCubit>().state.session;
-    if (session == null) return;
-    final results = await LocalResultsRepository(
-      SharedPreferencesAsync(),
-    ).finalizeAll(examOwnerId: session.userId, examId: widget.examId);
-    if (results.isNotEmpty && mounted) {
-      setState(() {
-        _studentResults = [
-          for (final result in _studentResults)
-            results.firstWhere(
-              (updated) => updated.ownerId == result.ownerId,
-              orElse: () => result,
-            ),
-        ];
-      });
-    }
-  }
 }
 
-final class _TeacherResultsCard extends StatelessWidget {
-  const _TeacherResultsCard({required this.results, required this.onFinalize});
+final class _ResultsLoadingPage extends StatelessWidget {
+  const _ResultsLoadingPage();
 
-  final List<LocalExamResult> results;
-  final VoidCallback? onFinalize;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(AppLocalizations.of(context)!.results)),
+    body: const Center(child: CircularProgressIndicator()),
+  );
+}
+
+final class _ResultsErrorPage extends StatelessWidget {
+  const _ResultsErrorPage({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(AppLocalizations.of(context)!.results)),
+    body: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(message, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            AppAction(
+              label: AppLocalizations.of(context)!.retry,
+              onPressed: onRetry,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+final class _ResultsHeader extends StatelessWidget {
+  const _ResultsHeader({required this.title, required this.released});
+
+  final String title;
+  final bool released;
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    if (results.isEmpty) {
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(text.resultPendingDescription),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          text.resultsTitle,
+          style: Theme.of(context).textTheme.headlineSmall,
         ),
-      );
-    }
+        const SizedBox(height: 8),
+        Text(title),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            AppIcon(
+              kind: AppIconKind.checkCirc,
+              size: 18,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            const SizedBox(width: 8),
+            Text(released ? text.resultsReleased : text.resultPending),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+final class _OrganizerResultsCard extends StatelessWidget {
+  const _OrganizerResultsCard({
+    required this.results,
+    required this.isReleasing,
+    required this.onRelease,
+  });
+
+  final OrganizerExamResults results;
+  final bool isReleasing;
+  final VoidCallback? onRelease;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context)!;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -158,28 +289,32 @@ final class _TeacherResultsCard extends StatelessWidget {
           children: [
             Text(text.results, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 12),
-            ...results.map(
-              (result) => ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.person_outline),
-                title: Text(result.ownerId),
-                subtitle: Text(
-                  '${result.correct} ${text.correctAnswers} · '
-                  '${result.wrong} ${text.wrongAnswers} · '
-                  '${result.unanswered} ${text.unanswered}',
-                ),
-                trailing: Text(
-                  '${result.percentage.toStringAsFixed(1)}٪',
-                  style: Theme.of(context).textTheme.titleMedium,
+            if (results.attempts.isEmpty)
+              Text(text.resultPendingDescription)
+            else
+              ...results.attempts.map(
+                (result) => ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(child: Text('${result.rank}')),
+                  title: Text(result.studentDisplayName),
+                  subtitle: Text(
+                    '${result.correctCount} ${text.correctAnswers} · '
+                    '${result.wrongCount} ${text.wrongAnswers} · '
+                    '${result.unansweredCount} ${text.unanswered}',
+                  ),
+                  trailing: Text(
+                    '${result.percentage.toStringAsFixed(1)}٪',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
               ),
-            ),
-            if (onFinalize != null) ...[
+            if (onRelease != null) ...[
               const SizedBox(height: 12),
               AppAction(
                 label: text.finalizeResults,
                 icon: Icons.lock_open_rounded,
-                onPressed: onFinalize,
+                isLoading: isReleasing,
+                onPressed: onRelease,
               ),
             ],
           ],
@@ -190,9 +325,9 @@ final class _TeacherResultsCard extends StatelessWidget {
 }
 
 final class _PendingResultCard extends StatelessWidget {
-  const _PendingResultCard({required this.onFinalize});
+  const _PendingResultCard({required this.onRefresh});
 
-  final VoidCallback? onFinalize;
+  final VoidCallback onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -213,9 +348,10 @@ final class _PendingResultCard extends StatelessWidget {
             Text(text.resultPendingDescription),
             const SizedBox(height: 20),
             AppAction(
-              label: text.finalizeResults,
-              icon: Icons.lock_open_rounded,
-              onPressed: onFinalize,
+              label: text.retry,
+              icon: Icons.refresh_rounded,
+              variant: AppActionVariant.secondary,
+              onPressed: onRefresh,
             ),
           ],
         ),
@@ -224,48 +360,10 @@ final class _PendingResultCard extends StatelessWidget {
   }
 }
 
-final class _ResultsHeader extends StatelessWidget {
-  const _ResultsHeader({required this.result});
-
-  final LocalExamResult? result;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context)!;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          text.resultsTitle,
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
-        const SizedBox(height: 8),
-        Text(text.demoExamName),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            AppIcon(
-              kind: AppIconKind.checkCirc,
-              size: 18,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              result != null && !result!.released
-                  ? text.resultPending
-                  : text.resultsReleased,
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
 final class _ScoreCard extends StatelessWidget {
   const _ScoreCard({required this.result});
 
-  final LocalExamResult? result;
+  final ResultEntry result;
 
   @override
   Widget build(BuildContext context) {
@@ -287,9 +385,7 @@ final class _ScoreCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    result == null
-                        ? '17.5 / 20'
-                        : '${result!.score.toStringAsFixed(1)} / ${result!.maxScore.toStringAsFixed(0)}',
+                    '${result.score.toStringAsFixed(2)} / ${result.maxScore.toStringAsFixed(0)}',
                     style: Theme.of(context).textTheme.displaySmall?.copyWith(
                       color: colors.onPrimaryContainer,
                       fontWeight: FontWeight.w700,
@@ -297,9 +393,7 @@ final class _ScoreCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    result == null
-                        ? text.scorePercentage
-                        : '${result!.percentage.toStringAsFixed(1)}٪',
+                    '${result.percentage.toStringAsFixed(1)}٪',
                     style: TextStyle(color: colors.onPrimaryContainer),
                   ),
                 ],
@@ -324,7 +418,7 @@ final class _ScoreCard extends StatelessWidget {
 final class _BreakdownCard extends StatelessWidget {
   const _BreakdownCard({required this.result});
 
-  final LocalExamResult? result;
+  final ResultEntry result;
 
   @override
   Widget build(BuildContext context) {
@@ -342,17 +436,17 @@ final class _BreakdownCard extends StatelessWidget {
             const SizedBox(height: 18),
             _BreakdownRow(
               label: text.correctAnswers,
-              value: '${result?.correct ?? 18}',
+              value: '${result.correctCount}',
               color: Colors.green,
             ),
             _BreakdownRow(
               label: text.wrongAnswers,
-              value: '${result?.wrong ?? 2}',
+              value: '${result.wrongCount}',
               color: Colors.red,
             ),
             _BreakdownRow(
               label: text.unanswered,
-              value: '${result?.unanswered ?? 0}',
+              value: '${result.unansweredCount}',
               color: Colors.grey,
             ),
           ],
@@ -374,29 +468,27 @@ final class _BreakdownRow extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          Container(
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 10),
-          Expanded(child: Text(label)),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: Row(
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 10),
+        Expanded(child: Text(label)),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
+      ],
+    ),
+  );
 }
 
 final class _RankCard extends StatelessWidget {
   const _RankCard({required this.result});
 
-  final LocalExamResult? result;
+  final ResultEntry result;
 
   @override
   Widget build(BuildContext context) {
@@ -415,10 +507,42 @@ final class _RankCard extends StatelessWidget {
         title: Text(text.rank),
         subtitle: Text(text.rankDescription),
         trailing: Text(
-          result == null ? '۴' : '۱',
+          '${result.rank}',
           style: Theme.of(context).textTheme.headlineSmall,
         ),
       ),
     );
   }
 }
+
+final class _InlineError extends StatelessWidget {
+  const _InlineError({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    color: Theme.of(context).colorScheme.errorContainer,
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          const Icon(Icons.error_outline_rounded),
+          const SizedBox(width: 12),
+          Expanded(child: Text(message)),
+          TextButton(
+            onPressed: onRetry,
+            child: Text(AppLocalizations.of(context)!.retry),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+String _messageFor(AppLocalizations text, String? code) => switch (code) {
+  'results_not_ready' => text.resultPendingDescription,
+  'results_unavailable' => text.examCodeUnavailable,
+  _ => text.networkUnavailable,
+};

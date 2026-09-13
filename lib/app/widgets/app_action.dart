@@ -11,16 +11,20 @@ final class AppAction extends StatelessWidget {
     super.key,
     this.variant = AppActionVariant.primary,
     this.icon,
+    this.isLoading = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final AppActionVariant variant;
   final IconData? icon;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final effectiveOnPressed = isLoading ? null : onPressed;
+    final isDisabled = onPressed == null;
     final style = switch (variant) {
       AppActionVariant.primary => (
         colors.primary,
@@ -44,9 +48,9 @@ final class AppAction extends StatelessWidget {
       ),
     };
     return Opacity(
-      opacity: onPressed == null ? .4 : 1,
+      opacity: isDisabled ? .4 : 1,
       child: AppPressable(
-        onTap: onPressed,
+        onTap: effectiveOnPressed,
         semanticLabel: label,
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -65,28 +69,32 @@ final class AppAction extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
-            child: Stack(
-              alignment: Alignment.center,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: icon == null ? 0 : 24,
-                  ),
-                  child: Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
+                if (isLoading)
+                  SizedBox.square(
+                    dimension: 14,
+                    child: CircularProgressIndicator(
                       color: style.$2,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                      strokeWidth: 2,
                     ),
                   ),
-                ),
-                if (icon != null)
-                  PositionedDirectional(
-                    start: 0,
-                    child: Icon(icon, color: style.$2, size: 16),
+                if (isLoading && label.isNotEmpty) const SizedBox(width: 8),
+                if (!isLoading && icon != null)
+                  Icon(icon, color: style.$2, size: 16),
+                if (!isLoading && icon != null && label.isNotEmpty)
+                  const SizedBox(width: 8),
+                Text(
+                  label,
+                  softWrap: false,
+                  style: TextStyle(
+                    color: style.$2,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
                   ),
+                ),
               ],
             ),
           ),

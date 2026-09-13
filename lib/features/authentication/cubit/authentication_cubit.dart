@@ -2,6 +2,7 @@ import 'package:dart_mappable/dart_mappable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/authentication_repository.dart';
+import '../models/account_role.dart';
 import '../models/auth_session.dart';
 
 part 'authentication_state.dart';
@@ -14,7 +15,10 @@ final class AuthenticationCubit extends Cubit<AuthenticationState> {
 
   Future<void> restoreSession() async {
     emit(
-      state.copyWith(status: AuthenticationStatus.loading, errorMessage: null),
+      state.copyWith(
+        status: AuthenticationStatus.restoring,
+        errorMessage: null,
+      ),
     );
     try {
       final session = await _repository.restoreSession();
@@ -38,13 +42,26 @@ final class AuthenticationCubit extends Cubit<AuthenticationState> {
   Future<void> register({
     required String email,
     required String password,
+    required AccountRole role,
   }) async {
-    await _run(() => _repository.register(email: email, password: password));
+    await _run(
+      () => _repository.register(email: email, password: password, role: role),
+    );
   }
 
   Future<void> signOut() async {
-    await _repository.signOut();
-    emit(state.copyWith(session: null, status: AuthenticationStatus.success));
+    try {
+      await _repository.signOut();
+      emit(state.copyWith(session: null, status: AuthenticationStatus.success));
+    } on AuthenticationFailure catch (error) {
+      emit(
+        state.copyWith(
+          session: null,
+          status: AuthenticationStatus.error,
+          errorMessage: _errorCode(error),
+        ),
+      );
+    }
   }
 
   Future<void> _run(Future<AuthSession> Function() action) async {
@@ -69,6 +86,8 @@ final class AuthenticationCubit extends Cubit<AuthenticationState> {
   String _errorCode(AuthenticationFailure error) => switch (error) {
     AccountAlreadyExistsFailure() => 'account_exists',
     InvalidCredentialsFailure() => 'invalid_credentials',
+    InvalidAccountDetailsFailure() => 'invalid_account_details',
     SessionNotFoundFailure() => 'session_missing',
+    AuthenticationRemoteFailure() => 'network_unavailable',
   };
 }

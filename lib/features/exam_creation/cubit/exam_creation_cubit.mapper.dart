@@ -2,7 +2,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 // ignore_for_file: type=lint
-// ignore_for_file: invalid_use_of_protected_member
 // ignore_for_file: unused_element, unnecessary_cast, override_on_non_overriding_member
 // ignore_for_file: strict_raw_type, inference_failure_on_untyped_parameter
 
@@ -23,11 +22,16 @@ class ExamCreationStateMapper extends ClassMapperBase<ExamCreationState> {
   final String id = 'ExamCreationState';
 
   static String _$id(ExamCreationState v) => v.id;
-  static const Field<ExamCreationState, String> _f$id = Field(
-    'id',
-    _$id,
-    opt: true,
-    def: 'draft-new',
+  static const Field<ExamCreationState, String> _f$id = Field('id', _$id);
+  static DateTime _$opensAt(ExamCreationState v) => v.opensAt;
+  static const Field<ExamCreationState, DateTime> _f$opensAt = Field(
+    'opensAt',
+    _$opensAt,
+  );
+  static DateTime _$closesAt(ExamCreationState v) => v.closesAt;
+  static const Field<ExamCreationState, DateTime> _f$closesAt = Field(
+    'closesAt',
+    _$closesAt,
   );
   static String _$title(ExamCreationState v) => v.title;
   static const Field<ExamCreationState, String> _f$title = Field(
@@ -57,6 +61,13 @@ class ExamCreationStateMapper extends ClassMapperBase<ExamCreationState> {
     opt: true,
     def: 60,
   );
+  static bool _$isPersisted(ExamCreationState v) => v.isPersisted;
+  static const Field<ExamCreationState, bool> _f$isPersisted = Field(
+    'isPersisted',
+    _$isPersisted,
+    opt: true,
+    def: false,
+  );
   static String? _$bookletFileId(ExamCreationState v) => v.bookletFileId;
   static const Field<ExamCreationState, String> _f$bookletFileId = Field(
     'bookletFileId',
@@ -67,20 +78,26 @@ class ExamCreationStateMapper extends ClassMapperBase<ExamCreationState> {
   @override
   final MappableFields<ExamCreationState> fields = const {
     #id: _f$id,
+    #opensAt: _f$opensAt,
+    #closesAt: _f$closesAt,
     #title: _f$title,
     #type: _f$type,
     #questionCount: _f$questionCount,
     #durationMinutes: _f$durationMinutes,
+    #isPersisted: _f$isPersisted,
     #bookletFileId: _f$bookletFileId,
   };
 
   static ExamCreationState _instantiate(DecodingData data) {
     return ExamCreationState(
       id: data.dec(_f$id),
+      opensAt: data.dec(_f$opensAt),
+      closesAt: data.dec(_f$closesAt),
       title: data.dec(_f$title),
       type: data.dec(_f$type),
       questionCount: data.dec(_f$questionCount),
       durationMinutes: data.dec(_f$durationMinutes),
+      isPersisted: data.dec(_f$isPersisted),
       bookletFileId: data.dec(_f$bookletFileId),
     );
   }
@@ -158,10 +175,13 @@ abstract class ExamCreationStateCopyWith<
     implements ClassCopyWith<$R, $In, $Out> {
   $R call({
     String? id,
+    DateTime? opensAt,
+    DateTime? closesAt,
     String? title,
     ExamCreationType? type,
     int? questionCount,
     int? durationMinutes,
+    bool? isPersisted,
     String? bookletFileId,
   });
   ExamCreationStateCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(
@@ -180,28 +200,37 @@ class _ExamCreationStateCopyWithImpl<$R, $Out>
   @override
   $R call({
     String? id,
+    DateTime? opensAt,
+    DateTime? closesAt,
     String? title,
     ExamCreationType? type,
     int? questionCount,
     int? durationMinutes,
+    bool? isPersisted,
     Object? bookletFileId = $none,
   }) => $apply(
     FieldCopyWithData({
       if (id != null) #id: id,
+      if (opensAt != null) #opensAt: opensAt,
+      if (closesAt != null) #closesAt: closesAt,
       if (title != null) #title: title,
       if (type != null) #type: type,
       if (questionCount != null) #questionCount: questionCount,
       if (durationMinutes != null) #durationMinutes: durationMinutes,
+      if (isPersisted != null) #isPersisted: isPersisted,
       if (bookletFileId != $none) #bookletFileId: bookletFileId,
     }),
   );
   @override
   ExamCreationState $make(CopyWithData data) => ExamCreationState(
     id: data.get(#id, or: $value.id),
+    opensAt: data.get(#opensAt, or: $value.opensAt),
+    closesAt: data.get(#closesAt, or: $value.closesAt),
     title: data.get(#title, or: $value.title),
     type: data.get(#type, or: $value.type),
     questionCount: data.get(#questionCount, or: $value.questionCount),
     durationMinutes: data.get(#durationMinutes, or: $value.durationMinutes),
+    isPersisted: data.get(#isPersisted, or: $value.isPersisted),
     bookletFileId: data.get(#bookletFileId, or: $value.bookletFileId),
   );
 

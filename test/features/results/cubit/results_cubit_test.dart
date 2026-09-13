@@ -1,0 +1,107 @@
+import 'package:azmoon_saz/features/results/cubit/results_cubit.dart';
+import 'package:azmoon_saz/features/results/data/results_repository.dart';
+import 'package:azmoon_saz/features/results/models/organizer_exam_results.dart';
+import 'package:azmoon_saz/features/results/models/result_entry.dart';
+import 'package:azmoon_saz/features/results/models/student_exam_result.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test(
+    'loads an organizer preview then replaces it with the released snapshot',
+    () async {
+      final repository = _ResultsRepositoryStub();
+      final cubit = ResultsCubit(repository);
+      final states = <ResultsState>[];
+      final subscription = cubit.stream.listen(states.add);
+
+      await cubit.loadOrganizer(organizerId: 'organizer-1', examId: 'exam-1');
+      await cubit.release(organizerId: 'organizer-1', examId: 'exam-1');
+      await Future<void>.delayed(Duration.zero);
+
+      expect(states.map((state) => state.status), [
+        ResultsStatus.loading,
+        ResultsStatus.success,
+        ResultsStatus.success,
+        ResultsStatus.success,
+      ]);
+      expect(cubit.state.organizerResults?.released, isTrue);
+      expect(cubit.state.organizerResults?.attempts.single.rank, 1);
+      await subscription.cancel();
+      await cubit.close();
+    },
+  );
+
+  test('preserves a typed student results failure', () async {
+    final cubit = ResultsCubit(
+      _ResultsRepositoryStub(error: const ResultsUnavailableFailure()),
+    );
+
+    await cubit.loadStudent(
+      studentId: 'student-1',
+      examId: 'exam-1',
+      attemptId: 'attempt-1',
+    );
+
+    expect(cubit.state.status, ResultsStatus.error);
+    expect(cubit.state.errorCode, 'results_unavailable');
+    await cubit.close();
+  });
+}
+
+final class _ResultsRepositoryStub implements ResultsRepository {
+  _ResultsRepositoryStub({this.error});
+
+  final ResultsFailure? error;
+
+  @override
+  bool get isServerBacked => true;
+
+  @override
+  Future<OrganizerExamResults> readForOrganizer({
+    required String organizerId,
+    required String examId,
+  }) async {
+    if (error case final ResultsFailure failure) throw failure;
+    return _results(released: false);
+  }
+
+  @override
+  Future<OrganizerExamResults> release({
+    required String organizerId,
+    required String examId,
+  }) async {
+    if (error case final ResultsFailure failure) throw failure;
+    return _results(released: true);
+  }
+
+  @override
+  Future<StudentExamResult> readForStudent({
+    required String studentId,
+    required String examId,
+    String? attemptId,
+  }) async {
+    if (error case final ResultsFailure failure) throw failure;
+    return const StudentExamResult.pending(examId: 'exam-1');
+  }
+
+  OrganizerExamResults _results({required bool released}) =>
+      OrganizerExamResults(
+        examId: 'exam-1',
+        examTitle: 'Mathematics final',
+        released: released,
+        attempts: const [
+          ResultEntry(
+            attemptId: 'attempt-1',
+            studentId: 'student-1',
+            studentDisplayName: 'Student',
+            score: 10,
+            maxScore: 10,
+            percentage: 100,
+            correctCount: 10,
+            wrongCount: 0,
+            unansweredCount: 0,
+            rank: 1,
+          ),
+        ],
+      );
+}

@@ -16,13 +16,12 @@ final class DashboardCubit extends Cubit<DashboardState> {
   Future<void> load() async {
     emit(state.copyWith(status: DashboardStatus.loading, errorMessage: null));
     try {
-      final summary = await _repository.readSummary();
-      final exams = await _repository.readExams();
+      final dashboard = await _repository.readDashboard();
       emit(
         state.copyWith(
           status: DashboardStatus.success,
-          summary: summary,
-          exams: exams,
+          summary: dashboard.summary,
+          exams: dashboard.exams,
         ),
       );
     } on Exception {

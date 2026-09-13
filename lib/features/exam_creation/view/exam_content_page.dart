@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
@@ -8,9 +7,11 @@ import '../../../app/widgets/app_icon.dart';
 import '../../../app/widgets/app_pressable.dart';
 import '../../../app/widgets/app_surface.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
+import '../cubit/exam_creation_cubit.dart';
+import '../data/exam_repository.dart';
 import '../data/local_answer_key_repository.dart';
 import '../data/local_file_storage_repository.dart';
-import '../cubit/exam_creation_cubit.dart';
+import '../models/exam_creation_type.dart';
 
 final class ExamContentPage extends StatefulWidget {
   const ExamContentPage({
@@ -35,6 +36,9 @@ final class _ExamContentPageState extends State<ExamContentPage> {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
+    final isObjective = context.select<ExamCreationCubit, bool>(
+      (cubit) => cubit.state.type == ExamCreationType.multipleChoice,
+    );
     return Scaffold(
       appBar: AppBar(title: Text(text.contentSetup)),
       body: LayoutBuilder(
@@ -55,20 +59,22 @@ final class _ExamContentPageState extends State<ExamContentPage> {
                   uploading: _uploading,
                   onTap: _uploadBooklet,
                 ),
-                const SizedBox(height: 28),
-                Text(
-                  text.answerKey,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 6),
-                Text(text.answerKeyDescription),
-                const SizedBox(height: 16),
-                _AnswerKeyGrid(
-                  questionCount: widget.questionCount,
-                  answers: _answers,
-                  onChanged: (question, option) =>
-                      setState(() => _answers[question] = option),
-                ),
+                if (isObjective) ...[
+                  const SizedBox(height: 28),
+                  Text(
+                    text.answerKey,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(text.answerKeyDescription),
+                  const SizedBox(height: 16),
+                  _AnswerKeyGrid(
+                    questionCount: widget.questionCount,
+                    answers: _answers,
+                    onChanged: (question, option) =>
+                        setState(() => _answers[question] = option),
+                  ),
+                ],
                 const SizedBox(height: 28),
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
@@ -91,9 +97,10 @@ final class _ExamContentPageState extends State<ExamContentPage> {
     if (session == null) return;
     setState(() => _uploading = true);
     try {
-      final file = await LocalFileStorageRepository(
-        SharedPreferencesAsync(),
-      ).pickAndUploadPdf(ownerId: session.userId);
+      final file = await context.read<FileStorageRepository>().pickAndUploadPdf(
+        ownerId: session.userId,
+        examId: widget.examId,
+      );
       if (!mounted) return;
       if (file != null) {
         context.read<ExamCreationCubit>().setBookletFileId(file.id);
@@ -110,6 +117,7 @@ final class _ExamContentPageState extends State<ExamContentPage> {
       final message = switch (error.code) {
         'file_too_large' => text.fileTooLarge,
         'storage_quota_exceeded' => text.storageQuotaExceeded,
+        'file_transfer_failed' => text.networkUnavailable,
         _ => text.invalidPdf,
       };
       ScaffoldMessenger.of(
@@ -121,10 +129,35 @@ final class _ExamContentPageState extends State<ExamContentPage> {
   Future<void> _saveContent() async {
     final session = context.read<AuthenticationCubit>().state.session;
     if (session == null) return;
-    await LocalAnswerKeyRepository(
-      SharedPreferencesAsync(),
-    ).save(ownerId: session.userId, examId: widget.examId, answers: _answers);
-    if (mounted) Navigator.of(context).pop();
+    try {
+      final cubit = context.read<ExamCreationCubit>();
+      await cubit.saveDraft();
+      if (!mounted) return;
+      if (cubit.state.type == ExamCreationType.multipleChoice) {
+        await context.read<AnswerKeyRepository>().save(
+          ownerId: session.userId,
+          examId: cubit.state.id,
+          answers: _answers,
+        );
+      }
+      if (mounted) Navigator.of(context).pop();
+    } on ExamDraftFailure catch (error) {
+      if (mounted) _showContentError(error.code);
+    } on AnswerKeyFailure catch (error) {
+      if (mounted) _showContentError(error.code);
+    }
+  }
+
+  void _showContentError(String code) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          code.endsWith('remote_failure')
+              ? AppLocalizations.of(context)!.networkUnavailable
+              : AppLocalizations.of(context)!.invalidExamDraft,
+        ),
+      ),
+    );
   }
 }
 

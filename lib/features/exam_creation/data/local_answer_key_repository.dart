@@ -2,6 +2,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../shared/local_answer_key.dart';
 
+sealed class AnswerKeyFailure implements Exception {
+  const AnswerKeyFailure(this.code);
+
+  final String code;
+}
+
+final class AnswerKeyRemoteFailure extends AnswerKeyFailure {
+  const AnswerKeyRemoteFailure() : super('answer_key_remote_failure');
+}
+
 abstract interface class AnswerKeyRepository {
   Future<void> save({
     required String ownerId,

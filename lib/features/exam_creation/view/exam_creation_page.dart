@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
@@ -11,8 +10,8 @@ import '../../../app/widgets/app_surface.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
 import '../../authentication/models/account_role.dart';
 import '../../authentication/view/access_denied_page.dart';
-import '../data/local_exam_repository.dart';
 import '../cubit/exam_creation_cubit.dart';
+import '../data/exam_repository.dart';
 import '../models/exam_creation_type.dart';
 import 'exam_content_page.dart';
 import 'exam_review_page.dart';
@@ -28,10 +27,8 @@ final class ExamCreationPage extends StatelessWidget {
       return const AccessDeniedPage();
     }
     return BlocProvider(
-      create: (_) => ExamCreationCubit(
-        LocalExamRepository(SharedPreferencesAsync()),
-        session.userId,
-      ),
+      create: (_) =>
+          ExamCreationCubit(context.read<ExamRepository>(), session.userId),
       child: const _ExamCreationView(),
     );
   }
@@ -78,14 +75,24 @@ final class _ExamCreationView extends StatelessWidget {
                 _ScheduleCard(
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => const ExamSchedulePage(),
+                      builder: (_) => BlocProvider.value(
+                        value: context.read<ExamCreationCubit>(),
+                        child: const ExamSchedulePage(),
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 28),
                 _ContentCard(
-                  onTap: () {
+                  onTap: () async {
                     final cubit = context.read<ExamCreationCubit>();
+                    try {
+                      await cubit.saveDraft();
+                    } on ExamDraftFailure catch (error) {
+                      if (context.mounted) _showDraftError(context, error);
+                      return;
+                    }
+                    if (!context.mounted) return;
                     final state = cubit.state;
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
@@ -102,12 +109,19 @@ final class _ExamCreationView extends StatelessWidget {
                 ),
                 const SizedBox(height: 28),
                 _ReviewCard(
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) {
-                        final cubit = context.read<ExamCreationCubit>();
-                        final state = context.read<ExamCreationCubit>().state;
-                        return BlocProvider.value(
+                  onTap: () async {
+                    final cubit = context.read<ExamCreationCubit>();
+                    try {
+                      await cubit.saveDraft();
+                    } on ExamDraftFailure catch (error) {
+                      if (context.mounted) _showDraftError(context, error);
+                      return;
+                    }
+                    if (!context.mounted) return;
+                    final state = cubit.state;
+                    await Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => BlocProvider.value(
                           value: cubit,
                           child: ExamReviewPage(
                             examId: state.id,
@@ -116,10 +130,10 @@ final class _ExamCreationView extends StatelessWidget {
                             questionCount: state.questionCount,
                             durationMinutes: state.durationMinutes,
                           ),
-                        );
-                      },
-                    ),
-                  ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 28),
                 Align(
@@ -132,14 +146,7 @@ final class _ExamCreationView extends StatelessWidget {
                         await context.read<ExamCreationCubit>().saveDraft();
                         if (context.mounted) _showSavedMessage(context);
                       } on ExamDraftFailure catch (error) {
-                        if (!context.mounted) return;
-                        final text = AppLocalizations.of(context)!;
-                        final message = error.code == 'exam_quota_exceeded'
-                            ? text.examQuotaExceeded
-                            : text.invalidExamDraft;
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(SnackBar(content: Text(message)));
+                        if (context.mounted) _showDraftError(context, error);
                       }
                     },
                   ),
@@ -157,6 +164,18 @@ final class _ExamCreationView extends StatelessWidget {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(text.draftSavedLocally)));
+  }
+
+  void _showDraftError(BuildContext context, ExamDraftFailure error) {
+    final text = AppLocalizations.of(context)!;
+    final message = error.code == 'exam_quota_exceeded'
+        ? text.examQuotaExceeded
+        : error.code == 'exam_remote_failure'
+        ? text.networkUnavailable
+        : text.invalidExamDraft;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 }
 
