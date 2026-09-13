@@ -16,6 +16,7 @@ import '../features/settings/models/app_theme_mode.dart';
 import 'app.dart';
 import 'l10n/app_localizations.dart';
 import 'theme/app_theme.dart';
+import 'widgets/azmoon_saz_logo.dart';
 
 final class AppBootstrap extends StatefulWidget {
   const AppBootstrap({
@@ -53,51 +54,54 @@ final class _AppBootstrapState extends State<AppBootstrap> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<void>(
-      future: _ready,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return _SplashMaterialApp(
-            colorScheme: widget.settingsCubit.state.colorScheme,
-            themeMode: widget.settingsCubit.state.themeMode,
-          );
-        }
-        return MultiRepositoryProvider(
-          providers: [
-            RepositoryProvider<ExamRepository>.value(
-              value: widget.dependencies.examRepository,
-            ),
-            RepositoryProvider<AnswerKeyRepository>.value(
-              value: widget.dependencies.answerKeyRepository,
-            ),
-            RepositoryProvider<FileStorageRepository>.value(
-              value: widget.dependencies.fileStorageRepository,
-            ),
-            RepositoryProvider<AttemptRepository>.value(
-              value: widget.dependencies.attemptRepository,
-            ),
-            RepositoryProvider<ResultsRepository>.value(
-              value: widget.dependencies.resultsRepository,
-            ),
-            RepositoryProvider<DescriptiveRepository>.value(
-              value: widget.dependencies.descriptiveRepository,
-            ),
-            RepositoryProvider<DescriptiveMarkRepository>.value(
-              value: widget.dependencies.descriptiveMarkRepository,
-            ),
-          ],
-          child: BlocProvider.value(
-            value: widget.settingsCubit,
+    return BlocBuilder<SettingsCubit, SettingsState>(
+      bloc: widget.settingsCubit,
+      builder: (context, settings) => FutureBuilder<void>(
+        future: _ready,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return _SplashMaterialApp(
+              colorScheme: settings.colorScheme,
+              themeMode: settings.themeMode,
+            );
+          }
+          return MultiRepositoryProvider(
+            providers: [
+              RepositoryProvider<ExamRepository>.value(
+                value: widget.dependencies.examRepository,
+              ),
+              RepositoryProvider<AnswerKeyRepository>.value(
+                value: widget.dependencies.answerKeyRepository,
+              ),
+              RepositoryProvider<FileStorageRepository>.value(
+                value: widget.dependencies.fileStorageRepository,
+              ),
+              RepositoryProvider<AttemptRepository>.value(
+                value: widget.dependencies.attemptRepository,
+              ),
+              RepositoryProvider<ResultsRepository>.value(
+                value: widget.dependencies.resultsRepository,
+              ),
+              RepositoryProvider<DescriptiveRepository>.value(
+                value: widget.dependencies.descriptiveRepository,
+              ),
+              RepositoryProvider<DescriptiveMarkRepository>.value(
+                value: widget.dependencies.descriptiveMarkRepository,
+              ),
+            ],
             child: BlocProvider.value(
-              value: widget.authenticationCubit,
-              child: AzmoonSazApp(
-                authenticationCubit: widget.authenticationCubit,
-                dependencies: widget.dependencies,
+              value: widget.settingsCubit,
+              child: BlocProvider.value(
+                value: widget.authenticationCubit,
+                child: AzmoonSazApp(
+                  authenticationCubit: widget.authenticationCubit,
+                  dependencies: widget.dependencies,
+                ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
@@ -136,7 +140,6 @@ final class _SplashPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
     return Scaffold(
       body: Center(
         child: Padding(
@@ -144,16 +147,7 @@ final class _SplashPage extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.primaryContainer,
-                  shape: BoxShape.circle,
-                ),
-                child: const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Icon(Icons.auto_awesome_rounded, size: 56),
-                ),
-              ),
+              const AzmoonSazLogo(size: 224),
               const SizedBox(height: 24),
               Text(
                 text.appTitle,
