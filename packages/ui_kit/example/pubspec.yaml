@@ -6,10 +6,6 @@ environment:
   sdk: ">=3.10.0 <4.0.0"
 
 dependencies:
-  elva_chat:
-    git:
-      url: https://github.com/elva-ai-health/elva-chat-flutter.git
-      ref: v0.4.8
   ui_kit:
     path: ..
   flutter:

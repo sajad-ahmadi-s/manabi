@@ -1106,7 +1106,7 @@ final class _BannerPreviewStack extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         const ElvaInlineMessage(
-          title: 'Elva prepared 6 charts',
+          title: 'UI Kit prepared 6 charts',
           message: 'Review before the 9:00 block.',
           tone: ElvaFeedbackTone.ai,
         ),

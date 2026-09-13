@@ -13,7 +13,7 @@ final class IconographySection extends StatelessWidget {
       number: '06',
       title: 'Iconography',
       lead:
-          'This grid shows the extracted design-token icons available through ElvaIconKind.',
+          'This grid shows the extracted design-token icons available through UiIconKind.',
       child: ReferenceGrid(
         minItemWidth: 132,
         children: <Widget>[

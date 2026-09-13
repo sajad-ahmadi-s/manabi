@@ -215,7 +215,7 @@ final class _LeadSpecimen extends StatelessWidget {
     final theme = ElvaTheme.of(context);
 
     return Text(
-      'Elva is learning about your practice.',
+      'The UI Kit keeps your product language consistent.',
       style: TextStyle(
         color: theme.colors.ink1,
         fontSize: theme.typography.lead,

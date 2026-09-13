@@ -6,7 +6,6 @@ import 'reference_shell/reference_hero.dart';
 import 'reference_shell/reference_top_bar.dart';
 import 'reference_theme_controller.dart';
 import 'sections/color_tokens_section.dart';
-import 'sections/chat_cards_section.dart';
 import 'sections/components_section.dart';
 import 'sections/for_developers_section.dart';
 import 'sections/iconography_section.dart';
@@ -33,7 +32,7 @@ final class _ElvaDesignKitReferenceAppState
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'The Elva Apple Era kit',
+      title: 'The Apple Era UI Kit',
       theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: themeData.colors.cream0,
@@ -91,7 +90,6 @@ final class ReferenceDesignKitPage extends StatelessWidget {
                         const TypographySection(),
                         const SpaceRadiusElevationSection(),
                         const ComponentsSection(),
-                        const ChatCardsSection(),
                         const IconographySection(),
                         ThemesSection(
                           activeMode: mode,

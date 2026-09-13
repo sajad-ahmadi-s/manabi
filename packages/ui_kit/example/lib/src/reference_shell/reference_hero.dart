@@ -82,17 +82,17 @@ final class ReferenceHeroTitle extends StatelessWidget {
           TextSpan(
             style: style,
             children: <InlineSpan>[
-              const TextSpan(text: 'The Elva '),
+              const TextSpan(text: 'The '),
               WidgetSpan(
                 alignment: PlaceholderAlignment.baseline,
                 baseline: TextBaseline.alphabetic,
-                child: ElvaSpectrumText('Apple Era', style: style),
+                child: ElvaSpectrumText('Apple', style: style),
               ),
-              const TextSpan(text: ' kit.'),
+              const TextSpan(text: ' Era UI Kit.'),
             ],
           ),
           textScaler: MediaQuery.textScalerOf(context),
-          semanticsLabel: 'The Elva Apple Era kit.',
+          semanticsLabel: 'The Apple Era UI Kit.',
         );
       },
     );

@@ -1,5 +1,6 @@
 export 'src/theme/ui_theme.dart';
 export 'src/theme/ui_theme_data.dart';
+export 'src/compatibility/elva_aliases.dart';
 export 'src/tokens/ui_colors.dart';
 export 'src/tokens/ui_elevation.dart';
 export 'src/tokens/ui_layout.dart';

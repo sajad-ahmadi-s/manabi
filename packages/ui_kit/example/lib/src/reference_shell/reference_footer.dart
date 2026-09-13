@@ -17,7 +17,7 @@ final class ReferenceFooter extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.only(top: 22),
           child: Text(
-            'Elva Apple Era Design Kit - Flutter reference skeleton',
+            'UI Kit Design System - Flutter reference showcase',
             textAlign: TextAlign.center,
             style: TextStyle(color: theme.colors.ink3, fontSize: 13),
           ),

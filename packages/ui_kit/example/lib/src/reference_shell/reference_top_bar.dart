@@ -72,17 +72,10 @@ final class ReferenceBrandLockup extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        SizedBox.square(
-          dimension: 28,
-          child: Image.asset(
-            'assets/images/elva.png',
-            package: ElvaTypography.fontPackage,
-            fit: BoxFit.contain,
-          ),
-        ),
+        ElvaIcon(kind: ElvaIconKind.sparkle, size: 28),
         SizedBox(width: theme.spacing.sp3),
         Text(
-          'Elva',
+          'UI Kit',
           style: TextStyle(
             color: theme.colors.ink0,
             fontFamily: ElvaTypography.interTightFontFamily,

@@ -18,7 +18,7 @@ final class ColorTokensSection extends StatelessWidget {
       number: '01',
       title: 'Color tokens',
       lead:
-          'Active values mirror the selected ElvaThemeData mode and preserve the CSS token names from the HTML reference.',
+          'Active values mirror the selected theme mode and preserve the CSS token names from the reference.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
