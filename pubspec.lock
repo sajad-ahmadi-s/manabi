@@ -44,7 +44,7 @@ packages:
   azmoon_saz_ui_kit:
     dependency: "direct main"
     description:
-      path: "lib/packages/azmoon_saz_ui_kit"
+      path: "packages/azmoon_saz_ui_kit"
       relative: true
     source: path
     version: "1.0.0"
