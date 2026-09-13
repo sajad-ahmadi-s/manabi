@@ -1,0 +1,6 @@
+# Local development overrides — not committed. Aligns elva_chat's git ui_kit with this path.
+dependency_overrides:
+  elva_chat:
+    path: ../../elva_chat
+  ui_kit:
+    path: ..

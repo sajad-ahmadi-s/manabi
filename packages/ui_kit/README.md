@@ -1,12 +1,12 @@
 # ui_kit
 
-Shared Flutter UI kit for Ui Mobile, Chairside, and Kiosk apps.
+Shared Flutter UI kit for reusable Flutter applications.
 
 `ui_kit` contains shared UI design tokens, themes, assets, and reusable
 Flutter widgets. It must stay free of app features, business logic, repositories,
 API access, storage, and native platform integration.
 
-GitHub repository: https://github.com/ui-ai-health/ui-ui-flutter
+The package is designed to be copied or consumed as a local dependency.
 
 ## Documentation
 
