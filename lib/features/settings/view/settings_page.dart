@@ -34,7 +34,12 @@ final class SettingsPage extends StatelessWidget {
                 maxWidth: constraints.maxWidth > 640 ? 600 : double.infinity,
               ),
               child: ListView(
-                padding: const EdgeInsets.all(24),
+                padding: EdgeInsets.fromLTRB(
+                  24,
+                  24,
+                  24,
+                  24 + MediaQuery.viewPaddingOf(context).bottom,
+                ),
                 children: [
                   const SizedBox(height: 4),
                   UiText.h1(text.welcomeTitle),

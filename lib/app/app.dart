@@ -16,6 +16,7 @@ import '../features/dashboard/view/dashboard_page.dart';
 import 'app_dependencies.dart';
 import 'l10n/app_localizations.dart';
 import 'theme/app_theme.dart';
+import 'theme/no_overscroll_scroll_behavior.dart';
 import 'theme/tokens/app_color_tokens.dart';
 
 final class AzmoonSazApp extends StatelessWidget {
@@ -79,6 +80,7 @@ final class AzmoonSazApp extends StatelessWidget {
           data: _uiThemeFor(settings.colorScheme, settings.themeMode),
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
+            scrollBehavior: const NoOverscrollScrollBehavior(),
             onGenerateTitle: (context) =>
                 AppLocalizations.of(context)!.appTitle,
             locale: Locale(settings.locale.name),

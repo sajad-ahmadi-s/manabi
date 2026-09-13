@@ -52,7 +52,13 @@ final class _ExamCreationView extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 760),
             child: ListView(
-              padding: EdgeInsets.all(constraints.maxWidth >= 600 ? 32 : 20),
+              padding: EdgeInsets.fromLTRB(
+                constraints.maxWidth >= 600 ? 32 : 20,
+                constraints.maxWidth >= 600 ? 32 : 20,
+                constraints.maxWidth >= 600 ? 32 : 20,
+                (constraints.maxWidth >= 600 ? 32 : 20) +
+                    MediaQuery.viewPaddingOf(context).bottom,
+              ),
               children: [
                 UiText.h1(text.examBasics),
                 const SizedBox(height: 8),

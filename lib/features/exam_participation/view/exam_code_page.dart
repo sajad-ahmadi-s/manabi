@@ -102,7 +102,13 @@ final class _ExamCodeFormState extends State<_ExamCodeForm> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: ListView(
-            padding: EdgeInsets.all(constraints.maxWidth >= 600 ? 32 : 20),
+            padding: EdgeInsets.fromLTRB(
+              constraints.maxWidth >= 600 ? 32 : 20,
+              constraints.maxWidth >= 600 ? 32 : 20,
+              constraints.maxWidth >= 600 ? 32 : 20,
+              (constraints.maxWidth >= 600 ? 32 : 20) +
+                  MediaQuery.viewPaddingOf(context).bottom,
+            ),
             children: [
               UiSurface(
                 padding: const EdgeInsets.all(24),

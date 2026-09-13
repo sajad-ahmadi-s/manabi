@@ -16,6 +16,7 @@ import '../features/settings/models/app_theme_mode.dart';
 import 'app.dart';
 import 'l10n/app_localizations.dart';
 import 'theme/app_theme.dart';
+import 'theme/no_overscroll_scroll_behavior.dart';
 import 'widgets/azmoon_saz_logo.dart';
 
 final class AppBootstrap extends StatefulWidget {
@@ -119,6 +120,7 @@ final class _SplashMaterialApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const NoOverscrollScrollBehavior(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('fa'),

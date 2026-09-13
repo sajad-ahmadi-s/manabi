@@ -41,7 +41,12 @@ final class _ExamSchedulePageState extends State<ExamSchedulePage> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
           child: ListView(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.fromLTRB(
+              24,
+              24,
+              24,
+              24 + MediaQuery.viewPaddingOf(context).bottom,
+            ),
             children: [
               UiText.h1(text.scheduleTitle),
               const SizedBox(height: 8),

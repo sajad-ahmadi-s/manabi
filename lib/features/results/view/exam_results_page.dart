@@ -157,7 +157,12 @@ final class _ResultsScaffold extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 900),
           child: ListView(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.fromLTRB(
+              24,
+              24,
+              24,
+              24 + MediaQuery.viewPaddingOf(context).bottom,
+            ),
             children: [
               _ResultsHeader(
                 title: title.isEmpty ? text.demoExamName : title,
@@ -401,29 +406,55 @@ final class _ScoreCard extends StatelessWidget {
             const SizedBox(height: 8),
             Directionality(
               textDirection: TextDirection.ltr,
-              child: UiText.display(
-                '${result.score.toStringAsFixed(2)} / ${result.maxScore.toStringAsFixed(0)}',
+              child: UiText.h1(
+                '${result.score.toStringAsFixed(2)}/${result.maxScore.toStringAsFixed(0)}',
                 color: theme.colors.ink0,
                 textAlign: TextAlign.center,
               ),
             ),
             const SizedBox(height: 14),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                UiIcon(
-                  kind: UiIconKind.star,
-                  size: 20,
-                  color: theme.colors.ai4,
-                ),
-                const SizedBox(width: 8),
-                UiText.body(
-                  '${result.percentage.toStringAsFixed(1)}٪',
-                  color: theme.colors.ink1,
-                ),
-              ],
+            UiText.h2(
+              '${result.percentage.toStringAsFixed(1)}٪',
+              color: theme.colors.ai4,
+              textAlign: TextAlign.center,
             ),
+            const SizedBox(height: 12),
+            _ScoreStars(result: result),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+final class _ScoreStars extends StatelessWidget {
+  const _ScoreStars({required this.result});
+
+  final ResultEntry result;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = UiTheme.of(context).colors;
+    final ratio = result.maxScore <= 0
+        ? 0.0
+        : (result.score / result.maxScore).clamp(0.0, 1.0);
+    final filledStars = (ratio * 5).round();
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: List.generate(
+          5,
+          (index) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: Icon(
+              index < filledStars
+                  ? Icons.star_rounded
+                  : Icons.star_border_rounded,
+              size: 26,
+              color: index < filledStars ? colors.gold : colors.ink3,
+            ),
+          ),
         ),
       ),
     );

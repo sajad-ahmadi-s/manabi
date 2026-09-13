@@ -72,7 +72,12 @@ final class _DescriptiveMarkingPageState extends State<DescriptiveMarkingPage> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 900),
           child: ListView(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.fromLTRB(
+              24,
+              24,
+              24,
+              24 + MediaQuery.viewPaddingOf(context).bottom,
+            ),
             children: [
               UiText.h1(text.descriptiveMarkingTitle),
               const SizedBox(height: 8),

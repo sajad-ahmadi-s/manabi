@@ -159,7 +159,12 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1180),
               child: ListView(
-                padding: EdgeInsets.all(wide ? 32 : 20),
+                padding: EdgeInsets.fromLTRB(
+                  wide ? 32 : 20,
+                  wide ? 32 : 20,
+                  wide ? 32 : 20,
+                  (wide ? 32 : 20) + MediaQuery.viewPaddingOf(context).bottom,
+                ),
                 children: [
                   if (wide)
                     Row(

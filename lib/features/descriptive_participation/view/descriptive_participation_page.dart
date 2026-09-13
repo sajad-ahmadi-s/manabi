@@ -77,7 +77,12 @@ final class _DescriptiveParticipationPageState
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 860),
           child: ListView(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.fromLTRB(
+              24,
+              24,
+              24,
+              24 + MediaQuery.viewPaddingOf(context).bottom,
+            ),
             children: [
               UiText.h1(text.descriptiveTitle),
               const SizedBox(height: 8),

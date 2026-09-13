@@ -135,7 +135,12 @@ final class _StudentDashboardContent extends StatelessWidget {
           onRefresh: context.read<DashboardCubit>().load,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.all(wide ? 32 : 24),
+            padding: EdgeInsets.fromLTRB(
+              wide ? 32 : 24,
+              wide ? 32 : 24,
+              wide ? 32 : 24,
+              (wide ? 32 : 24) + MediaQuery.viewPaddingOf(context).bottom,
+            ),
             children: [
               AppSurface(
                 padding: const EdgeInsets.all(28),
@@ -299,7 +304,13 @@ final class _DashboardContent extends StatelessWidget {
                 onRefresh: context.read<DashboardCubit>().load,
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.all(wide ? 32 : 20),
+                  padding: EdgeInsets.fromLTRB(
+                    wide ? 32 : 20,
+                    wide ? 32 : 20,
+                    wide ? 32 : 20,
+                    (wide ? 32 : 20) +
+                        MediaQuery.viewPaddingOf(context).bottom,
+                  ),
                   children: [
                     _DashboardWelcome(),
                     const SizedBox(height: 24),

@@ -57,7 +57,12 @@ final class _SubscriptionPageState extends State<SubscriptionPage> {
       body: quota == null
           ? const Center(child: UiProgressRing(value: 0, size: 48))
           : ListView(
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.fromLTRB(
+                24,
+                24,
+                24,
+                24 + MediaQuery.viewPaddingOf(context).bottom,
+              ),
               children: [
                 UiText.h1(text.subscriptionTitle),
                 const SizedBox(height: 8),
