@@ -125,17 +125,12 @@ final class _UiTextEntryField extends StatelessWidget {
         prefix ??
         (leadingIcon == null
             ? null
-            : UiIcon(
-                kind: leadingIcon!,
-                size: 16,
-                color: theme.colors.ink3,
-              ));
-    final contentPadding = EdgeInsets.fromLTRB(
-      leadingContent == null ? 16 : 40,
-      11,
-      suffix == null ? 16 : 40,
-      11,
-    );
+            : UiIcon(kind: leadingIcon!, size: 16, color: theme.colors.ink3));
+    final startPadding = leadingContent == null ? 16.0 : 40.0;
+    final endPadding = suffix == null ? 16.0 : 40.0;
+    final contentPadding = Directionality.of(context) == TextDirection.rtl
+        ? EdgeInsetsDirectional.fromSTEB(startPadding, 11, endPadding, 11)
+        : EdgeInsets.fromLTRB(startPadding, 11, endPadding, 11);
 
     return Stack(
       children: <Widget>[
@@ -151,7 +146,11 @@ final class _UiTextEntryField extends StatelessWidget {
           obscureText: obscureText,
           autofillHints: autofillHints,
           cursorColor: theme.colors.ai4,
-          style: azmoonSazFormInputTextStyle(theme: theme, enabled: enabled),
+          style: azmoonSazFormInputTextStyle(
+            context: context,
+            theme: theme,
+            enabled: enabled,
+          ),
           decoration: azmoonSazFormInputDecoration(
             theme: theme,
             contentPadding: contentPadding,
@@ -160,21 +159,24 @@ final class _UiTextEntryField extends StatelessWidget {
           ),
         ),
         if (leadingContent != null)
-          Positioned(
-            left: 14,
+          PositionedDirectional(
+            start: 14,
             top: 0,
             bottom: 0,
             child: Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: leadingContent,
             ),
           ),
         if (suffix != null)
-          Positioned(
-            right: 14,
+          PositionedDirectional(
+            end: 14,
             top: 0,
             bottom: 0,
-            child: Align(alignment: Alignment.centerRight, child: suffix),
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: suffix,
+            ),
           ),
       ],
     );

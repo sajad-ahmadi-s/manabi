@@ -36,9 +36,17 @@ final class UiFormFieldFrame extends StatelessWidget {
                 label!.toUpperCase(),
                 style: TextStyle(
                   color: theme.colors.ink3,
-                  fontSize: 10,
+                  fontFamily: Directionality.of(context) == TextDirection.rtl
+                      ? 'Vazirmatn'
+                      : null,
+                  package: Directionality.of(context) == TextDirection.rtl
+                      ? 'ui_kit'
+                      : null,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 1.6,
+                  letterSpacing: Directionality.of(context) == TextDirection.rtl
+                      ? 0
+                      : 1.6,
                 ),
               ),
             ),
@@ -52,6 +60,12 @@ final class UiFormFieldFrame extends StatelessWidget {
                   color: error == null
                       ? theme.colors.ink3
                       : theme.colors.terracotta,
+                  fontFamily: Directionality.of(context) == TextDirection.rtl
+                      ? 'Vazirmatn'
+                      : null,
+                  package: Directionality.of(context) == TextDirection.rtl
+                      ? 'ui_kit'
+                      : null,
                   fontSize: 11.5,
                 ),
               ),
@@ -126,7 +140,12 @@ InputDecoration azmoonSazFormInputDecoration({
     filled: true,
     fillColor: colors.cream1,
     hintText: placeholder,
-    hintStyle: TextStyle(color: colors.ink3, fontSize: 14),
+    hintStyle: TextStyle(
+      color: colors.ink3,
+      fontFamily: 'Vazirmatn',
+      package: 'ui_kit',
+      fontSize: 14,
+    ),
     contentPadding: contentPadding,
     border: defaultBorder,
     enabledBorder: defaultBorder,
@@ -146,12 +165,17 @@ OutlineInputBorder azmoonSazFormInputBorder({
 }
 
 TextStyle azmoonSazFormInputTextStyle({
+  required BuildContext context,
   required UiThemeData theme,
   required bool enabled,
   double? height,
 }) {
   return TextStyle(
     color: enabled ? theme.colors.ink1 : theme.colors.ink3,
+    fontFamily: Directionality.of(context) == TextDirection.rtl
+        ? 'Vazirmatn'
+        : null,
+    package: Directionality.of(context) == TextDirection.rtl ? 'ui_kit' : null,
     fontSize: 14,
     height: height,
   );

@@ -3,17 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../theme/ui_theme.dart';
 import '../../tokens/ui_typography.dart';
 
-enum _UiTextVariant {
-  display,
-  h1,
-  h2,
-  h3,
-  body,
-  small,
-  caption,
-  eyebrow,
-  mono,
-}
+enum _UiTextVariant { display, h1, h2, h3, body, small, caption, eyebrow, mono }
 
 final class UiText extends StatelessWidget {
   const UiText.display(
@@ -108,10 +98,14 @@ final class UiText extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = UiTheme.of(context);
     final typography = theme.typography;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final displayFontFamily = isRtl
+        ? UiTypography.rtlFontFamily
+        : UiTypography.interTightFontFamily;
     final textStyle = switch (_variant) {
       _UiTextVariant.display => TextStyle(
         color: color ?? theme.colors.ink0,
-        fontFamily: UiTypography.interTightFontFamily,
+        fontFamily: displayFontFamily,
         package: UiTypography.fontPackage,
         fontSize: typography.display,
         fontWeight: FontWeight.w600,
@@ -119,7 +113,7 @@ final class UiText extends StatelessWidget {
       ),
       _UiTextVariant.h1 => TextStyle(
         color: color ?? theme.colors.ink0,
-        fontFamily: UiTypography.interTightFontFamily,
+        fontFamily: displayFontFamily,
         package: UiTypography.fontPackage,
         fontSize: typography.h1,
         fontWeight: FontWeight.w600,
@@ -127,7 +121,7 @@ final class UiText extends StatelessWidget {
       ),
       _UiTextVariant.h2 => TextStyle(
         color: color ?? theme.colors.ink0,
-        fontFamily: UiTypography.interTightFontFamily,
+        fontFamily: displayFontFamily,
         package: UiTypography.fontPackage,
         fontSize: typography.h2,
         fontWeight: FontWeight.w600,
@@ -135,7 +129,7 @@ final class UiText extends StatelessWidget {
       ),
       _UiTextVariant.h3 => TextStyle(
         color: color ?? theme.colors.ink0,
-        fontFamily: UiTypography.interTightFontFamily,
+        fontFamily: displayFontFamily,
         package: UiTypography.fontPackage,
         fontSize: typography.h3,
         fontWeight: FontWeight.w600,
@@ -143,21 +137,29 @@ final class UiText extends StatelessWidget {
       ),
       _UiTextVariant.body => TextStyle(
         color: color ?? theme.colors.ink1,
+        fontFamily: isRtl ? UiTypography.rtlFontFamily : null,
+        package: isRtl ? UiTypography.fontPackage : null,
         fontSize: typography.body,
         fontWeight: FontWeight.w400,
       ),
       _UiTextVariant.small => TextStyle(
         color: color ?? theme.colors.ink2,
+        fontFamily: isRtl ? UiTypography.rtlFontFamily : null,
+        package: isRtl ? UiTypography.fontPackage : null,
         fontSize: typography.sm,
         fontWeight: FontWeight.w400,
       ),
       _UiTextVariant.caption => TextStyle(
         color: color ?? theme.colors.ink3,
+        fontFamily: isRtl ? UiTypography.rtlFontFamily : null,
+        package: isRtl ? UiTypography.fontPackage : null,
         fontSize: typography.xs,
         fontWeight: FontWeight.w400,
       ),
       _UiTextVariant.eyebrow => TextStyle(
         color: color ?? theme.colors.ink3,
+        fontFamily: isRtl ? UiTypography.rtlFontFamily : null,
+        package: isRtl ? UiTypography.fontPackage : null,
         fontSize: typography.eyebrow,
         fontWeight: FontWeight.w600,
         letterSpacing: typography.eyebrow * typography.trackingEyebrowEm,

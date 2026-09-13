@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
@@ -31,64 +32,68 @@ final class DashboardPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(text.dashboard),
-        actions: [
-          if (canManageExams)
+    return UiTheme(
+      data: const UiThemeData.paper(),
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF8F8F5),
+        appBar: AppBar(
+          title: Text(text.dashboard),
+          actions: [
+            if (canManageExams)
+              IconButton(
+                tooltip: text.subscription,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const SubscriptionPage(),
+                  ),
+                ),
+                icon: const AppIcon(kind: AppIconKind.wallet),
+              ),
+            if (canManageExams)
+              IconButton(
+                tooltip: text.descriptiveMarking,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const DescriptiveMarkingPage(),
+                  ),
+                ),
+                icon: const AppIcon(kind: AppIconKind.pencil),
+              ),
             IconButton(
-              tooltip: text.subscription,
+              tooltip: text.account,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => const SubscriptionPage(),
+                  builder: (_) => const AuthenticationPage(),
                 ),
               ),
-              icon: const AppIcon(kind: AppIconKind.wallet),
+              icon: const AppIcon(kind: AppIconKind.user),
             ),
-          if (canManageExams)
             IconButton(
-              tooltip: text.descriptiveMarking,
+              tooltip: text.settings,
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const DescriptiveMarkingPage(),
-                ),
+                MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
               ),
-              icon: const AppIcon(kind: AppIconKind.pencil),
+              icon: const AppIcon(kind: AppIconKind.cog),
             ),
-          IconButton(
-            tooltip: text.account,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const AuthenticationPage(),
+            const SizedBox(width: 8),
+          ],
+        ),
+        body: isRemoteStudentMode
+            ? const _RemoteStudentDashboard()
+            : BlocBuilder<DashboardCubit, DashboardState>(
+                builder: (context, state) => switch (state.status) {
+                  DashboardStatus.initial ||
+                  DashboardStatus.loading => const _DashboardLoading(),
+                  DashboardStatus.error => _DashboardError(
+                    onRetry: context.read<DashboardCubit>().load,
+                  ),
+                  DashboardStatus.success => _DashboardContent(
+                    state: state,
+                    canManageExams: canManageExams,
+                  ),
+                },
               ),
-            ),
-            icon: const AppIcon(kind: AppIconKind.user),
-          ),
-          IconButton(
-            tooltip: text.settings,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
-            ),
-            icon: const AppIcon(kind: AppIconKind.cog),
-          ),
-          const SizedBox(width: 8),
-        ],
       ),
-      body: isRemoteStudentMode
-          ? const _RemoteStudentDashboard()
-          : BlocBuilder<DashboardCubit, DashboardState>(
-              builder: (context, state) => switch (state.status) {
-                DashboardStatus.initial ||
-                DashboardStatus.loading => const _DashboardLoading(),
-                DashboardStatus.error => _DashboardError(
-                  onRetry: context.read<DashboardCubit>().load,
-                ),
-                DashboardStatus.success => _DashboardContent(
-                  state: state,
-                  canManageExams: canManageExams,
-                ),
-              },
-            ),
     );
   }
 }
@@ -253,44 +258,26 @@ final class _DashboardWelcome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.primaryContainer,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    text.dashboardGreeting,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: colors.onPrimaryContainer,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    text.dashboardDescription,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: colors.onPrimaryContainer,
-                    ),
-                  ),
-                ],
-              ),
+    final theme = UiTheme.of(context);
+    return UiSurface(
+      padding: const EdgeInsets.all(24),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                UiText.h2(text.dashboardGreeting),
+                const SizedBox(height: 8),
+                UiText.body(
+                  text.dashboardDescription,
+                  color: theme.colors.ink2,
+                ),
+              ],
             ),
-            AppIcon(
-              kind: AppIconKind.sparkle,
-              size: 52,
-              color: colors.onPrimaryContainer,
-            ),
-          ],
-        ),
+          ),
+          UiIcon(kind: UiIconKind.sparkle, size: 48, color: theme.colors.ai4),
+        ],
       ),
     );
   }
@@ -318,17 +305,17 @@ final class _SummaryGrid extends StatelessWidget {
             _SummaryCard(
               label: text.totalExams,
               value: '${summary.examCount}',
-              icon: AppIconKind.clipboard,
+              icon: UiIconKind.clipboard,
             ),
             _SummaryCard(
               label: text.totalParticipants,
               value: '${summary.participantCount}',
-              icon: AppIconKind.team,
+              icon: UiIconKind.team,
             ),
             _SummaryCard(
               label: text.storageUsed,
               value: '${summary.storageUsedPercent}%',
-              icon: AppIconKind.upload,
+              icon: UiIconKind.upload,
             ),
           ],
         );
@@ -346,36 +333,27 @@ final class _SummaryCard extends StatelessWidget {
 
   final String label;
   final String value;
-  final AppIconKind icon;
+  final UiIconKind icon;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return AppSurface(
+    final theme = UiTheme.of(context);
+    return UiSurface(
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
-          CircleAvatar(
-            backgroundColor: colors.secondaryContainer,
-            foregroundColor: colors.onSecondaryContainer,
-            child: AppIcon(
-              kind: icon,
-              size: 22,
-              color: colors.onSecondaryContainer,
-            ),
-          ),
+          UiIcon(kind: icon, size: 24, color: theme.colors.ai4),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(value, style: Theme.of(context).textTheme.titleLarge),
-                Text(
+                UiText.h3(value),
+                UiText.small(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ],
             ),
@@ -404,14 +382,13 @@ final class _ExamCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
-    final (label, color) = switch (exam.status) {
-      DashboardExamStatus.draft => (text.examDraft, colors.outline),
-      DashboardExamStatus.scheduled => (text.examScheduled, colors.primary),
-      DashboardExamStatus.active => (text.examActive, colors.tertiary),
-      DashboardExamStatus.closed => (text.examClosed, colors.onSurfaceVariant),
+    final label = switch (exam.status) {
+      DashboardExamStatus.draft => text.examDraft,
+      DashboardExamStatus.scheduled => text.examScheduled,
+      DashboardExamStatus.active => text.examActive,
+      DashboardExamStatus.closed => text.examClosed,
     };
-    return AppSurface(
+    return UiSurface(
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -426,20 +403,7 @@ final class _ExamCard extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: .12),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  label,
-                  style: TextStyle(color: color, fontSize: 12),
-                ),
-              ),
+              UiPill(label: label, tone: _statusTone(exam.status)),
             ],
           ),
           const SizedBox(height: 18),
@@ -457,18 +421,18 @@ final class _ExamCard extends StatelessWidget {
             spacing: 16,
             runSpacing: 6,
             children: [
-              AppIcon(
-                kind: AppIconKind.clipboard,
+              UiIcon(
+                kind: UiIconKind.clipboard,
                 size: 17,
-                color: colors.onSurfaceVariant,
+                color: UiTheme.of(context).colors.ink2,
               ),
               const SizedBox(width: 5),
               Text('${exam.questionCount} ${text.questions}'),
               const SizedBox(width: 16),
-              AppIcon(
-                kind: AppIconKind.team,
+              UiIcon(
+                kind: UiIconKind.team,
                 size: 17,
-                color: colors.onSurfaceVariant,
+                color: UiTheme.of(context).colors.ink2,
               ),
               const SizedBox(width: 5),
               Text('${exam.participantCount} ${text.participants}'),
@@ -548,6 +512,15 @@ final class _ExamCard extends StatelessWidget {
       ),
     );
   }
+}
+
+UiPillTone _statusTone(DashboardExamStatus status) {
+  return switch (status) {
+    DashboardExamStatus.draft => UiPillTone.neutral,
+    DashboardExamStatus.scheduled => UiPillTone.info,
+    DashboardExamStatus.active => UiPillTone.success,
+    DashboardExamStatus.closed => UiPillTone.warning,
+  };
 }
 
 final class _ExamCode extends StatelessWidget {

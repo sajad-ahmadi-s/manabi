@@ -58,6 +58,7 @@ final class UiTextArea extends StatelessWidget {
           maxLines: maxLines,
           cursorColor: theme.colors.ai4,
           style: azmoonSazFormInputTextStyle(
+            context: context,
             theme: theme,
             enabled: enabled,
             height: 1.5,

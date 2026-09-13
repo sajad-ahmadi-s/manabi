@@ -84,11 +84,7 @@ final class _UiSearchFieldState extends State<UiSearchField> {
     final theme = UiTheme.of(context);
     final leadingContent =
         widget.leading ??
-        UiIcon(
-          kind: UiIconKind.search,
-          size: 16,
-          color: theme.colors.ink3,
-        );
+        UiIcon(kind: UiIconKind.search, size: 16, color: theme.colors.ink3);
     final clearButton = widget.enabled && _hasText
         ? UiIconButton(
             icon: UiIconKind.x,
@@ -120,6 +116,7 @@ final class _UiSearchFieldState extends State<UiSearchField> {
             onFieldSubmitted: widget.enabled ? widget.onSubmitted : null,
             cursorColor: theme.colors.ai4,
             style: azmoonSazFormInputTextStyle(
+              context: context,
               theme: theme,
               enabled: widget.enabled,
             ),
@@ -182,10 +179,7 @@ final class _UiSearchFieldState extends State<UiSearchField> {
 }
 
 final class _UiSearchTrailing extends StatelessWidget {
-  const _UiSearchTrailing({
-    required this.clearButton,
-    required this.trailing,
-  });
+  const _UiSearchTrailing({required this.clearButton, required this.trailing});
 
   final Widget? clearButton;
   final Widget? trailing;

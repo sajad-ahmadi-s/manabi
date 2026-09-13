@@ -1,6 +1,7 @@
 abstract final class UiTypography {
   static const String interTightFontFamily = 'Inter Tight';
   static const String jetBrainsMonoFontFamily = 'JetBrains Mono';
+  static const String rtlFontFamily = 'Vazirmatn';
   static const String fontPackage = 'ui_kit';
   static const String displayFontStack =
       "'Inter Tight', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif";
