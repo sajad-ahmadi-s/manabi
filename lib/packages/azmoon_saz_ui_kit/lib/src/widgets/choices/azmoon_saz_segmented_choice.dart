@@ -1,0 +1,124 @@
+import 'package:flutter/widgets.dart';
+
+import '../../theme/azmoon_saz_theme.dart';
+
+final class AzmoonSazSegmentedChoiceOption {
+  const AzmoonSazSegmentedChoiceOption({
+    required this.value,
+    required this.label,
+  });
+
+  final String value;
+  final String label;
+}
+
+final class AzmoonSazSegmentedChoice extends StatelessWidget {
+  const AzmoonSazSegmentedChoice({
+    required this.options,
+    required this.value,
+    super.key,
+    this.onChanged,
+    this.enabled = true,
+  });
+
+  final List<AzmoonSazSegmentedChoiceOption> options;
+  final String value;
+  final ValueChanged<String>? onChanged;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = AzmoonSazTheme.of(context);
+    final children = <Widget>[];
+
+    for (var index = 0; index < options.length; index += 1) {
+      final option = options[index];
+
+      if (index > 0) {
+        children.add(SizedBox(width: theme.spacing.sp1));
+      }
+
+      children.add(
+        _AzmoonSazSegmentedChoiceItem(
+          option: option,
+          selected: option.value == value,
+          enabled: enabled,
+          onChanged: onChanged,
+        ),
+      );
+    }
+
+    return Semantics(
+      enabled: enabled && onChanged != null,
+      child: Opacity(
+        opacity: enabled ? 1 : 0.4,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colors.cream0,
+            borderRadius: BorderRadius.circular(theme.radius.pill),
+            border: Border.all(color: theme.colors.cream2),
+          ),
+          child: Padding(
+            padding: EdgeInsets.all(theme.spacing.sp1),
+            child: Row(mainAxisSize: MainAxisSize.min, children: children),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+final class _AzmoonSazSegmentedChoiceItem extends StatelessWidget {
+  const _AzmoonSazSegmentedChoiceItem({
+    required this.option,
+    required this.selected,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final AzmoonSazSegmentedChoiceOption option;
+  final bool selected;
+  final bool enabled;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = AzmoonSazTheme.of(context);
+    final isInteractive = enabled && onChanged != null;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      enabled: isInteractive,
+      child: FocusableActionDetector(
+        enabled: isInteractive,
+        mouseCursor: isInteractive
+            ? SystemMouseCursors.click
+            : SystemMouseCursors.basic,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: isInteractive ? () => onChanged!(option.value) : null,
+          child: AnimatedContainer(
+            duration: Duration.zero,
+            curve: theme.motion.easeOut,
+            decoration: BoxDecoration(
+              color: selected ? theme.colors.cream1 : const Color(0x00000000),
+              borderRadius: BorderRadius.circular(theme.radius.pill),
+              boxShadow: selected ? theme.elevation.shadow1 : null,
+            ),
+            padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 15),
+            child: Text(
+              option.label,
+              softWrap: false,
+              style: TextStyle(
+                color: selected ? theme.colors.ink0 : theme.colors.ink3,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

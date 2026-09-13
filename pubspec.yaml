@@ -49,6 +49,8 @@ dependencies:
   open_filex: ^4.7.0
   path_provider: ^2.1.5
   url_launcher: ^6.3.1
+  azmoon_saz_ui_kit:
+    path: lib/packages/azmoon_saz_ui_kit
 
 dev_dependencies:
   flutter_test:

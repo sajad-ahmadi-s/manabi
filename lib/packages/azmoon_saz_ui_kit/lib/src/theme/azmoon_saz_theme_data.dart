@@ -1,0 +1,515 @@
+import 'package:flutter/animation.dart' show Cubic;
+import 'package:flutter/painting.dart' show BoxShadow, Color;
+
+import '../tokens/azmoon_saz_colors.dart';
+import '../tokens/azmoon_saz_elevation.dart';
+import '../tokens/azmoon_saz_layout.dart';
+import '../tokens/azmoon_saz_motion.dart';
+import '../tokens/azmoon_saz_radius.dart';
+import '../tokens/azmoon_saz_spacing.dart';
+import '../tokens/azmoon_saz_typography.dart';
+
+final class AzmoonSazThemeData {
+  const AzmoonSazThemeData.paper()
+    : colors = const AzmoonSazThemeColors.paper(),
+      typography = const AzmoonSazThemeTypography.paper(),
+      spacing = const AzmoonSazThemeSpacing.paper(),
+      radius = const AzmoonSazThemeRadius.paper(),
+      elevation = const AzmoonSazThemeElevation.paper(),
+      motion = const AzmoonSazThemeMotion.paper(),
+      layout = const AzmoonSazThemeLayout.paper();
+
+  const AzmoonSazThemeData.sand() : this._(const AzmoonSazThemeColors.sand());
+
+  const AzmoonSazThemeData.mist() : this._(const AzmoonSazThemeColors.mist());
+
+  const AzmoonSazThemeData.sage() : this._(const AzmoonSazThemeColors.sage());
+
+  const AzmoonSazThemeData.lavender()
+    : this._(const AzmoonSazThemeColors.lavender());
+
+  const AzmoonSazThemeData.rose() : this._(const AzmoonSazThemeColors.rose());
+
+  const AzmoonSazThemeData.porcelain()
+    : this._(const AzmoonSazThemeColors.porcelain());
+
+  const AzmoonSazThemeData.midnight()
+    : this._(const AzmoonSazThemeColors.midnight());
+
+  const AzmoonSazThemeData.charcoal()
+    : this._(const AzmoonSazThemeColors.charcoal());
+
+  const AzmoonSazThemeData.obsidian()
+    : this._(const AzmoonSazThemeColors.obsidian());
+
+  const AzmoonSazThemeData._(this.colors)
+    : typography = const AzmoonSazThemeTypography.paper(),
+      spacing = const AzmoonSazThemeSpacing.paper(),
+      radius = const AzmoonSazThemeRadius.paper(),
+      elevation = const AzmoonSazThemeElevation.paper(),
+      motion = const AzmoonSazThemeMotion.paper(),
+      layout = const AzmoonSazThemeLayout.paper();
+
+  final AzmoonSazThemeColors colors;
+  final AzmoonSazThemeTypography typography;
+  final AzmoonSazThemeSpacing spacing;
+  final AzmoonSazThemeRadius radius;
+  final AzmoonSazThemeElevation elevation;
+  final AzmoonSazThemeMotion motion;
+  final AzmoonSazThemeLayout layout;
+}
+
+final class AzmoonSazThemeColors {
+  const AzmoonSazThemeColors.paper()
+    : cream0 = AzmoonSazColors.cream0,
+      cream1 = AzmoonSazColors.cream1,
+      cream2 = AzmoonSazColors.cream2,
+      creamShadow = AzmoonSazColors.creamShadow,
+      surfaceMute = AzmoonSazColors.surfaceMute,
+      sage0 = AzmoonSazColors.sage0,
+      sage1 = AzmoonSazColors.sage1,
+      sage2 = AzmoonSazColors.sage2,
+      sage3 = AzmoonSazColors.sage3,
+      ink0 = AzmoonSazColors.ink0,
+      ink1 = AzmoonSazColors.ink1,
+      ink2 = AzmoonSazColors.ink2,
+      ink3 = AzmoonSazColors.ink3,
+      ink4 = AzmoonSazColors.ink4,
+      success = AzmoonSazColors.success,
+      successTint = AzmoonSazColors.successTint,
+      gold = AzmoonSazColors.gold,
+      goldTint = AzmoonSazColors.goldTint,
+      terracotta = AzmoonSazColors.terracotta,
+      terracottaTint = AzmoonSazColors.terracottaTint,
+      info = AzmoonSazColors.info,
+      infoTint = AzmoonSazColors.infoTint,
+      ai1 = AzmoonSazColors.ai1,
+      ai2 = AzmoonSazColors.ai2,
+      ai3 = AzmoonSazColors.ai3,
+      ai4 = AzmoonSazColors.ai4,
+      ai5 = AzmoonSazColors.ai5,
+      aiG1 = AzmoonSazColors.aiG1,
+      aiG2 = AzmoonSazColors.aiG2,
+      aiTint = AzmoonSazColors.aiTint,
+      glowStrength = AzmoonSazColors.glowStrength;
+
+  const AzmoonSazThemeColors.sand()
+    : this._(
+        cream0: const Color(0xFFF6F1E8),
+        cream1: const Color(0xFFFFFDF7),
+        cream2: const Color(0xFFE7DECE),
+        creamShadow: const Color(0xFFD8CDB8),
+        surfaceMute: const Color(0xFFF0E9DB),
+        sage3: const Color.fromRGBO(192, 132, 58, 0.1),
+        ink0: const Color(0xFF241F16),
+        ink1: const Color(0xFF3A3327),
+        ink2: const Color(0xFF73695A),
+        ink3: const Color(0xFF9A907D),
+        ink4: const Color(0xFFC2B8A4),
+        success: const Color(0xFF3E7D4E),
+        successTint: const Color.fromRGBO(62, 125, 78, 0.12),
+        gold: const Color(0xFFB57E2E),
+        goldTint: const Color.fromRGBO(181, 126, 46, 0.16),
+        terracotta: const Color(0xFFBE5436),
+        terracottaTint: const Color.fromRGBO(190, 84, 54, 0.12),
+        info: const Color(0xFF5B8DEF),
+        infoTint: const Color.fromRGBO(91, 141, 239, 0.12),
+        ai3: const Color(0xFFC0843A),
+        ai4: const Color(0xFFD99441),
+        ai5: const Color(0xFFE0B45C),
+        aiTint: const Color.fromRGBO(192, 132, 58, 0.12),
+      );
+
+  const AzmoonSazThemeColors.mist()
+    : this._(
+        cream0: const Color(0xFFEEF2F7),
+        cream1: const Color(0xFFFFFFFF),
+        cream2: const Color(0xFFE0E6EF),
+        creamShadow: const Color(0xFFCDD6E2),
+        surfaceMute: const Color(0xFFE8EDF4),
+        sage3: const Color.fromRGBO(63, 111, 214, 0.1),
+        ink0: const Color(0xFF141A24),
+        ink1: const Color(0xFF2A3340),
+        ink2: const Color(0xFF5C6675),
+        ink3: const Color(0xFF8A93A2),
+        ink4: const Color(0xFFB4BCC8),
+        success: const Color(0xFF2E7D6B),
+        successTint: const Color.fromRGBO(46, 125, 107, 0.12),
+        gold: const Color(0xFFB5803D),
+        goldTint: const Color.fromRGBO(181, 128, 61, 0.16),
+        terracotta: const Color(0xFFC75A3F),
+        terracottaTint: const Color.fromRGBO(199, 90, 63, 0.12),
+        info: const Color(0xFF3F6FD6),
+        infoTint: const Color.fromRGBO(63, 111, 214, 0.12),
+        ai3: const Color(0xFF3F6FD6),
+        ai4: const Color(0xFF4F8FE0),
+        ai5: const Color(0xFF4FB6D8),
+        aiTint: const Color.fromRGBO(63, 111, 214, 0.12),
+      );
+
+  const AzmoonSazThemeColors.sage()
+    : this._(
+        cream0: const Color(0xFFEDF2EE),
+        cream1: const Color(0xFFFFFFFF),
+        cream2: const Color(0xFFDCE6DE),
+        creamShadow: const Color(0xFFC8D6CC),
+        surfaceMute: const Color(0xFFE6EDE8),
+        sage3: const Color.fromRGBO(63, 167, 123, 0.1),
+        ink0: const Color(0xFF16201A),
+        ink1: const Color(0xFF2C362E),
+        ink2: const Color(0xFF5F6B62),
+        ink3: const Color(0xFF8A958C),
+        ink4: const Color(0xFFB4BEB6),
+        success: const Color(0xFF2E7D54),
+        successTint: const Color.fromRGBO(46, 125, 84, 0.12),
+        gold: const Color(0xFFB5803D),
+        goldTint: const Color.fromRGBO(181, 128, 61, 0.16),
+        terracotta: const Color(0xFFC75A3F),
+        terracottaTint: const Color.fromRGBO(199, 90, 63, 0.12),
+        info: const Color(0xFF4F8FE0),
+        infoTint: const Color.fromRGBO(79, 143, 224, 0.12),
+        ai3: const Color(0xFF3FA77B),
+        ai4: const Color(0xFF4FB88A),
+        ai5: const Color(0xFF5BBFA0),
+        aiTint: const Color.fromRGBO(63, 167, 123, 0.12),
+      );
+
+  const AzmoonSazThemeColors.lavender()
+    : this._(
+        cream0: const Color(0xFFEFEBF7),
+        cream1: const Color(0xFFFFFFFF),
+        cream2: const Color(0xFFE2DBF0),
+        creamShadow: const Color(0xFFD2C9E8),
+        surfaceMute: const Color(0xFFE9E3F3),
+        sage3: const Color.fromRGBO(122, 79, 214, 0.1),
+        ink0: const Color(0xFF1C1726),
+        ink1: const Color(0xFF2E2740),
+        ink2: const Color(0xFF655C75),
+        ink3: const Color(0xFF8E85A2),
+        ink4: const Color(0xFFB8B0C8),
+        success: const Color(0xFF2E7D54),
+        successTint: const Color.fromRGBO(46, 125, 84, 0.12),
+        gold: const Color(0xFFB5803D),
+        goldTint: const Color.fromRGBO(181, 128, 61, 0.16),
+        terracotta: const Color(0xFFC75A3F),
+        terracottaTint: const Color.fromRGBO(199, 90, 63, 0.12),
+        info: const Color(0xFF6E5CFF),
+        infoTint: const Color.fromRGBO(110, 92, 255, 0.12),
+        ai3: const Color(0xFF7A4FD6),
+        ai4: const Color(0xFF9B5CFF),
+        ai5: const Color(0xFFB36CE8),
+        aiTint: const Color.fromRGBO(122, 79, 214, 0.12),
+      );
+
+  const AzmoonSazThemeColors.rose()
+    : this._(
+        cream0: const Color(0xFFF8EEF1),
+        cream1: const Color(0xFFFFFFFF),
+        cream2: const Color(0xFFEEDCE3),
+        creamShadow: const Color(0xFFE4C9D3),
+        surfaceMute: const Color(0xFFF3E5EB),
+        sage3: const Color.fromRGBO(224, 85, 127, 0.1),
+        ink0: const Color(0xFF241720),
+        ink1: const Color(0xFF3A2730),
+        ink2: const Color(0xFF755C68),
+        ink3: const Color(0xFFA2858F),
+        ink4: const Color(0xFFC8B0BC),
+        success: const Color(0xFF2E7D54),
+        successTint: const Color.fromRGBO(46, 125, 84, 0.12),
+        gold: const Color(0xFFB5803D),
+        goldTint: const Color.fromRGBO(181, 128, 61, 0.16),
+        terracotta: const Color(0xFFC0392E),
+        terracottaTint: const Color.fromRGBO(192, 57, 46, 0.12),
+        info: const Color(0xFF5B8DEF),
+        infoTint: const Color.fromRGBO(91, 141, 239, 0.12),
+        ai3: const Color(0xFFE0557F),
+        ai4: const Color(0xFFF47FA8),
+        ai5: const Color(0xFFFF9EC2),
+        aiTint: const Color.fromRGBO(224, 85, 127, 0.12),
+      );
+
+  const AzmoonSazThemeColors.porcelain()
+    : this._(
+        cream0: const Color(0xFFF1F3F5),
+        cream1: const Color(0xFFFFFFFF),
+        cream2: const Color(0xFFE5E7EA),
+        creamShadow: const Color(0xFFD4D7DC),
+        surfaceMute: const Color(0xFFEAEDF0),
+        sage3: const Color.fromRGBO(91, 127, 176, 0.1),
+        ink0: const Color(0xFF181A1D),
+        ink1: const Color(0xFF2C3035),
+        ink2: const Color(0xFF646A72),
+        ink3: const Color(0xFF8C939C),
+        ink4: const Color(0xFFB6BCC4),
+        success: const Color(0xFF2E7D6B),
+        successTint: const Color.fromRGBO(46, 125, 107, 0.12),
+        gold: const Color(0xFFB5803D),
+        goldTint: const Color.fromRGBO(181, 128, 61, 0.16),
+        terracotta: const Color(0xFFC75A3F),
+        terracottaTint: const Color.fromRGBO(199, 90, 63, 0.12),
+        info: const Color(0xFF5B7FB0),
+        infoTint: const Color.fromRGBO(91, 127, 176, 0.12),
+        ai3: const Color(0xFF5B7FB0),
+        ai4: const Color(0xFF6E93C9),
+        ai5: const Color(0xFF5FB0B8),
+        aiTint: const Color.fromRGBO(91, 127, 176, 0.12),
+      );
+
+  const AzmoonSazThemeColors.midnight()
+    : this._(
+        cream0: const Color(0xFF0E1117),
+        cream1: const Color(0xFF171C24),
+        cream2: const Color.fromRGBO(255, 255, 255, 0.09),
+        creamShadow: const Color.fromRGBO(0, 0, 0, 0.5),
+        surfaceMute: const Color(0xFF1F2530),
+        sage0: const Color(0xFF9B7CFF),
+        sage3: const Color.fromRGBO(155, 124, 255, 0.18),
+        ink0: const Color(0xFFF4F6FA),
+        ink1: const Color(0xFFDCE0E8),
+        ink2: const Color(0xFFAEB6C4),
+        ink3: const Color(0xFF8B93A3),
+        ink4: const Color(0xFF697184),
+        success: const Color(0xFF4FC08C),
+        successTint: const Color.fromRGBO(79, 192, 140, 0.2),
+        gold: const Color(0xFFE0B24B),
+        goldTint: const Color.fromRGBO(224, 178, 75, 0.22),
+        terracotta: const Color(0xFFF0795F),
+        terracottaTint: const Color.fromRGBO(240, 121, 95, 0.2),
+        info: const Color(0xFF6E9BFF),
+        infoTint: const Color.fromRGBO(110, 155, 255, 0.2),
+        ai3: const Color(0xFF9B7CFF),
+        ai4: const Color(0xFF6E9BFF),
+        ai5: const Color(0xFF4FD0C0),
+        aiTint: const Color.fromRGBO(155, 124, 255, 0.2),
+      );
+
+  const AzmoonSazThemeColors.charcoal()
+    : this._(
+        cream0: const Color(0xFF141414),
+        cream1: const Color(0xFF1E1E20),
+        cream2: const Color.fromRGBO(255, 255, 255, 0.08),
+        creamShadow: const Color.fromRGBO(0, 0, 0, 0.55),
+        surfaceMute: const Color(0xFF26262A),
+        sage0: const Color(0xFFE0A94B),
+        sage3: const Color.fromRGBO(224, 169, 75, 0.18),
+        ink0: const Color(0xFFF6F4F0),
+        ink1: const Color(0xFFE0DDD6),
+        ink2: const Color(0xFFB2ADA3),
+        ink3: const Color(0xFF908B80),
+        ink4: const Color(0xFF6C675C),
+        success: const Color(0xFF4FB585),
+        successTint: const Color.fromRGBO(79, 181, 133, 0.2),
+        gold: const Color(0xFFE6B84F),
+        goldTint: const Color.fromRGBO(230, 184, 79, 0.22),
+        terracotta: const Color(0xFFE8795F),
+        terracottaTint: const Color.fromRGBO(232, 121, 95, 0.2),
+        info: const Color(0xFF6E9BD9),
+        infoTint: const Color.fromRGBO(110, 155, 217, 0.2),
+        ai3: const Color(0xFFE0A94B),
+        ai4: const Color(0xFFD9784A),
+        ai5: const Color(0xFFD9B65C),
+        aiTint: const Color.fromRGBO(224, 169, 75, 0.2),
+      );
+
+  const AzmoonSazThemeColors.obsidian()
+    : this._(
+        cream0: const Color(0xFF0A0A0E),
+        cream1: const Color(0xFF15151C),
+        cream2: const Color.fromRGBO(255, 255, 255, 0.1),
+        creamShadow: const Color.fromRGBO(0, 0, 0, 0.6),
+        surfaceMute: const Color(0xFF1D1D26),
+        sage0: const Color(0xFFB06CFF),
+        sage3: const Color.fromRGBO(176, 108, 255, 0.18),
+        ink0: const Color(0xFFF4F4FA),
+        ink1: const Color(0xFFD8D8E4),
+        ink2: const Color(0xFFA9A9BA),
+        ink3: const Color(0xFF86869A),
+        ink4: const Color(0xFF646476),
+        success: const Color(0xFF45C892),
+        successTint: const Color.fromRGBO(69, 200, 146, 0.2),
+        gold: const Color(0xFFE6B84F),
+        goldTint: const Color.fromRGBO(230, 184, 79, 0.22),
+        terracotta: const Color(0xFFFF7E63),
+        terracottaTint: const Color.fromRGBO(255, 126, 99, 0.2),
+        info: const Color(0xFF5B8DEF),
+        infoTint: const Color.fromRGBO(91, 141, 239, 0.2),
+        ai3: const Color(0xFFB06CFF),
+        ai4: const Color(0xFF5B8DEF),
+        ai5: const Color(0xFF3FD0B8),
+        aiTint: const Color.fromRGBO(176, 108, 255, 0.2),
+      );
+
+  const AzmoonSazThemeColors._({
+    required this.cream0,
+    required this.cream1,
+    required this.cream2,
+    required this.creamShadow,
+    required this.surfaceMute,
+    required this.sage3,
+    required this.ink0,
+    required this.ink1,
+    required this.ink2,
+    required this.ink3,
+    required this.ink4,
+    required this.success,
+    required this.successTint,
+    required this.gold,
+    required this.goldTint,
+    required this.terracotta,
+    required this.terracottaTint,
+    required this.info,
+    required this.infoTint,
+    required this.ai3,
+    required this.ai4,
+    required this.ai5,
+    required this.aiTint,
+    this.sage0 = AzmoonSazColors.sage0,
+    this.sage1 = AzmoonSazColors.sage1,
+    this.sage2 = AzmoonSazColors.sage2,
+    this.ai1 = AzmoonSazColors.ai1,
+    this.ai2 = AzmoonSazColors.ai2,
+    this.aiG1 = AzmoonSazColors.aiG1,
+    this.aiG2 = AzmoonSazColors.aiG2,
+    this.glowStrength = AzmoonSazColors.glowStrength,
+  });
+
+  final Color cream0;
+  final Color cream1;
+  final Color cream2;
+  final Color creamShadow;
+  final Color surfaceMute;
+  final Color sage0;
+  final Color sage1;
+  final Color sage2;
+  final Color sage3;
+  final Color ink0;
+  final Color ink1;
+  final Color ink2;
+  final Color ink3;
+  final Color ink4;
+  final Color success;
+  final Color successTint;
+  final Color gold;
+  final Color goldTint;
+  final Color terracotta;
+  final Color terracottaTint;
+  final Color info;
+  final Color infoTint;
+  final Color ai1;
+  final Color ai2;
+  final Color ai3;
+  final Color ai4;
+  final Color ai5;
+  final Color aiG1;
+  final Color aiG2;
+  final Color aiTint;
+  final double glowStrength;
+}
+
+final class AzmoonSazThemeTypography {
+  const AzmoonSazThemeTypography.paper()
+    : displayFontStack = AzmoonSazTypography.displayFontStack,
+      bodyFontStack = AzmoonSazTypography.bodyFontStack,
+      monoFontStack = AzmoonSazTypography.monoFontStack,
+      display = AzmoonSazTypography.display,
+      h1 = AzmoonSazTypography.h1,
+      h2 = AzmoonSazTypography.h2,
+      h3 = AzmoonSazTypography.h3,
+      lead = AzmoonSazTypography.lead,
+      body = AzmoonSazTypography.body,
+      sm = AzmoonSazTypography.sm,
+      xs = AzmoonSazTypography.xs,
+      eyebrow = AzmoonSazTypography.eyebrow,
+      mono = AzmoonSazTypography.mono,
+      trackingTightEm = AzmoonSazTypography.trackingTightEm,
+      trackingEyebrowEm = AzmoonSazTypography.trackingEyebrowEm;
+
+  final String displayFontStack;
+  final String bodyFontStack;
+  final String monoFontStack;
+  final double display;
+  final double h1;
+  final double h2;
+  final double h3;
+  final double lead;
+  final double body;
+  final double sm;
+  final double xs;
+  final double eyebrow;
+  final double mono;
+  final double trackingTightEm;
+  final double trackingEyebrowEm;
+}
+
+final class AzmoonSazThemeSpacing {
+  const AzmoonSazThemeSpacing.paper()
+    : sp1 = AzmoonSazSpacing.sp1,
+      sp2 = AzmoonSazSpacing.sp2,
+      sp3 = AzmoonSazSpacing.sp3,
+      sp4 = AzmoonSazSpacing.sp4,
+      sp5 = AzmoonSazSpacing.sp5,
+      sp6 = AzmoonSazSpacing.sp6,
+      sp8 = AzmoonSazSpacing.sp8,
+      sp10 = AzmoonSazSpacing.sp10,
+      sp12 = AzmoonSazSpacing.sp12,
+      sp16 = AzmoonSazSpacing.sp16;
+
+  final double sp1;
+  final double sp2;
+  final double sp3;
+  final double sp4;
+  final double sp5;
+  final double sp6;
+  final double sp8;
+  final double sp10;
+  final double sp12;
+  final double sp16;
+}
+
+final class AzmoonSazThemeRadius {
+  const AzmoonSazThemeRadius.paper()
+    : sm = AzmoonSazRadius.sm,
+      md = AzmoonSazRadius.md,
+      lg = AzmoonSazRadius.lg,
+      xl = AzmoonSazRadius.xl,
+      pill = AzmoonSazRadius.pill;
+
+  final double sm;
+  final double md;
+  final double lg;
+  final double xl;
+  final double pill;
+}
+
+final class AzmoonSazThemeElevation {
+  const AzmoonSazThemeElevation.paper()
+    : shadow1 = AzmoonSazElevation.shadow1,
+      shadow2 = AzmoonSazElevation.shadow2,
+      shadow3 = AzmoonSazElevation.shadow3,
+      button = AzmoonSazElevation.button;
+
+  final List<BoxShadow> shadow1;
+  final List<BoxShadow> shadow2;
+  final List<BoxShadow> shadow3;
+  final List<BoxShadow> button;
+}
+
+final class AzmoonSazThemeMotion {
+  const AzmoonSazThemeMotion.paper()
+    : easeOut = AzmoonSazMotion.easeOut,
+      fast = AzmoonSazMotion.fast,
+      medium = AzmoonSazMotion.medium;
+
+  final Cubic easeOut;
+  final Duration fast;
+  final Duration medium;
+}
+
+final class AzmoonSazThemeLayout {
+  const AzmoonSazThemeLayout.paper()
+    : sidebarWidth = AzmoonSazLayout.sidebarWidth,
+      topbarHeight = AzmoonSazLayout.topbarHeight;
+
+  final double sidebarWidth;
+  final double topbarHeight;
+}
