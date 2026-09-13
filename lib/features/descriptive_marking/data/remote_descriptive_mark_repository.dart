@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'dart:typed_data';
 
 import '../../../core/network/api_failure.dart';
 import '../../../core/network/api_models.dart';
@@ -29,6 +30,20 @@ final class RemoteDescriptiveMarkRepository
       return await _api.markDescriptiveAttempt(
         attemptId,
         ApiDescriptiveMarkRequest(score: score, feedback: feedback),
+      );
+    } on DioException catch (error) {
+      throw ApiFailure.fromDio(error);
+    }
+  }
+
+  @override
+  Future<Uint8List> downloadImage({
+    required String attemptId,
+    required String imageId,
+  }) async {
+    try {
+      return Uint8List.fromList(
+        await _api.downloadDescriptiveImage(attemptId, imageId),
       );
     } on DioException catch (error) {
       throw ApiFailure.fromDio(error);

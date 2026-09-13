@@ -1,5 +1,6 @@
 import 'package:dart_mappable/dart_mappable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:typed_data';
 
 import '../../../core/network/api_models.dart';
 import 'descriptive_mark_repository.dart';
@@ -81,6 +82,12 @@ final class LocalDescriptiveMarkRepository
   }) {
     throw UnsupportedError('Local marking uses save with organizer context.');
   }
+
+  @override
+  Future<Uint8List> downloadImage({
+    required String attemptId,
+    required String imageId,
+  }) => Future.error(UnsupportedError('Local marking has no remote images.'));
 
   Future<List<LocalDescriptiveMark>> _read() async {
     final raw = await _preferences.getString(_key);

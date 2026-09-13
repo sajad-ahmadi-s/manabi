@@ -100,7 +100,8 @@ final class _DescriptiveMarkingPageState extends State<DescriptiveMarkingPage> {
               ),
               const SizedBox(height: 16),
               _AnswerImagePreview(
-                imageCount: _selectedAttempt?.images.length ?? 0,
+                attempt: _selectedAttempt,
+                repository: _repository,
               ),
               const SizedBox(height: 24),
               Row(
@@ -190,13 +191,17 @@ final class _DescriptiveMarkingPageState extends State<DescriptiveMarkingPage> {
 }
 
 final class _AnswerImagePreview extends StatelessWidget {
-  const _AnswerImagePreview({required this.imageCount});
-  final int imageCount;
+  const _AnswerImagePreview({required this.attempt, required this.repository});
+  final ApiDescriptiveAttempt? attempt;
+  final DescriptiveMarkRepository repository;
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
+    final image = attempt?.images.isNotEmpty == true
+        ? attempt!.images.first
+        : null;
     return Container(
       height: 260,
       decoration: BoxDecoration(
@@ -204,29 +209,38 @@ final class _AnswerImagePreview extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: colors.outlineVariant),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          AppIcon(
-            kind: AppIconKind.image,
-            size: 42,
-            color: colors.onSurfaceVariant,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            imageCount == 0
-                ? text.answerImagePreview
-                : '$imageCount ${text.answerPages}',
-          ),
-          const SizedBox(height: 4),
-          Text(
-            text.demoImageName,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-          ),
-        ],
-      ),
+      child: image == null
+          ? Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AppIcon(
+                  kind: AppIconKind.image,
+                  size: 42,
+                  color: colors.onSurfaceVariant,
+                ),
+                const SizedBox(height: 12),
+                Text(text.answerImagePreview),
+                const SizedBox(height: 4),
+                Text(
+                  text.demoImageName,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            )
+          : FutureBuilder(
+              future: repository.downloadImage(
+                attemptId: attempt!.id,
+                imageId: image.id,
+              ),
+              builder: (context, snapshot) => snapshot.hasData
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image.memory(snapshot.data!, fit: BoxFit.contain),
+                    )
+                  : const Center(child: CircularProgressIndicator()),
+            ),
     );
   }
 }

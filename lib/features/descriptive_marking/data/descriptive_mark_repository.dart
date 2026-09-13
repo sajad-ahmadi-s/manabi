@@ -1,4 +1,5 @@
 import '../../../core/network/api_models.dart';
+import 'dart:typed_data';
 
 abstract interface class DescriptiveMarkRepository {
   Future<List<ApiDescriptiveAttempt>> list({required String examId});
@@ -7,5 +8,10 @@ abstract interface class DescriptiveMarkRepository {
     required String attemptId,
     required double? score,
     required String feedback,
+  });
+
+  Future<Uint8List> downloadImage({
+    required String attemptId,
+    required String imageId,
   });
 }
