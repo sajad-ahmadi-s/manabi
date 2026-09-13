@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_back_button.dart';
-import '../../../app/widgets/app_action.dart';
-import '../../../app/widgets/app_icon.dart';
-import '../../../app/widgets/app_surface.dart';
 import '../cubit/exam_access_cubit.dart';
 import '../data/attempt_repository.dart';
 import '../models/participant_exam.dart';
@@ -106,52 +104,34 @@ final class _ExamCodeFormState extends State<_ExamCodeForm> {
           child: ListView(
             padding: EdgeInsets.all(constraints.maxWidth >= 600 ? 32 : 20),
             children: [
-              AppSurface(
+              UiSurface(
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    CircleAvatar(
-                      radius: 28,
-                      child: const AppIcon(
-                        kind: AppIconKind.clipboard,
-                        size: 28,
-                      ),
-                    ),
+                    const UiIcon(kind: UiIconKind.clipboard, size: 32),
                     const SizedBox(height: 20),
-                    Text(
-                      text.enterExamCode,
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
+                    UiText.h1(text.enterExamCode),
                     const SizedBox(height: 8),
-                    Text(text.examCodeDescription),
+                    UiText.body(text.examCodeDescription),
                     const SizedBox(height: 24),
-                    TextField(
+                    UiTextEntry(
                       controller: _controller,
-                      autofocus: true,
-                      autocorrect: false,
-                      enableSuggestions: false,
                       textInputAction: TextInputAction.done,
-                      decoration: InputDecoration(
-                        labelText: text.examCode,
-                        border: const OutlineInputBorder(),
-                      ),
+                      label: text.examCode,
                       onSubmitted: context.read<ExamAccessCubit>().resolve,
                     ),
                     const SizedBox(height: 20),
                     BlocBuilder<ExamAccessCubit, ExamAccessState>(
-                      builder: (context, state) => Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: AppAction(
-                          label: text.startExam,
-                          icon: Icons.play_arrow_rounded,
-                          isLoading: state.status == ExamAccessStatus.loading,
-                          onPressed: state.status == ExamAccessStatus.loading
-                              ? null
-                              : () => context.read<ExamAccessCubit>().resolve(
-                                  _controller.text,
-                                ),
-                        ),
+                      builder: (context, state) => UiAction.primary(
+                        label: text.startExam,
+                        leadingIcon: UiIconKind.play,
+                        isLoading: state.status == ExamAccessStatus.loading,
+                        onPressed: state.status == ExamAccessStatus.loading
+                            ? null
+                            : () => context.read<ExamAccessCubit>().resolve(
+                                _controller.text,
+                              ),
                       ),
                     ),
                   ],

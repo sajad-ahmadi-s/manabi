@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_back_button.dart';
-import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
 import '../data/local_descriptive_repository.dart';
@@ -60,11 +60,15 @@ final class _DescriptiveParticipationPageState
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
+    final theme = UiTheme.of(context);
     return Scaffold(
+      backgroundColor: theme.colors.cream0,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         leading: const AppBackButton(),
-        title: Text(widget.title ?? text.descriptiveExam),
+        backgroundColor: theme.colors.cream0,
+        surfaceTintColor: const Color(0x00000000),
+        title: UiText.h2(widget.title ?? text.descriptiveExam),
         actions: [
           _TimeBadge(label: text.demoTimer),
           const SizedBox(width: 16),
@@ -76,12 +80,9 @@ final class _DescriptiveParticipationPageState
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              Text(
-                text.descriptiveTitle,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
+              UiText.h1(text.descriptiveTitle),
               const SizedBox(height: 8),
-              Text(text.descriptiveDescription),
+              UiText.body(text.descriptiveDescription),
               const SizedBox(height: 24),
               const _BookletCard(),
               const SizedBox(height: 24),
@@ -91,9 +92,9 @@ final class _DescriptiveParticipationPageState
                 onRemovePage: _removePage,
               ),
               const SizedBox(height: 24),
-              AppAction(
+              UiAction.primary(
                 label: text.submitDescriptiveAnswers,
-                icon: Icons.check_rounded,
+                leadingIcon: UiIconKind.check,
                 onPressed: _answerPages.isEmpty || _submitted ? null : _submit,
               ),
             ],
