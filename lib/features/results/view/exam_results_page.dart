@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
@@ -143,11 +144,15 @@ final class _ResultsScaffold extends StatelessWidget {
         studentResult?.examTitle ??
         examTitle ??
         '';
+    final theme = UiTheme.of(context);
     return Scaffold(
+      backgroundColor: theme.colors.cream0,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         leading: const AppBackButton(),
-        title: Text(text.results),
+        backgroundColor: theme.colors.cream0,
+        surfaceTintColor: const Color(0x00000000),
+        title: UiText.h2(text.results),
       ),
       body: Center(
         child: ConstrainedBox(
@@ -186,9 +191,9 @@ final class _ResultsScaffold extends StatelessWidget {
                 _RankCard(result: result),
               ],
               const SizedBox(height: 24),
-              AppAction(
+              UiAction.primary(
                 label: text.backToDashboard,
-                icon: Icons.dashboard_outlined,
+                leadingIcon: UiIconKind.home,
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ],
@@ -204,12 +209,15 @@ final class _ResultsLoadingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    backgroundColor: UiTheme.of(context).colors.cream0,
     appBar: AppBar(
       automaticallyImplyLeading: false,
       leading: const AppBackButton(),
-      title: Text(AppLocalizations.of(context)!.results),
+      backgroundColor: UiTheme.of(context).colors.cream0,
+      surfaceTintColor: const Color(0x00000000),
+      title: UiText.h2(AppLocalizations.of(context)!.results),
     ),
-    body: const Center(child: CircularProgressIndicator()),
+    body: const Center(child: UiProgressRing(value: 0, size: 48)),
   );
 }
 
@@ -221,10 +229,13 @@ final class _ResultsErrorPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    backgroundColor: UiTheme.of(context).colors.cream0,
     appBar: AppBar(
       automaticallyImplyLeading: false,
       leading: const AppBackButton(),
-      title: Text(AppLocalizations.of(context)!.results),
+      backgroundColor: UiTheme.of(context).colors.cream0,
+      surfaceTintColor: const Color(0x00000000),
+      title: UiText.h2(AppLocalizations.of(context)!.results),
     ),
     body: Center(
       child: Padding(
@@ -232,10 +243,11 @@ final class _ResultsErrorPage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(message, textAlign: TextAlign.center),
+            UiText.body(message, textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            AppAction(
+            UiAction.primary(
               label: AppLocalizations.of(context)!.retry,
+              leadingIcon: UiIconKind.refresh,
               onPressed: onRetry,
             ),
           ],
