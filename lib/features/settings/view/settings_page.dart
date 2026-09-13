@@ -5,6 +5,7 @@ import 'package:ui_kit/ui_kit.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_back_button.dart';
 import '../../../app/widgets/app_color_scheme_preview.dart';
+import '../../../app/widgets/app_modal.dart';
 import '../cubit/settings_cubit.dart';
 import '../models/app_color_scheme.dart';
 import '../models/app_locale.dart';
@@ -59,6 +60,71 @@ final class SettingsPage extends StatelessWidget {
   }
 }
 
+final class _BottomSheetSelect extends StatelessWidget {
+  const _BottomSheetSelect({
+    required this.label,
+    required this.value,
+    required this.options,
+    required this.onChanged,
+  });
+
+  final String label;
+  final String value;
+  final List<UiSelectOption> options;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = options.firstWhere(
+      (option) => option.value == value,
+      orElse: () => UiSelectOption(value: value, label: value),
+    );
+
+    return UiSelectEntry(
+      label: label,
+      value: selected.label,
+      onPressed: () async {
+        final selectedValue = await showAppBottomSheet<String>(
+          context: context,
+          builder: (sheetContext) => UiBottomSheet(
+            title: label,
+            onClose: () => Navigator.of(sheetContext).pop(),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: options.map((option) {
+                  final isSelected = option.value == value;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: UiPressable(
+                      onTap: () => Navigator.of(sheetContext).pop(option.value),
+                      semanticLabel: option.label,
+                      child: UiListItem(
+                        title: option.label,
+                        leading: option.leading,
+                        trailing: isSelected
+                            ? UiIcon(
+                                kind: UiIconKind.check,
+                                size: 18,
+                                color: UiTheme.of(context).colors.sage0,
+                              )
+                            : null,
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+        );
+        if (selectedValue != null && selectedValue != value) {
+          onChanged(selectedValue);
+        }
+      },
+    );
+  }
+}
+
 final class _ColorSchemeSelector extends StatelessWidget {
   const _ColorSchemeSelector();
 
@@ -68,7 +134,7 @@ final class _ColorSchemeSelector extends StatelessWidget {
     return BlocBuilder<SettingsCubit, SettingsState>(
       buildWhen: (previous, current) =>
           previous.colorScheme != current.colorScheme,
-      builder: (context, state) => UiSelect(
+      builder: (context, state) => _BottomSheetSelect(
         label: text.colorScheme,
         value: state.colorScheme.name,
         options: [
@@ -181,7 +247,7 @@ final class _LocaleSelector extends StatelessWidget {
     final text = AppLocalizations.of(context)!;
     return BlocBuilder<SettingsCubit, SettingsState>(
       buildWhen: (previous, current) => previous.locale != current.locale,
-      builder: (context, state) => UiSelect(
+      builder: (context, state) => _BottomSheetSelect(
         label: text.language,
         value: state.locale.name,
         options: [

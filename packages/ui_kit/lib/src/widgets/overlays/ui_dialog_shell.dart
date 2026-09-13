@@ -227,7 +227,7 @@ final class _UiDialogActions extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
         child: Align(
-          alignment: Alignment.centerRight,
+          alignment: AlignmentDirectional.centerEnd,
           child: Wrap(
             alignment: WrapAlignment.end,
             spacing: 10,

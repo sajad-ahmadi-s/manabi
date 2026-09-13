@@ -58,12 +58,14 @@ final class _ComponentsSectionState extends State<ComponentsSection> {
   @override
   Widget build(BuildContext context) {
     final theme = ElvaTheme.of(context);
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return ReferenceSection(
       number: '04',
-      title: 'Components',
-      lead:
-          'The full library. Every element re-tints with the active theme — try a dark one.',
+      title: isRtl ? 'مؤلفه‌ها' : 'Components',
+      lead: isRtl
+          ? 'کتابخانه کامل مؤلفه‌ها؛ هر بخش با تم فعال هماهنگ می‌شود.'
+          : 'The full library. Every element re-tints with the active theme — try a dark one.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -218,8 +220,10 @@ final class _ActionsComponents extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+
     return ReferenceSubsection(
-      label: 'Actions',
+      label: isRtl ? 'کنش‌ها' : 'Actions',
       child: ReferenceGrid(
         minItemWidth: 340,
         equalHeightsPerRow: true,
@@ -313,13 +317,22 @@ final class _ActionsComponents extends StatelessWidget {
             ),
           ),
           ReferenceDemoTile(
-            label: 'Segmented',
+            label: isRtl ? 'انتخاب چندبخشی' : 'Segmented',
             child: ElvaSegmentedChoice(
               value: segmentValue,
-              options: const <ElvaSegmentedChoiceOption>[
-                ElvaSegmentedChoiceOption(value: 'day', label: 'Day'),
-                ElvaSegmentedChoiceOption(value: 'week', label: 'Week'),
-                ElvaSegmentedChoiceOption(value: 'month', label: 'Month'),
+              options: <ElvaSegmentedChoiceOption>[
+                ElvaSegmentedChoiceOption(
+                  value: 'day',
+                  label: isRtl ? 'روز' : 'Day',
+                ),
+                ElvaSegmentedChoiceOption(
+                  value: 'week',
+                  label: isRtl ? 'هفته' : 'Week',
+                ),
+                ElvaSegmentedChoiceOption(
+                  value: 'month',
+                  label: isRtl ? 'ماه' : 'Month',
+                ),
               ],
               onChanged: onSegmentChanged,
             ),

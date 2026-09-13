@@ -10,10 +10,7 @@ void main() {
     expect(const UiRadio(selected: false), isA<StatelessWidget>());
     expect(const UiToggle(value: false), isA<StatelessWidget>());
     expect(
-      const UiSegmentedChoice(
-        options: <UiSegmentedChoiceOption>[],
-        value: '',
-      ),
+      const UiSegmentedChoice(options: <UiSegmentedChoiceOption>[], value: ''),
       isA<StatelessWidget>(),
     );
   });
@@ -132,12 +129,12 @@ void main() {
     await _pumpUiChoice(tester, const UiToggle(value: true));
 
     expect(_animatedDecoration(tester).color, _theme.colors.ai3);
-    expect(_toggleAlignment(tester), Alignment.centerRight);
+    expect(_toggleAlignment(tester), AlignmentDirectional.centerEnd);
 
     await _pumpUiChoice(tester, const UiToggle(value: false));
 
     expect(_animatedDecoration(tester).color, _theme.colors.creamShadow);
-    expect(_toggleAlignment(tester), Alignment.centerLeft);
+    expect(_toggleAlignment(tester), AlignmentDirectional.centerStart);
   });
 
   testWidgets('toggle calls onChanged with the next value', (tester) async {
@@ -193,6 +190,7 @@ void main() {
 
     expect(find.text('Day'), findsOneWidget);
     expect(find.text('Week'), findsOneWidget);
+    expect(tester.getSize(find.byType(UiSegmentedChoice)).height, 44);
   });
 
   testWidgets('segmented choice highlights selected option', (tester) async {

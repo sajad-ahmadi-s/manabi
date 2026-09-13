@@ -18,10 +18,7 @@ final class UiTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    assert(
-      columnLabels.isNotEmpty,
-      'UiTable requires at least one column.',
-    );
+    assert(columnLabels.isNotEmpty, 'UiTable requires at least one column.');
     assert(
       columnFlexes == null || columnFlexes!.length == columnLabels.length,
       'columnFlexes must match columnLabels length.',
@@ -87,6 +84,7 @@ final class _UiTableHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = UiTheme.of(context);
+    final textDirection = Directionality.of(context);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -101,12 +99,17 @@ final class _UiTableHeader extends StatelessWidget {
               Expanded(
                 flex: columnFlexes?[index] ?? 1,
                 child: Align(
-                  alignment: columnAlignments?[index] ?? Alignment.centerLeft,
+                  alignment:
+                      columnAlignments?[index] ??
+                      AlignmentDirectional.centerStart,
                   child: Text(
                     columnLabels[index],
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    textAlign: _textAlignForAlignment(columnAlignments?[index]),
+                    textAlign: _textAlignForAlignment(
+                      columnAlignments?[index],
+                      textDirection,
+                    ),
                     style: TextStyle(
                       color: theme.colors.ink3,
                       fontSize: 10,
@@ -157,7 +160,9 @@ final class _UiTableBodyRow extends StatelessWidget {
                 Expanded(
                   flex: columnFlexes?[index] ?? 1,
                   child: Align(
-                    alignment: columnAlignments?[index] ?? Alignment.centerLeft,
+                    alignment:
+                        columnAlignments?[index] ??
+                        AlignmentDirectional.centerStart,
                     child: cells[index],
                   ),
                 ),
@@ -169,8 +174,13 @@ final class _UiTableBodyRow extends StatelessWidget {
   }
 }
 
-TextAlign _textAlignForAlignment(AlignmentGeometry? alignment) {
-  return switch (alignment) {
+TextAlign _textAlignForAlignment(
+  AlignmentGeometry? alignment,
+  TextDirection textDirection,
+) {
+  return switch ((alignment ?? AlignmentDirectional.centerStart).resolve(
+    textDirection,
+  )) {
     Alignment.bottomRight ||
     Alignment.centerRight ||
     Alignment.topRight => TextAlign.right,

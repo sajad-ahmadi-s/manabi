@@ -12,6 +12,7 @@ final class ReferenceHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = ElvaTheme.of(context);
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return Padding(
       padding: const EdgeInsets.only(top: 54, bottom: 30),
@@ -23,7 +24,9 @@ final class ReferenceHero extends StatelessWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 780),
             child: Text(
-              'Every token, component, icon and theme that builds the FrontDesk product. Switch any theme above and watch the whole sheet re-tint; that is the live theming engine your build inherits.',
+              isRtl
+                  ? 'همه توکن‌ها، مؤلفه‌ها، آیکون‌ها و تم‌هایی که این کیت رابط کاربری را می‌سازند. تم را تغییر دهید و رنگ‌بندی زنده را در تمام صفحه ببینید.'
+                  : 'Every token, component, icon and theme that builds the FrontDesk product. Switch any theme above and watch the whole sheet re-tint; that is the live theming engine your build inherits.',
               style: TextStyle(
                 color: theme.colors.ink2,
                 fontSize: 17,
@@ -61,6 +64,7 @@ final class ReferenceHeroTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = ElvaTheme.of(context);
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -70,7 +74,9 @@ final class ReferenceHeroTitle extends StatelessWidget {
         );
         final style = TextStyle(
           color: theme.colors.ink0,
-          fontFamily: ElvaTypography.interTightFontFamily,
+          fontFamily: isRtl
+              ? ElvaTypography.rtlFontFamily
+              : ElvaTypography.interTightFontFamily,
           package: ElvaTypography.fontPackage,
           fontSize: fontSize,
           fontWeight: FontWeight.w700,
@@ -82,17 +88,19 @@ final class ReferenceHeroTitle extends StatelessWidget {
           TextSpan(
             style: style,
             children: <InlineSpan>[
-              const TextSpan(text: 'The '),
+              TextSpan(text: isRtl ? 'کیت رابط کاربری ' : 'The '),
               WidgetSpan(
                 alignment: PlaceholderAlignment.baseline,
                 baseline: TextBaseline.alphabetic,
-                child: ElvaSpectrumText('Apple', style: style),
+                child: ElvaSpectrumText(isRtl ? 'اپل' : 'Apple', style: style),
               ),
-              const TextSpan(text: ' Era UI Kit.'),
+              TextSpan(text: isRtl ? ' عصر اپل' : ' Era UI Kit.'),
             ],
           ),
           textScaler: MediaQuery.textScalerOf(context),
-          semanticsLabel: 'The Apple Era UI Kit.',
+          semanticsLabel: isRtl
+              ? 'کیت رابط کاربری عصر اپل'
+              : 'The Apple Era UI Kit.',
         );
       },
     );

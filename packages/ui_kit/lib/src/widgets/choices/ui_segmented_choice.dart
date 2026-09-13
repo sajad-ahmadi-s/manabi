@@ -16,12 +16,14 @@ final class UiSegmentedChoice extends StatelessWidget {
     super.key,
     this.onChanged,
     this.enabled = true,
-  });
+    this.height = 44,
+  }) : assert(height > 0, 'height must be greater than zero.');
 
   final List<UiSegmentedChoiceOption> options;
   final String value;
   final ValueChanged<String>? onChanged;
   final bool enabled;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
@@ -42,19 +44,22 @@ final class UiSegmentedChoice extends StatelessWidget {
       );
     }
 
-    return Semantics(
-      enabled: enabled && onChanged != null,
-      child: Opacity(
-        opacity: enabled ? 1 : 0.4,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: theme.colors.cream0,
-            borderRadius: BorderRadius.circular(theme.radius.pill),
-            border: Border.all(color: theme.colors.cream2),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(theme.spacing.sp1),
-            child: Row(children: children),
+    return SizedBox(
+      height: height,
+      child: Semantics(
+        enabled: enabled && onChanged != null,
+        child: Opacity(
+          opacity: enabled ? 1 : 0.4,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: theme.colors.cream0,
+              borderRadius: BorderRadius.circular(theme.radius.pill),
+              border: Border.all(color: theme.colors.cream2),
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(theme.spacing.sp1),
+              child: Row(children: children),
+            ),
           ),
         ),
       ),

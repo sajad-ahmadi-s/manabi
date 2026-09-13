@@ -17,7 +17,9 @@ final class ReferenceFooter extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.only(top: 22),
           child: Text(
-            'UI Kit Design System - Flutter reference showcase',
+            Directionality.of(context) == TextDirection.rtl
+                ? 'سیستم طراحی کیت رابط کاربری - نمونه Flutter'
+                : 'UI Kit Design System - Flutter reference showcase',
             textAlign: TextAlign.center,
             style: TextStyle(color: theme.colors.ink3, fontSize: 13),
           ),

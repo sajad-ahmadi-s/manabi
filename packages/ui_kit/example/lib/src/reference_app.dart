@@ -25,6 +25,7 @@ final class ElvaDesignKitReferenceApp extends StatefulWidget {
 final class _ElvaDesignKitReferenceAppState
     extends State<ElvaDesignKitReferenceApp> {
   ReferenceThemeMode _mode = ReferenceThemeMode.paper;
+  bool _isRtl = false;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +44,21 @@ final class _ElvaDesignKitReferenceAppState
       ),
       home: ElvaTheme(
         data: themeData,
-        child: ReferenceDesignKitPage(mode: _mode, onModeChanged: _setMode),
+        child: Directionality(
+          textDirection: _isRtl ? TextDirection.rtl : TextDirection.ltr,
+          child: DefaultTextStyle.merge(
+            style: TextStyle(
+              fontFamily: _isRtl ? 'Vazirmatn' : null,
+              package: _isRtl ? 'ui_kit' : null,
+            ),
+            child: ReferenceDesignKitPage(
+              mode: _mode,
+              isRtl: _isRtl,
+              onModeChanged: _setMode,
+              onDirectionChanged: _setDirection,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -53,17 +68,27 @@ final class _ElvaDesignKitReferenceAppState
       _mode = mode;
     });
   }
+
+  void _setDirection(bool isRtl) {
+    setState(() {
+      _isRtl = isRtl;
+    });
+  }
 }
 
 final class ReferenceDesignKitPage extends StatelessWidget {
   const ReferenceDesignKitPage({
     required this.mode,
+    required this.isRtl,
     required this.onModeChanged,
+    required this.onDirectionChanged,
     super.key,
   });
 
   final ReferenceThemeMode mode;
+  final bool isRtl;
   final ValueChanged<ReferenceThemeMode> onModeChanged;
+  final ValueChanged<bool> onDirectionChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +102,12 @@ final class ReferenceDesignKitPage extends StatelessWidget {
           bottom: false,
           child: Column(
             children: <Widget>[
-              ReferenceTopBar(mode: mode, onModeChanged: onModeChanged),
+              ReferenceTopBar(
+                mode: mode,
+                isRtl: isRtl,
+                onModeChanged: onModeChanged,
+                onDirectionChanged: onDirectionChanged,
+              ),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.only(bottom: 90),

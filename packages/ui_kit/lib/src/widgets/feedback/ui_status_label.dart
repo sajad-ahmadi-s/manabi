@@ -3,15 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../theme/ui_theme.dart';
 import '../../theme/ui_theme_data.dart';
 
-enum UiStatusLabelTone {
-  neutral,
-  success,
-  gold,
-  warning,
-  danger,
-  info,
-  ai,
-}
+enum UiStatusLabelTone { neutral, success, gold, warning, danger, info, ai }
 
 final class UiStatusLabel extends StatelessWidget {
   const UiStatusLabel({
@@ -19,7 +11,7 @@ final class UiStatusLabel extends StatelessWidget {
     super.key,
     this.tone = UiStatusLabelTone.neutral,
     this.showDot = false,
-    this.alignment = Alignment.centerLeft,
+    this.alignment = AlignmentDirectional.centerStart,
   });
 
   final String label;
@@ -45,8 +37,7 @@ final class UiStatusLabel extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              if (showDot)
-                _UiStatusLabelDot(color: style.foregroundColor),
+              if (showDot) _UiStatusLabelDot(color: style.foregroundColor),
               if (showDot) const SizedBox(width: 6),
               Text(
                 label,
@@ -91,10 +82,7 @@ final class _UiStatusLabelStyle {
     required this.foregroundColor,
   });
 
-  factory _UiStatusLabelStyle.from(
-    UiThemeData theme,
-    UiStatusLabelTone tone,
-  ) {
+  factory _UiStatusLabelStyle.from(UiThemeData theme, UiStatusLabelTone tone) {
     final colors = theme.colors;
 
     return switch (tone) {

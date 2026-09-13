@@ -24,12 +24,13 @@ final class UiPagination extends StatelessWidget {
     final selectedPage = currentPage.clamp(1, totalPages).toInt();
     final canGoBack = onPageChanged != null && selectedPage > 1;
     final canGoForward = onPageChanged != null && selectedPage < totalPages;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         _UiPaginationIconButton(
-          icon: UiIconKind.left,
+          icon: isRtl ? UiIconKind.right : UiIconKind.left,
           semanticLabel: 'Previous page',
           onPressed: canGoBack ? () => onPageChanged!(selectedPage - 1) : null,
         ),
@@ -46,7 +47,7 @@ final class UiPagination extends StatelessWidget {
         ],
         SizedBox(width: theme.spacing.sp2),
         _UiPaginationIconButton(
-          icon: UiIconKind.right,
+          icon: isRtl ? UiIconKind.left : UiIconKind.right,
           semanticLabel: 'Next page',
           onPressed: canGoForward
               ? () => onPageChanged!(selectedPage + 1)

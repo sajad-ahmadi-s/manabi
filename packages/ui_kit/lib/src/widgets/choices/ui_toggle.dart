@@ -68,7 +68,9 @@ final class _UiToggleContent extends StatelessWidget {
           child: AnimatedAlign(
             duration: theme.motion.fast,
             curve: theme.motion.easeOut,
-            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+            alignment: value
+                ? AlignmentDirectional.centerEnd
+                : AlignmentDirectional.centerStart,
             child: DecoratedBox(
               decoration: const BoxDecoration(
                 color: Color(0xFFFFFFFF),

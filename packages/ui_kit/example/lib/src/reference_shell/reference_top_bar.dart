@@ -7,16 +7,21 @@ import 'reference_theme_picker.dart';
 final class ReferenceTopBar extends StatelessWidget {
   const ReferenceTopBar({
     required this.mode,
+    required this.isRtl,
     required this.onModeChanged,
+    required this.onDirectionChanged,
     super.key,
   });
 
   final ReferenceThemeMode mode;
+  final bool isRtl;
   final ValueChanged<ReferenceThemeMode> onModeChanged;
+  final ValueChanged<bool> onDirectionChanged;
 
   @override
   Widget build(BuildContext context) {
     final theme = ElvaTheme.of(context);
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -36,6 +41,11 @@ final class ReferenceTopBar extends StatelessWidget {
                     mode: mode,
                     onModeChanged: onModeChanged,
                   ),
+                  SizedBox(height: theme.spacing.sp3),
+                  _ReferenceDirectionToggle(
+                    isRtl: isRtl,
+                    onChanged: onDirectionChanged,
+                  ),
                 ],
               );
             }
@@ -46,12 +56,17 @@ final class ReferenceTopBar extends StatelessWidget {
                 SizedBox(width: theme.spacing.sp5),
                 Expanded(
                   child: Align(
-                    alignment: Alignment.centerRight,
+                    alignment: AlignmentDirectional.centerEnd,
                     child: ReferenceThemePicker(
                       mode: mode,
                       onModeChanged: onModeChanged,
                     ),
                   ),
+                ),
+                SizedBox(width: theme.spacing.sp4),
+                _ReferenceDirectionToggle(
+                  isRtl: isRtl,
+                  onChanged: onDirectionChanged,
                 ),
               ],
             );
@@ -62,12 +77,32 @@ final class ReferenceTopBar extends StatelessWidget {
   }
 }
 
+final class _ReferenceDirectionToggle extends StatelessWidget {
+  const _ReferenceDirectionToggle({
+    required this.isRtl,
+    required this.onChanged,
+  });
+
+  final bool isRtl;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return UiToggle(
+      value: isRtl,
+      label: isRtl ? 'راست‌به‌چپ' : 'چپ‌به‌راست',
+      onChanged: onChanged,
+    );
+  }
+}
+
 final class ReferenceBrandLockup extends StatelessWidget {
   const ReferenceBrandLockup({super.key});
 
   @override
   Widget build(BuildContext context) {
     final theme = ElvaTheme.of(context);
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -75,10 +110,14 @@ final class ReferenceBrandLockup extends StatelessWidget {
         ElvaIcon(kind: ElvaIconKind.sparkle, size: 28),
         SizedBox(width: theme.spacing.sp3),
         Text(
-          'UI Kit',
+          Directionality.of(context) == TextDirection.rtl
+              ? 'کیت رابط کاربری'
+              : 'UI Kit',
           style: TextStyle(
             color: theme.colors.ink0,
-            fontFamily: ElvaTypography.interTightFontFamily,
+            fontFamily: isRtl
+                ? ElvaTypography.rtlFontFamily
+                : ElvaTypography.interTightFontFamily,
             package: ElvaTypography.fontPackage,
             fontSize: 17,
             fontWeight: FontWeight.w600,
@@ -94,7 +133,9 @@ final class ReferenceBrandLockup extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 9),
             child: Text(
-              'DESIGN KIT',
+              Directionality.of(context) == TextDirection.rtl
+                  ? 'راهنمای طراحی'
+                  : 'DESIGN KIT',
               style: TextStyle(
                 color: theme.colors.ink3,
                 fontSize: 10,

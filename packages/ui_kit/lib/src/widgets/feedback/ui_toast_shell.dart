@@ -41,7 +41,7 @@ final class UiToastShell extends StatelessWidget {
           boxShadow: theme.elevation.shadow3,
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 13, 18, 13),
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 13, 18, 13),
           child: Row(
             mainAxisSize: MainAxisSize.max,
             children: <Widget>[
@@ -187,15 +187,9 @@ final class _UiToastShellCloseButton extends StatelessWidget {
 }
 
 final class _UiToastShellStyle {
-  const _UiToastShellStyle({
-    required this.foregroundColor,
-    required this.icon,
-  });
+  const _UiToastShellStyle({required this.foregroundColor, required this.icon});
 
-  factory _UiToastShellStyle.from(
-    UiThemeData theme,
-    UiFeedbackTone tone,
-  ) {
+  factory _UiToastShellStyle.from(UiThemeData theme, UiFeedbackTone tone) {
     final colors = theme.colors;
 
     return switch (tone) {

@@ -1,5 +1,5 @@
 import 'package:flutter/animation.dart' show Cubic;
-import 'package:flutter/painting.dart' show BoxShadow, Color;
+import 'package:flutter/painting.dart' show BoxShadow, Color, HSLColor;
 
 import '../tokens/ui_colors.dart';
 import '../tokens/ui_elevation.dart';
@@ -25,22 +25,20 @@ final class UiThemeData {
 
   const UiThemeData.sage() : this._(const UiThemeColors.sage());
 
-  const UiThemeData.lavender()
-    : this._(const UiThemeColors.lavender());
+  const UiThemeData.lavender() : this._(const UiThemeColors.lavender());
 
   const UiThemeData.rose() : this._(const UiThemeColors.rose());
 
-  const UiThemeData.porcelain()
-    : this._(const UiThemeColors.porcelain());
+  const UiThemeData.porcelain() : this._(const UiThemeColors.porcelain());
 
-  const UiThemeData.midnight()
-    : this._(const UiThemeColors.midnight());
+  const UiThemeData.midnight() : this._(const UiThemeColors.midnight());
 
-  const UiThemeData.charcoal()
-    : this._(const UiThemeColors.charcoal());
+  const UiThemeData.charcoal() : this._(const UiThemeColors.charcoal());
 
-  const UiThemeData.obsidian()
-    : this._(const UiThemeColors.obsidian());
+  const UiThemeData.obsidian() : this._(const UiThemeColors.obsidian());
+
+  factory UiThemeData.darkFrom({required Color accentColor}) =>
+      UiThemeData._(UiThemeColors.darkFrom(accentColor: accentColor));
 
   const UiThemeData._(this.colors)
     : typography = const UiThemeTypography.paper(),
@@ -338,6 +336,56 @@ final class UiThemeColors {
         ai5: const Color(0xFF3FD0B8),
         aiTint: const Color.fromRGBO(176, 108, 255, 0.2),
       );
+
+  factory UiThemeColors.darkFrom({required Color accentColor}) {
+    final accent = _tone(accentColor, lightness: 0.68, saturation: 0.72);
+    final accentStrong = _tone(accentColor, lightness: 0.78, saturation: 0.76);
+    final accentMuted = _tone(accentColor, lightness: 0.55, saturation: 0.62);
+    final background = Color.lerp(const Color(0xFF0D1016), accentColor, 0.06)!;
+    final surface = Color.lerp(const Color(0xFF171B24), accentColor, 0.1)!;
+
+    return UiThemeColors._(
+      cream0: background,
+      cream1: surface,
+      cream2: const Color.fromRGBO(255, 255, 255, 0.11),
+      creamShadow: const Color.fromRGBO(0, 0, 0, 0.55),
+      surfaceMute: Color.lerp(surface, const Color(0xFFFFFFFF), 0.08)!,
+      sage0: accent,
+      sage1: accentMuted,
+      sage2: const Color.fromRGBO(255, 255, 255, 0.42),
+      sage3: accent.withValues(alpha: 0.18),
+      ink0: const Color(0xFFF7F8FB),
+      ink1: const Color(0xFFE0E4EC),
+      ink2: const Color(0xFFB0B8C7),
+      ink3: const Color(0xFF8D96A7),
+      ink4: const Color(0xFF697386),
+      success: const Color(0xFF55C995),
+      successTint: const Color.fromRGBO(85, 201, 149, 0.2),
+      gold: const Color(0xFFE7B957),
+      goldTint: const Color.fromRGBO(231, 185, 87, 0.22),
+      terracotta: const Color(0xFFFF8068),
+      terracottaTint: const Color.fromRGBO(255, 128, 104, 0.2),
+      info: accentStrong,
+      infoTint: accentStrong.withValues(alpha: 0.2),
+      ai3: accent,
+      ai4: accentStrong,
+      ai5: _tone(accentColor, lightness: 0.72, saturation: 0.58),
+      aiTint: accent.withValues(alpha: 0.2),
+      glowStrength: 0.32,
+    );
+  }
+
+  static Color _tone(
+    Color color, {
+    required double lightness,
+    required double saturation,
+  }) {
+    final hsl = HSLColor.fromColor(color);
+    return hsl
+        .withSaturation(saturation.clamp(0, 1))
+        .withLightness(lightness.clamp(0, 1))
+        .toColor();
+  }
 
   const UiThemeColors._({
     required this.cream0,

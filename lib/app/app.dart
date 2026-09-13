@@ -16,6 +16,7 @@ import '../features/dashboard/view/dashboard_page.dart';
 import 'app_dependencies.dart';
 import 'l10n/app_localizations.dart';
 import 'theme/app_theme.dart';
+import 'theme/tokens/app_color_tokens.dart';
 
 final class AzmoonSazApp extends StatelessWidget {
   const AzmoonSazApp({super.key, this.authenticationCubit, this.dependencies});
@@ -102,14 +103,14 @@ UiThemeData _uiThemeFor(AppColorScheme scheme, AppThemeMode mode) {
           Brightness.dark,
   };
   if (isDark) {
-    return switch (scheme) {
-      AppColorScheme.lavender ||
-      AppColorScheme.rose => const UiThemeData.obsidian(),
-      AppColorScheme.sand ||
-      AppColorScheme.sage => const UiThemeData.charcoal(),
-      _ => const UiThemeData.midnight(),
-    };
+    return UiThemeData.darkFrom(
+      accentColor: AppColorTokens.resolve(scheme).seed,
+    );
   }
+  return _uiLightThemeFor(scheme);
+}
+
+UiThemeData _uiLightThemeFor(AppColorScheme scheme) {
   return switch (scheme) {
     AppColorScheme.paper => const UiThemeData.paper(),
     AppColorScheme.sand => const UiThemeData.sand(),

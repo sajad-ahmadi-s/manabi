@@ -122,7 +122,7 @@ final class _UiSearchFieldState extends State<UiSearchField> {
             ),
             decoration: azmoonSazFormInputDecoration(
               theme: theme,
-              contentPadding: EdgeInsets.fromLTRB(
+              contentPadding: EdgeInsetsDirectional.fromSTEB(
                 40,
                 11,
                 hasTrailingContent ? trailingInset : 16,
@@ -132,22 +132,22 @@ final class _UiSearchFieldState extends State<UiSearchField> {
               hasError: false,
             ),
           ),
-          Positioned(
-            left: 14,
+          PositionedDirectional(
+            start: 14,
             top: 0,
             bottom: 0,
             child: Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: leadingContent,
             ),
           ),
           if (hasTrailingContent)
-            Positioned(
-              right: 12,
+            PositionedDirectional(
+              end: 12,
               top: 0,
               bottom: 0,
               child: Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: trailingContent,
               ),
             ),

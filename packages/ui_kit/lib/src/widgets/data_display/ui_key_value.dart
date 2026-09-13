@@ -60,7 +60,7 @@ final class UiKeyValue extends StatelessWidget {
             SizedBox(width: theme.spacing.sp4),
             Expanded(
               child: Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: Text(
                   value,
                   maxLines: 2,
@@ -115,10 +115,7 @@ final class UiKeyValueList extends StatelessWidget {
 }
 
 final class _UiKeyValueListRow extends StatelessWidget {
-  const _UiKeyValueListRow({
-    required this.row,
-    required this.hasDivider,
-  });
+  const _UiKeyValueListRow({required this.row, required this.hasDivider});
 
   final UiKeyValueRow row;
   final bool hasDivider;
@@ -155,7 +152,7 @@ final class _UiKeyValueListRow extends StatelessWidget {
             SizedBox(width: theme.spacing.sp4),
             Expanded(
               child: Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: Text(
                   row.value,
                   maxLines: 1,

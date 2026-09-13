@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../theme/ui_theme.dart';
+import '../../tokens/ui_typography.dart';
 import '../icons/ui_icon.dart';
 import '../icons/ui_icon_kind.dart';
 import 'ui_form_field_frame.dart';
@@ -42,10 +43,7 @@ final class UiSelectEntry extends StatelessWidget {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: isInteractive ? onPressed : null,
-            child: _UiSelectEntryTrigger(
-              value: value,
-              hasError: error != null,
-            ),
+            child: _UiSelectEntryTrigger(value: value, hasError: error != null),
           ),
         ),
       ),
@@ -54,10 +52,7 @@ final class UiSelectEntry extends StatelessWidget {
 }
 
 final class _UiSelectEntryTrigger extends StatelessWidget {
-  const _UiSelectEntryTrigger({
-    required this.value,
-    required this.hasError,
-  });
+  const _UiSelectEntryTrigger({required this.value, required this.hasError});
 
   final String value;
   final bool hasError;
@@ -65,6 +60,7 @@ final class _UiSelectEntryTrigger extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = UiTheme.of(context);
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     final border = azmoonSazFormInputBorder(
       theme: theme,
       color: hasError ? theme.colors.terracotta : theme.colors.cream2,
@@ -79,7 +75,7 @@ final class _UiSelectEntryTrigger extends StatelessWidget {
           border: Border.fromBorderSide(border.borderSide),
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 11, 14, 11),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 11, 14, 11),
           child: Row(
             children: <Widget>[
               Expanded(
@@ -87,15 +83,18 @@ final class _UiSelectEntryTrigger extends StatelessWidget {
                   value,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: theme.colors.ink1, fontSize: 14),
+                  style: TextStyle(
+                    color: theme.colors.ink1,
+                    fontFamily: isRtl
+                        ? UiTypography.rtlFontFamily
+                        : UiTypography.interTightFontFamily,
+                    package: UiTypography.fontPackage,
+                    fontSize: 14,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
-              UiIcon(
-                kind: UiIconKind.down,
-                size: 16,
-                color: theme.colors.ink3,
-              ),
+              UiIcon(kind: UiIconKind.down, size: 16, color: theme.colors.ink3),
             ],
           ),
         ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart'
 import 'package:flutter/widgets.dart';
 
 import '../../theme/ui_theme.dart';
+import '../../tokens/ui_typography.dart';
 import '../icons/ui_icon.dart';
 import '../icons/ui_icon_kind.dart';
 import 'ui_select_entry.dart';
@@ -75,6 +76,7 @@ final class UiSelect extends StatelessWidget {
     }
 
     final theme = UiTheme.of(anchorContext);
+    final isRtl = Directionality.of(anchorContext) == TextDirection.rtl;
     final anchorRect = Rect.fromPoints(
       anchorRenderObject.localToGlobal(
         Offset.zero,
@@ -119,7 +121,14 @@ final class UiSelect extends StatelessWidget {
               Expanded(
                 child: Text(
                   option.label,
-                  style: TextStyle(color: theme.colors.ink1, fontSize: 13.5),
+                  style: TextStyle(
+                    color: theme.colors.ink1,
+                    fontFamily: isRtl
+                        ? UiTypography.rtlFontFamily
+                        : UiTypography.interTightFontFamily,
+                    package: UiTypography.fontPackage,
+                    fontSize: 13.5,
+                  ),
                 ),
               ),
               if (isSelected)

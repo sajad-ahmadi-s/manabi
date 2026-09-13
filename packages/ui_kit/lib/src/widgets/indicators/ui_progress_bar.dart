@@ -21,6 +21,8 @@ final class UiProgressBar extends StatelessWidget {
     final theme = UiTheme.of(context);
     final effectiveValue = value.clamp(0, 1).toDouble();
     final radius = BorderRadius.circular(height / 2);
+    final textDirection = Directionality.of(context);
+    final isRtl = textDirection == TextDirection.rtl;
 
     return SizedBox(
       width: width,
@@ -30,7 +32,7 @@ final class UiProgressBar extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(color: theme.colors.cream2),
           child: Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: FractionallySizedBox(
               widthFactor: effectiveValue,
               heightFactor: 1,
@@ -40,11 +42,17 @@ final class UiProgressBar extends StatelessWidget {
                   color: gradient ? null : theme.colors.sage0,
                   gradient: gradient
                       ? LinearGradient(
-                          colors: <Color>[
-                            theme.colors.ai3,
-                            theme.colors.ai4,
-                            theme.colors.ai5,
-                          ],
+                          colors: isRtl
+                              ? <Color>[
+                                  theme.colors.ai5,
+                                  theme.colors.ai4,
+                                  theme.colors.ai3,
+                                ]
+                              : <Color>[
+                                  theme.colors.ai3,
+                                  theme.colors.ai4,
+                                  theme.colors.ai5,
+                                ],
                         )
                       : null,
                 ),

@@ -21,7 +21,7 @@ final class UiTag extends StatelessWidget {
         border: Border.all(color: theme.colors.cream2),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 5, 8, 5),
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 5, 8, 5),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[

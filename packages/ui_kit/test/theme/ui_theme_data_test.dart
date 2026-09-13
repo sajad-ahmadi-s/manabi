@@ -56,6 +56,19 @@ void main() {
     expect(themes, hasLength(10));
   });
 
+  test(
+    'dark factory keeps the selected palette accent while changing surfaces',
+    () {
+      final light = UiThemeData.rose();
+      final dark = UiThemeData.darkFrom(accentColor: const Color(0xFFE0557F));
+
+      expect(dark.colors.cream0, isNot(light.colors.cream0));
+      expect(dark.colors.cream0.computeLuminance(), lessThan(0.1));
+      expect(dark.colors.sage0.computeLuminance(), greaterThan(0.2));
+      expect(dark.colors.sage0, isNot(UiColors.sage0));
+    },
+  );
+
   test('visual modes return extracted design token colors', () {
     const cases =
         <({String name, UiThemeData theme, _ExpectedThemeColors expected})>[

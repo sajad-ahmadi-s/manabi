@@ -10,6 +10,7 @@ import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_back_button.dart';
 import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_icon.dart';
+import '../../../app/widgets/app_modal.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
 import '../../exam_creation/data/local_file_storage_repository.dart';
 import '../../authentication/view/access_denied_page.dart';
@@ -326,7 +327,7 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
 
   Future<void> _confirmSubmit(BuildContext context) async {
     final text = AppLocalizations.of(context)!;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(text.submitAttempt),

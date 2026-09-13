@@ -221,6 +221,7 @@ final class _UiBottomSheetHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final closeAction = onClose;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -245,10 +246,13 @@ final class _UiBottomSheetHeader extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: theme.colors.ink0,
-                        fontFamily: UiTypography.interTightFontFamily,
+                        fontFamily: isRtl
+                            ? UiTypography.rtlFontFamily
+                            : UiTypography.interTightFontFamily,
                         package: UiTypography.fontPackage,
                         fontSize: theme.typography.lead,
                         fontWeight: FontWeight.w600,
+                        decoration: TextDecoration.none,
                         letterSpacing:
                             theme.typography.lead *
                             theme.typography.trackingTightEm,
