@@ -32,68 +32,68 @@ final class DashboardPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    return UiTheme(
-      data: const UiThemeData.paper(),
-      child: Scaffold(
-        backgroundColor: const Color(0xFFF8F8F5),
-        appBar: AppBar(
-          title: Text(text.dashboard),
-          actions: [
-            if (canManageExams)
-              IconButton(
-                tooltip: text.subscription,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const SubscriptionPage(),
-                  ),
-                ),
-                icon: const AppIcon(kind: AppIconKind.wallet),
-              ),
-            if (canManageExams)
-              IconButton(
-                tooltip: text.descriptiveMarking,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const DescriptiveMarkingPage(),
-                  ),
-                ),
-                icon: const AppIcon(kind: AppIconKind.pencil),
-              ),
+    final theme = UiTheme.of(context);
+    return Scaffold(
+      backgroundColor: theme.colors.cream0,
+      appBar: AppBar(
+        backgroundColor: theme.colors.cream0,
+        surfaceTintColor: const Color(0x00000000),
+        title: Text(text.dashboard),
+        actions: [
+          if (canManageExams)
             IconButton(
-              tooltip: text.account,
+              tooltip: text.subscription,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => const AuthenticationPage(),
+                  builder: (_) => const SubscriptionPage(),
                 ),
               ),
-              icon: const AppIcon(kind: AppIconKind.user),
+              icon: const AppIcon(kind: AppIconKind.wallet),
             ),
+          if (canManageExams)
             IconButton(
-              tooltip: text.settings,
+              tooltip: text.descriptiveMarking,
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
+                MaterialPageRoute<void>(
+                  builder: (_) => const DescriptiveMarkingPage(),
+                ),
               ),
-              icon: const AppIcon(kind: AppIconKind.cog),
+              icon: const AppIcon(kind: AppIconKind.pencil),
             ),
-            const SizedBox(width: 8),
-          ],
-        ),
-        body: isRemoteStudentMode
-            ? const _RemoteStudentDashboard()
-            : BlocBuilder<DashboardCubit, DashboardState>(
-                builder: (context, state) => switch (state.status) {
-                  DashboardStatus.initial ||
-                  DashboardStatus.loading => const _DashboardLoading(),
-                  DashboardStatus.error => _DashboardError(
-                    onRetry: context.read<DashboardCubit>().load,
-                  ),
-                  DashboardStatus.success => _DashboardContent(
-                    state: state,
-                    canManageExams: canManageExams,
-                  ),
-                },
+          IconButton(
+            tooltip: text.account,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const AuthenticationPage(),
               ),
+            ),
+            icon: const AppIcon(kind: AppIconKind.user),
+          ),
+          IconButton(
+            tooltip: text.settings,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
+            ),
+            icon: const AppIcon(kind: AppIconKind.cog),
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
+      body: isRemoteStudentMode
+          ? const _RemoteStudentDashboard()
+          : BlocBuilder<DashboardCubit, DashboardState>(
+              builder: (context, state) => switch (state.status) {
+                DashboardStatus.initial ||
+                DashboardStatus.loading => const _DashboardLoading(),
+                DashboardStatus.error => _DashboardError(
+                  onRetry: context.read<DashboardCubit>().load,
+                ),
+                DashboardStatus.success => _DashboardContent(
+                  state: state,
+                  canManageExams: canManageExams,
+                ),
+              },
+            ),
     );
   }
 }

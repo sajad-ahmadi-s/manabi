@@ -3,10 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../theme/ui_theme.dart';
 
 final class UiSegmentedChoiceOption {
-  const UiSegmentedChoiceOption({
-    required this.value,
-    required this.label,
-  });
+  const UiSegmentedChoiceOption({required this.value, required this.label});
 
   final String value;
   final String label;
@@ -33,17 +30,14 @@ final class UiSegmentedChoice extends StatelessWidget {
 
     for (var index = 0; index < options.length; index += 1) {
       final option = options[index];
-
-      if (index > 0) {
-        children.add(SizedBox(width: theme.spacing.sp1));
-      }
-
       children.add(
-        _UiSegmentedChoiceItem(
-          option: option,
-          selected: option.value == value,
-          enabled: enabled,
-          onChanged: onChanged,
+        Expanded(
+          child: _UiSegmentedChoiceItem(
+            option: option,
+            selected: option.value == value,
+            enabled: enabled,
+            onChanged: onChanged,
+          ),
         ),
       );
     }
@@ -60,7 +54,7 @@ final class UiSegmentedChoice extends StatelessWidget {
           ),
           child: Padding(
             padding: EdgeInsets.all(theme.spacing.sp1),
-            child: Row(mainAxisSize: MainAxisSize.min, children: children),
+            child: Row(children: children),
           ),
         ),
       ),
@@ -106,14 +100,16 @@ final class _UiSegmentedChoiceItem extends StatelessWidget {
               borderRadius: BorderRadius.circular(theme.radius.pill),
               boxShadow: selected ? theme.elevation.shadow1 : null,
             ),
-            padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 15),
-            child: Text(
-              option.label,
-              softWrap: false,
-              style: TextStyle(
-                color: selected ? theme.colors.ink0 : theme.colors.ink3,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+            padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 8),
+            child: Center(
+              child: Text(
+                option.label,
+                softWrap: false,
+                style: TextStyle(
+                  color: selected ? theme.colors.ink0 : theme.colors.ink3,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),

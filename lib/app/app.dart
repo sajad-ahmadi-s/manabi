@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../features/settings/cubit/settings_cubit.dart';
 import '../features/authentication/cubit/authentication_cubit.dart';
 import '../features/authentication/models/account_role.dart';
 import '../features/authentication/view/authentication_page.dart';
 import '../features/settings/models/app_theme_mode.dart';
+import '../features/settings/models/app_color_scheme.dart';
 import '../features/dashboard/cubit/dashboard_cubit.dart';
 import '../features/dashboard/data/dashboard_repository.dart';
 import '../features/dashboard/data/local_dashboard_repository.dart';
@@ -67,30 +69,67 @@ final class AzmoonSazApp extends StatelessWidget {
                       ),
                     },
               );
-        return MaterialApp(
-          debugShowCheckedModeBanner: false,
-          onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
-          locale: Locale(settings.locale.name),
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          theme: AppTheme.light(settings.colorScheme),
-          darkTheme: AppTheme.dark(settings.colorScheme),
-          themeMode: switch (settings.themeMode) {
-            AppThemeMode.system => ThemeMode.system,
-            AppThemeMode.light => ThemeMode.light,
-            AppThemeMode.dark => ThemeMode.dark,
-          },
-          home: home,
+        return UiTheme(
+          data: _uiThemeFor(settings.colorScheme, settings.themeMode),
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            onGenerateTitle: (context) =>
+                AppLocalizations.of(context)!.appTitle,
+            locale: Locale(settings.locale.name),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            theme: AppTheme.light(settings.colorScheme),
+            darkTheme: AppTheme.dark(settings.colorScheme),
+            themeMode: switch (settings.themeMode) {
+              AppThemeMode.system => ThemeMode.system,
+              AppThemeMode.light => ThemeMode.light,
+              AppThemeMode.dark => ThemeMode.dark,
+            },
+            home: home,
+          ),
         );
       },
     );
   }
 }
 
+UiThemeData _uiThemeFor(AppColorScheme scheme, AppThemeMode mode) {
+  final isDark = switch (mode) {
+    AppThemeMode.dark => true,
+    AppThemeMode.light => false,
+    AppThemeMode.system =>
+      WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+          Brightness.dark,
+  };
+  if (isDark) {
+    return switch (scheme) {
+      AppColorScheme.lavender ||
+      AppColorScheme.rose => const UiThemeData.obsidian(),
+      AppColorScheme.sand ||
+      AppColorScheme.sage => const UiThemeData.charcoal(),
+      _ => const UiThemeData.midnight(),
+    };
+  }
+  return switch (scheme) {
+    AppColorScheme.paper => const UiThemeData.paper(),
+    AppColorScheme.sand => const UiThemeData.sand(),
+    AppColorScheme.mist => const UiThemeData.mist(),
+    AppColorScheme.sage => const UiThemeData.sage(),
+    AppColorScheme.lavender => const UiThemeData.lavender(),
+    AppColorScheme.rose => const UiThemeData.rose(),
+    AppColorScheme.porcelain => const UiThemeData.porcelain(),
+    AppColorScheme.midnight => const UiThemeData.midnight(),
+    AppColorScheme.charcoal => const UiThemeData.charcoal(),
+    AppColorScheme.obsidian => const UiThemeData.obsidian(),
+  };
+}
+
 final class _AuthenticationLoadingPage extends StatelessWidget {
   const _AuthenticationLoadingPage();
 
   @override
-  Widget build(BuildContext context) =>
-      const Scaffold(body: Center(child: CircularProgressIndicator()));
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: UiTheme.of(context).colors.cream0,
+    body: const Center(child: CircularProgressIndicator()),
+  );
 }

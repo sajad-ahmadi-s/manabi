@@ -16,72 +16,69 @@ final class AuthenticationPage extends StatelessWidget {
     final session = context.watch<AuthenticationCubit>().state.session;
     final page = session != null
         ? _SignedInAccountPage(session: session)
-        : UiTheme(
-            data: const UiThemeData.paper(),
-            child: Scaffold(
-              backgroundColor: const Color(0xFFF8F8F5),
-              body: SafeArea(
-                child: LayoutBuilder(
-                  builder: (context, constraints) => Center(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(24),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 520),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const _AccountIntro(),
-                            const SizedBox(height: 28),
-                            DefaultTabController(
-                              length: 2,
-                              child: Column(
-                                children: [
-                                  TabBar(
-                                    tabs: [
-                                      Tab(text: text.signIn),
-                                      Tab(text: text.createAccount),
+        : Scaffold(
+            backgroundColor: UiTheme.of(context).colors.cream0,
+            body: SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) => Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(24),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 520),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const _AccountIntro(),
+                          const SizedBox(height: 28),
+                          DefaultTabController(
+                            length: 2,
+                            child: Column(
+                              children: [
+                                TabBar(
+                                  tabs: [
+                                    Tab(text: text.signIn),
+                                    Tab(text: text.createAccount),
+                                  ],
+                                ),
+                                SizedBox(
+                                  height: 390,
+                                  child: TabBarView(
+                                    children: [
+                                      _AuthForm(
+                                        buttonLabel: text.signIn,
+                                        passwordLabel: text.password,
+                                        emailLabel: text.email,
+                                        helper: text.accountDemoDescription,
+                                        onSubmit: (email, password, _) =>
+                                            context
+                                                .read<AuthenticationCubit>()
+                                                .signIn(
+                                                  email: email,
+                                                  password: password,
+                                                ),
+                                      ),
+                                      _AuthForm(
+                                        buttonLabel: text.createAccount,
+                                        passwordLabel: text.password,
+                                        emailLabel: text.email,
+                                        helper: text.accountDemoDescription,
+                                        showRoleSelector: true,
+                                        onSubmit: (email, password, role) =>
+                                            context
+                                                .read<AuthenticationCubit>()
+                                                .register(
+                                                  email: email,
+                                                  password: password,
+                                                  role: role,
+                                                ),
+                                      ),
                                     ],
                                   ),
-                                  SizedBox(
-                                    height: 390,
-                                    child: TabBarView(
-                                      children: [
-                                        _AuthForm(
-                                          buttonLabel: text.signIn,
-                                          passwordLabel: text.password,
-                                          emailLabel: text.email,
-                                          helper: text.accountDemoDescription,
-                                          onSubmit: (email, password, _) =>
-                                              context
-                                                  .read<AuthenticationCubit>()
-                                                  .signIn(
-                                                    email: email,
-                                                    password: password,
-                                                  ),
-                                        ),
-                                        _AuthForm(
-                                          buttonLabel: text.createAccount,
-                                          passwordLabel: text.password,
-                                          emailLabel: text.email,
-                                          helper: text.accountDemoDescription,
-                                          showRoleSelector: true,
-                                          onSubmit: (email, password, role) =>
-                                              context
-                                                  .read<AuthenticationCubit>()
-                                                  .register(
-                                                    email: email,
-                                                    password: password,
-                                                    role: role,
-                                                  ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -113,49 +110,43 @@ final class _SignedInAccountPage extends StatelessWidget {
       AccountRole.organizer => text.organizer,
       AccountRole.student => text.student,
     };
-    return UiTheme(
-      data: const UiThemeData.paper(),
-      child: Scaffold(
-        backgroundColor: const Color(0xFFF8F8F5),
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  UiText.h2(text.signedIn),
-                  const SizedBox(height: 20),
-                  UiSurface(
-                    child: Row(
-                      children: [
-                        const UiIcon(kind: UiIconKind.user, size: 24),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              UiText.body(session.email),
-                              UiText.small(
-                                role,
-                                color: const Color(0xFF5D6470),
-                              ),
-                            ],
-                          ),
+    return Scaffold(
+      backgroundColor: UiTheme.of(context).colors.cream0,
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                UiText.h2(text.signedIn),
+                const SizedBox(height: 20),
+                UiSurface(
+                  child: Row(
+                    children: [
+                      const UiIcon(kind: UiIconKind.user, size: 24),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            UiText.body(session.email),
+                            UiText.small(role, color: const Color(0xFF5D6470)),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 20),
-                  UiAction.secondary(
-                    label: text.signOut,
-                    onPressed: () =>
-                        context.read<AuthenticationCubit>().signOut(),
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 20),
+                UiAction.secondary(
+                  label: text.signOut,
+                  onPressed: () =>
+                      context.read<AuthenticationCubit>().signOut(),
+                ),
+              ],
             ),
           ),
         ),
