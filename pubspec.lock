@@ -41,13 +41,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.13.1"
-  azmoon_saz_ui_kit:
-    dependency: "direct main"
-    description:
-      path: "packages/azmoon_saz_ui_kit"
-      relative: true
-    source: path
-    version: "1.0.0"
   bloc:
     dependency: transitive
     description:
@@ -913,6 +906,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.0"
+  ui_kit:
+    dependency: "direct main"
+    description:
+      path: "packages/ui_kit"
+      relative: true
+    source: path
+    version: "1.0.0"
   url_launcher:
     dependency: "direct main"
     description:
