@@ -10,6 +10,7 @@ final class AppBackButton extends StatelessWidget {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     return UiIconButton(
       icon: isRtl ? UiIconKind.arrowR : UiIconKind.arrowL,
+      size: 30,
       tooltip: MaterialLocalizations.of(context).backButtonTooltip,
       onPressed: () => Navigator.of(context).maybePop(),
     );
