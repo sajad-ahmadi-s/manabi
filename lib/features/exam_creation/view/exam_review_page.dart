@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../../../app/l10n/app_localizations.dart';
-import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_back_button.dart';
-import '../../../app/widgets/app_icon.dart';
 import '../../exam_participation/view/exam_participation_page.dart';
 import '../../descriptive_participation/view/descriptive_participation_page.dart';
 import '../cubit/exam_creation_cubit.dart';
@@ -54,9 +53,9 @@ final class ExamReviewPage extends StatelessWidget {
                 durationMinutes: durationMinutes,
               ),
               const SizedBox(height: 28),
-              AppAction(
+              UiAction.primary(
                 label: text.publishExam,
-                icon: Icons.rocket_launch_rounded,
+                leadingIcon: UiIconKind.rocket,
                 onPressed: () async {
                   try {
                     await context.read<ExamCreationCubit>().publish();
@@ -72,10 +71,9 @@ final class ExamReviewPage extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 12),
-              AppAction(
+              UiAction.secondary(
                 label: text.previewExam,
-                variant: AppActionVariant.secondary,
-                icon: Icons.visibility_outlined,
+                leadingIcon: UiIconKind.eye,
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => ExamParticipationPage(
@@ -88,10 +86,9 @@ final class ExamReviewPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              AppAction(
+              UiAction.quiet(
                 label: text.previewResults,
-                variant: AppActionVariant.quiet,
-                icon: Icons.assessment_outlined,
+                leadingIcon: UiIconKind.activity,
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => ExamResultsPage(examId: examId),
@@ -99,10 +96,9 @@ final class ExamReviewPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              AppAction(
+              UiAction.quiet(
                 label: text.previewDescriptive,
-                variant: AppActionVariant.quiet,
-                icon: Icons.image_outlined,
+                leadingIcon: UiIconKind.image,
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const DescriptiveParticipationPage(),
@@ -124,12 +120,9 @@ final class _ReviewHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          text.reviewTitle,
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
+        UiText.h1(text.reviewTitle),
         const SizedBox(height: 8),
-        Text(text.reviewDescription),
+        UiText.body(text.reviewDescription),
       ],
     );
   }
@@ -139,34 +132,26 @@ final class _ReadinessCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              text.readyToPublish,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 16),
-            _ReadinessRow(label: text.examDetailsReady, colors: colors),
-            _ReadinessRow(label: text.scheduleReady, colors: colors),
-            _ReadinessRow(label: text.bookletReady, colors: colors),
-            _ReadinessRow(label: text.answerKeyReady, colors: colors),
-          ],
-        ),
+    return UiSurface(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          UiText.h3(text.readyToPublish),
+          const SizedBox(height: 16),
+          _ReadinessRow(label: text.examDetailsReady),
+          _ReadinessRow(label: text.scheduleReady),
+          _ReadinessRow(label: text.bookletReady),
+          _ReadinessRow(label: text.answerKeyReady),
+        ],
       ),
     );
   }
 }
 
 final class _ReadinessRow extends StatelessWidget {
-  const _ReadinessRow({required this.label, required this.colors});
+  const _ReadinessRow({required this.label});
 
   final String label;
-  final ColorScheme colors;
 
   @override
   Widget build(BuildContext context) {
@@ -174,9 +159,9 @@ final class _ReadinessRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         children: [
-          AppIcon(kind: AppIconKind.checkCirc, color: colors.primary),
+          const UiIcon(kind: UiIconKind.checkCircle, size: 20),
           const SizedBox(width: 10),
-          Text(label),
+          UiText.body(label),
         ],
       ),
     );
@@ -203,23 +188,20 @@ final class _ExamSummaryCard extends StatelessWidget {
       ExamCreationType.multipleChoice => text.multipleChoice,
       ExamCreationType.descriptive => text.descriptive,
     };
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            _SummaryLine(label: text.examTitle, value: title),
-            _SummaryLine(label: text.examType, value: typeLabel),
-            _SummaryLine(
-              label: text.questionCount,
-              value: '$questionCount ${text.questions}',
-            ),
-            _SummaryLine(
-              label: text.duration,
-              value: '$durationMinutes ${text.minutes}',
-            ),
-          ],
-        ),
+    return UiSurface(
+      child: Column(
+        children: [
+          _SummaryLine(label: text.examTitle, value: title),
+          _SummaryLine(label: text.examType, value: typeLabel),
+          _SummaryLine(
+            label: text.questionCount,
+            value: '$questionCount ${text.questions}',
+          ),
+          _SummaryLine(
+            label: text.duration,
+            value: '$durationMinutes ${text.minutes}',
+          ),
+        ],
       ),
     );
   }
@@ -237,8 +219,8 @@ final class _SummaryLine extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
         children: [
-          Expanded(child: Text(label)),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
+          Expanded(child: UiText.body(label)),
+          UiText.h3(value),
         ],
       ),
     );

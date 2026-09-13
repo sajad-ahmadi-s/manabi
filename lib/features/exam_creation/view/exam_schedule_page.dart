@@ -2,13 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_jalali_date_picker/flutter_jalali_date_picker.dart';
 import 'package:shamsi_date/shamsi_date.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../../../app/l10n/app_localizations.dart';
-import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_back_button.dart';
-import '../../../app/widgets/app_icon.dart';
-import '../../../app/widgets/app_pressable.dart';
-import '../../../app/widgets/app_surface.dart';
 import '../cubit/exam_creation_cubit.dart';
 
 final class ExamSchedulePage extends StatefulWidget {
@@ -46,48 +43,42 @@ final class _ExamSchedulePageState extends State<ExamSchedulePage> {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              Text(
-                text.scheduleTitle,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
+              UiText.h1(text.scheduleTitle),
               const SizedBox(height: 8),
-              Text(text.scheduleFullDescription),
+              UiText.body(text.scheduleFullDescription),
               const SizedBox(height: 28),
               _ScheduleChoice(
-                icon: AppIconKind.calendar,
+                icon: UiIconKind.calendar,
                 label: text.examDate,
                 value: _date == null ? text.chooseDate : _dateLabel,
                 onTap: _chooseDate,
               ),
               const SizedBox(height: 12),
               _ScheduleChoice(
-                icon: AppIconKind.clock,
+                icon: UiIconKind.clock,
                 label: text.examTime,
                 value: _time == null ? text.chooseTime : _timeLabel,
                 onTap: _chooseTime,
               ),
               const SizedBox(height: 28),
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: AppAction(
-                  label: text.confirmSchedule,
-                  icon: Icons.check_rounded,
-                  onPressed: _date == null || _time == null
-                      ? null
-                      : () {
-                          final date = _date!.toDateTime();
-                          context.read<ExamCreationCubit>().setSchedule(
-                            DateTime(
-                              date.year,
-                              date.month,
-                              date.day,
-                              _time!.hour,
-                              _time!.minute,
-                            ),
-                          );
-                          Navigator.of(context).pop();
-                        },
-                ),
+              UiAction.primary(
+                label: text.confirmSchedule,
+                leadingIcon: UiIconKind.check,
+                onPressed: _date == null || _time == null
+                    ? null
+                    : () {
+                        final date = _date!.toDateTime();
+                        context.read<ExamCreationCubit>().setSchedule(
+                          DateTime(
+                            date.year,
+                            date.month,
+                            date.day,
+                            _time!.hour,
+                            _time!.minute,
+                          ),
+                        );
+                        Navigator.of(context).pop();
+                      },
               ),
             ],
           ),
@@ -131,28 +122,24 @@ final class _ScheduleChoice extends StatelessWidget {
     required this.onTap,
   });
 
-  final AppIconKind icon;
+  final UiIconKind icon;
   final String label;
   final String value;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return AppPressable(
+    return UiPressable(
       onTap: onTap,
-      variant: AppPressableVariant.surface,
+      variant: UiPressableVariant.surface,
       semanticLabel: label,
-      child: AppSurface(
-        padding: EdgeInsets.zero,
+      child: UiSurface(
+        variant: UiSurfaceVariant.row,
         child: ListTile(
-          leading: CircleAvatar(
-            backgroundColor: colors.secondaryContainer,
-            child: AppIcon(kind: icon, color: colors.onSecondaryContainer),
-          ),
-          title: Text(label),
-          subtitle: Text(value),
-          trailing: const AppIcon(kind: AppIconKind.left),
+          leading: UiIcon(kind: icon, size: 22),
+          title: UiText.h3(label),
+          subtitle: UiText.body(value),
+          trailing: const UiIcon(kind: UiIconKind.left),
         ),
       ),
     );

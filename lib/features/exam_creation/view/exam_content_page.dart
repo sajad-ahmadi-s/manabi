@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../../../app/l10n/app_localizations.dart';
-import '../../../app/widgets/app_action.dart';
 import '../../../app/widgets/app_back_button.dart';
-import '../../../app/widgets/app_icon.dart';
-import '../../../app/widgets/app_pressable.dart';
-import '../../../app/widgets/app_surface.dart';
 import '../../authentication/cubit/authentication_cubit.dart';
 import '../cubit/exam_creation_cubit.dart';
 import '../data/exam_repository.dart';
@@ -53,10 +50,7 @@ final class _ExamContentPageState extends State<ExamContentPage> {
             child: ListView(
               padding: EdgeInsets.all(constraints.maxWidth >= 600 ? 32 : 20),
               children: [
-                Text(
-                  text.contentSetupDescription,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
+                UiText.body(text.contentSetupDescription),
                 const SizedBox(height: 24),
                 _BookletCard(
                   attached: _bookletAttached,
@@ -66,12 +60,9 @@ final class _ExamContentPageState extends State<ExamContentPage> {
                 ),
                 if (isObjective) ...[
                   const SizedBox(height: 28),
-                  Text(
-                    text.answerKey,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
+                  UiText.h2(text.answerKey),
                   const SizedBox(height: 6),
-                  Text(text.answerKeyDescription),
+                  UiText.body(text.answerKeyDescription),
                   const SizedBox(height: 16),
                   _AnswerKeyGrid(
                     questionCount: widget.questionCount,
@@ -81,13 +72,10 @@ final class _ExamContentPageState extends State<ExamContentPage> {
                   ),
                 ],
                 const SizedBox(height: 28),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: AppAction(
-                    label: text.saveContent,
-                    icon: Icons.check_rounded,
-                    onPressed: _saveContent,
-                  ),
+                UiAction.primary(
+                  label: text.saveContent,
+                  leadingIcon: UiIconKind.check,
+                  onPressed: _saveContent,
                 ),
               ],
             ),
@@ -182,33 +170,29 @@ final class _BookletCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
-    return AppPressable(
+    return UiPressable(
       onTap: onTap,
-      variant: AppPressableVariant.surface,
+      variant: UiPressableVariant.surface,
       semanticLabel: attached ? text.bookletAttached : text.uploadBooklet,
-      child: AppSurface(
-        padding: EdgeInsets.zero,
+      child: UiSurface(
+        variant: UiSurfaceVariant.row,
         child: ListTile(
           contentPadding: const EdgeInsetsDirectional.fromSTEB(20, 12, 16, 12),
-          leading: CircleAvatar(
-            backgroundColor: colors.primaryContainer,
-            child: AppIcon(
-              kind: attached ? AppIconKind.check : AppIconKind.upload,
-              color: colors.onPrimaryContainer,
-            ),
+          leading: UiIcon(
+            kind: attached ? UiIconKind.check : UiIconKind.upload,
+            size: 22,
           ),
-          title: Text(
+          title: UiText.h3(
             uploading
                 ? text.uploading
                 : attached
                 ? text.bookletAttached
                 : text.uploadBooklet,
           ),
-          subtitle: Text(
+          subtitle: UiText.body(
             attached ? name ?? text.demoBookletName : text.bookletDescription,
           ),
-          trailing: const AppIcon(kind: AppIconKind.left),
+          trailing: const UiIcon(kind: UiIconKind.left),
         ),
       ),
     );
@@ -229,11 +213,10 @@ final class _AnswerKeyGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: List.generate(
+    return UiSurface(
+      child: Column(
+        children: [
+          ...List.generate(
             questionCount,
             (index) => _AnswerRow(
               question: index + 1,
@@ -247,7 +230,7 @@ final class _AnswerKeyGrid extends StatelessWidget {
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -272,19 +255,18 @@ final class _AnswerRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          SizedBox(width: 48, child: Text('$question')),
+          SizedBox(width: 48, child: UiText.h3('$question')),
           Expanded(
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: List.generate(
-                optionLabels.length,
-                (option) => ChoiceChip(
-                  label: Text(optionLabels[option]),
-                  selected: selectedOption == option,
-                  onSelected: (_) => onChanged(question, option),
-                ),
-              ),
+            child: UiSegmentedChoice(
+              value: (selectedOption ?? -1).toString(),
+              options: [
+                for (var option = 0; option < optionLabels.length; option++)
+                  UiSegmentedChoiceOption(
+                    value: option.toString(),
+                    label: optionLabels[option],
+                  ),
+              ],
+              onChanged: (value) => onChanged(question, int.parse(value)),
             ),
           ),
         ],
