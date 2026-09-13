@@ -6,6 +6,10 @@ import '../features/authentication/cubit/authentication_cubit.dart';
 import '../features/exam_creation/data/exam_repository.dart';
 import '../features/exam_creation/data/local_answer_key_repository.dart';
 import '../features/exam_creation/data/local_file_storage_repository.dart';
+import '../features/exam_participation/data/attempt_repository.dart';
+import '../features/results/data/results_repository.dart';
+import '../features/descriptive_participation/data/local_descriptive_repository.dart';
+import '../features/descriptive_marking/data/descriptive_mark_repository.dart';
 import 'app_dependencies.dart';
 import '../features/settings/models/app_color_scheme.dart';
 import '../features/settings/models/app_theme_mode.dart';
@@ -68,6 +72,18 @@ final class _AppBootstrapState extends State<AppBootstrap> {
             ),
             RepositoryProvider<FileStorageRepository>.value(
               value: widget.dependencies.fileStorageRepository,
+            ),
+            RepositoryProvider<AttemptRepository>.value(
+              value: widget.dependencies.attemptRepository,
+            ),
+            RepositoryProvider<ResultsRepository>.value(
+              value: widget.dependencies.resultsRepository,
+            ),
+            RepositoryProvider<DescriptiveRepository>.value(
+              value: widget.dependencies.descriptiveRepository,
+            ),
+            RepositoryProvider<DescriptiveMarkRepository>.value(
+              value: widget.dependencies.descriptiveMarkRepository,
             ),
           ],
           child: BlocProvider.value(

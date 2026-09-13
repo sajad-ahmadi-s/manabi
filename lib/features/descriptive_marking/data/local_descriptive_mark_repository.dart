@@ -1,6 +1,9 @@
 import 'package:dart_mappable/dart_mappable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/network/api_models.dart';
+import 'descriptive_mark_repository.dart';
+
 part 'local_descriptive_mark_repository.mapper.dart';
 
 @MappableClass()
@@ -29,7 +32,8 @@ final class LocalDescriptiveMarks with LocalDescriptiveMarksMappable {
   final List<LocalDescriptiveMark> marks;
 }
 
-final class LocalDescriptiveMarkRepository {
+final class LocalDescriptiveMarkRepository
+    implements DescriptiveMarkRepository {
   LocalDescriptiveMarkRepository(this._preferences);
 
   static const _key = 'local_descriptive.marks';
@@ -63,6 +67,19 @@ final class LocalDescriptiveMarkRepository {
       _key,
       LocalDescriptiveMarks(marks: marks).toJson(),
     );
+  }
+
+  @override
+  Future<List<ApiDescriptiveAttempt>> list({required String examId}) async =>
+      const [];
+
+  @override
+  Future<ApiDescriptiveAttempt> mark({
+    required String attemptId,
+    required double? score,
+    required String feedback,
+  }) {
+    throw UnsupportedError('Local marking uses save with organizer context.');
   }
 
   Future<List<LocalDescriptiveMark>> _read() async {

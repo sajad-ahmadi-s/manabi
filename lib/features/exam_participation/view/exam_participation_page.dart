@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,15 +12,19 @@ import '../../authentication/cubit/authentication_cubit.dart';
 import '../../exam_creation/data/local_file_storage_repository.dart';
 import '../../authentication/view/access_denied_page.dart';
 import '../../authentication/models/account_role.dart';
+import '../data/attempt_repository.dart';
 import '../data/local_attempt_repository.dart';
+import '../models/attempt_record.dart';
 import '../../exam_creation/data/pdf_opener.dart';
 import '../../results/data/local_results_repository.dart';
+import '../../results/view/exam_results_page.dart';
 
 final class ExamParticipationPage extends StatefulWidget {
   const ExamParticipationPage({
     super.key,
     this.examId = 'algebra-final',
     this.examOwnerId,
+    this.title,
     this.bookletFileId,
     this.questionCount = 10,
     this.durationMinutes = 45,
@@ -28,6 +33,7 @@ final class ExamParticipationPage extends StatefulWidget {
 
   final String examId;
   final String? examOwnerId;
+  final String? title;
   final String? bookletFileId;
   final int questionCount;
   final int durationMinutes;
@@ -41,15 +47,17 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
     with WidgetsBindingObserver {
   int _question = 1;
   final Map<int, int> _answers = {};
-  late final LocalAttemptRepository _repository;
+  late final AttemptRepository _repository;
   String? _attemptId;
   DateTime? _deadlineAt;
+  int _revision = 0;
   Timer? _timer;
   Duration _remaining = const Duration(minutes: 45);
   bool _ready = false;
   bool _locked = false;
   bool _saving = false;
   bool _accessDenied = false;
+  AttemptFailure? _loadFailure;
 
   @override
   void initState() {
@@ -68,7 +76,9 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
       _accessDenied = true;
       return;
     }
-    _repository = LocalAttemptRepository(SharedPreferencesAsync());
+    _repository = widget.isPreview
+        ? LocalAttemptRepository(SharedPreferencesAsync())
+        : context.read<AttemptRepository>();
     unawaited(_restoreAttempt());
   }
 
@@ -88,12 +98,21 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
   Widget build(BuildContext context) {
     if (_accessDenied) return const AccessDeniedPage();
     final text = AppLocalizations.of(context)!;
+    if (_loadFailure case final AttemptFailure failure) {
+      return Scaffold(
+        appBar: AppBar(title: Text(widget.title ?? text.demoExamName)),
+        body: _AttemptLoadError(
+          message: _messageFor(text, failure),
+          onRetry: _restoreAttempt,
+        ),
+      );
+    }
     if (_attemptId == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     return Scaffold(
       appBar: AppBar(
-        title: Text(text.demoExamName),
+        title: Text(widget.title ?? text.demoExamName),
         actions: [
           if (_saving)
             const Padding(
@@ -114,7 +133,7 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
           final content = _AttemptContent(
             question: _question,
             selectedAnswer: _answers[_question],
-            onAnswerSelected: _saveAnswer,
+            onAnswerSelected: _saving ? null : _saveAnswer,
           );
           return Center(
             child: ConstrainedBox(
@@ -153,7 +172,9 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
                     child: AppAction(
                       label: text.submitAttempt,
                       icon: Icons.check_rounded,
-                      onPressed: _locked ? null : () => _confirmSubmit(context),
+                      onPressed: _locked || _saving
+                          ? null
+                          : () => _confirmSubmit(context),
                     ),
                   ),
                 ],
@@ -174,27 +195,33 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
   Future<void> _restoreAttempt() async {
     final session = context.read<AuthenticationCubit>().state.session;
     if (session == null) return;
-    final attempt = await _repository.startOrRestore(
-      ownerId: session.userId,
-      examId: widget.examId,
-      duration: Duration(minutes: widget.durationMinutes),
-    );
-    if (!mounted) return;
-    setState(() {
-      _attemptId = attempt.id;
-      _deadlineAt = attempt.deadlineAt;
-      _answers
-        ..clear()
-        ..addAll(
-          attempt.answers.map(
-            (question, answer) => MapEntry(int.parse(question), answer),
-          ),
-        );
-      _locked = attempt.status != LocalAttemptStatus.inProgress;
-      final remaining = attempt.deadlineAt.difference(DateTime.now().toUtc());
-      _remaining = remaining.isNegative ? Duration.zero : remaining;
-    });
-    if (!_locked) _startTimer();
+    try {
+      final attempt = await _repository.startOrRestore(
+        ownerId: session.userId,
+        examId: widget.examId,
+        duration: Duration(minutes: widget.durationMinutes),
+      );
+      if (!mounted) return;
+      setState(() {
+        _attemptId = attempt.id;
+        _deadlineAt = attempt.deadlineAt;
+        _answers
+          ..clear()
+          ..addAll(attempt.answers);
+        _revision = attempt.revision;
+        _locked = attempt.status != AttemptStatus.inProgress;
+        _loadFailure = null;
+        final remaining = attempt.deadlineAt.difference(DateTime.now().toUtc());
+        _remaining = remaining.isNegative ? Duration.zero : remaining;
+      });
+      if (!_locked) _startTimer();
+    } on AttemptFailure catch (error) {
+      if (mounted) setState(() => _loadFailure = error);
+    } on Object {
+      if (mounted) {
+        setState(() => _loadFailure = const AttemptRemoteFailure());
+      }
+    }
   }
 
   void _startTimer() {
@@ -205,7 +232,12 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
       final remaining = deadline.difference(DateTime.now().toUtc());
       if (remaining.isNegative || remaining == Duration.zero) {
         _timer?.cancel();
-        if (mounted) setState(() => _remaining = Duration.zero);
+        if (mounted) {
+          setState(() {
+            _remaining = Duration.zero;
+            _locked = true;
+          });
+        }
         return;
       }
       if (mounted) setState(() => _remaining = remaining);
@@ -231,18 +263,43 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
   Future<void> _saveAnswer(int answer) async {
     final attemptId = _attemptId;
     if (attemptId == null || _locked) return;
+    final previousAnswer = _answers[_question];
+    final previousRevision = _revision;
     setState(() {
       _answers[_question] = answer;
       _saving = true;
     });
     try {
-      await _repository.saveAnswer(
+      final saved = await _repository.saveAnswer(
         attemptId: attemptId,
         question: _question,
         option: answer,
+        expectedRevision: previousRevision,
       );
-    } on AttemptFailure {
-      if (mounted) _showAttemptMessage(context);
+      if (mounted) {
+        setState(() {
+          _revision = saved.revision;
+          _answers
+            ..clear()
+            ..addAll(saved.answers);
+        });
+      }
+    } on AttemptFailure catch (error) {
+      if (mounted) {
+        setState(() {
+          if (previousAnswer == null) {
+            _answers.remove(_question);
+          } else {
+            _answers[_question] = previousAnswer;
+          }
+        });
+      }
+      if (error is AttemptStaleRevisionFailure) await _restoreAttempt();
+      if (mounted) _showAttemptMessage(context, error);
+    } on Object {
+      if (mounted) {
+        _showAttemptMessage(context, const AttemptRemoteFailure());
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -272,8 +329,8 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
     if (attemptId == null) return;
     final session = context.read<AuthenticationCubit>().state.session;
     try {
-      await _repository.submit(attemptId: attemptId);
-      if (session != null && !widget.isPreview) {
+      final submitted = await _repository.submit(attemptId: attemptId);
+      if (session != null && !widget.isPreview && !_repository.isServerBacked) {
         await LocalResultsRepository(
           SharedPreferencesAsync(),
         ).saveObjectiveResult(
@@ -284,35 +341,114 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
           questionCount: widget.questionCount,
         );
       }
-      if (context.mounted) Navigator.pop(context);
-    } on AttemptFailure {
-      if (context.mounted) _showAttemptMessage(context);
+      if (mounted) {
+        setState(() {
+          _revision = submitted.revision;
+          _locked = true;
+        });
+      }
+      if (context.mounted) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute<void>(
+            builder: (_) => ExamResultsPage(
+              examId: widget.examId,
+              attemptId: _repository.isServerBacked ? submitted.id : null,
+              examTitle: widget.title,
+            ),
+          ),
+        );
+      }
+    } on AttemptFailure catch (error) {
+      if (context.mounted) _showAttemptMessage(context, error);
+    } on Object {
+      if (context.mounted) {
+        _showAttemptMessage(context, const AttemptRemoteFailure());
+      }
     }
   }
 
   Future<void> _openBooklet() async {
-    final fileId = widget.bookletFileId;
-    final session = context.read<AuthenticationCubit>().state.session;
-    if (fileId == null || session == null) return;
-    final bytes = await context.read<FileStorageRepository>().readBytesForOwner(
-      ownerId: widget.examOwnerId ?? session.userId,
-      fileId: fileId,
-    );
-    if (bytes == null || !mounted) return;
-    final opened = await openPdfBytes(bytes, fileName: 'exam-booklet.pdf');
-    if (!opened && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.openBooklet)),
-      );
+    try {
+      final bytes = await _bookletBytes();
+      if (bytes == null || !mounted) return;
+      final opened = await openPdfBytes(bytes, fileName: 'exam-booklet.pdf');
+      if (!opened && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.openBooklet)),
+        );
+      }
+    } on AttemptFailure catch (error) {
+      if (mounted) _showAttemptMessage(context, error);
+    } on FileStorageFailure {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.networkUnavailable),
+          ),
+        );
+      }
+    } on Object {
+      if (mounted) {
+        _showAttemptMessage(context, const AttemptRemoteFailure());
+      }
     }
   }
 
-  void _showAttemptMessage(BuildContext context) {
-    final text = AppLocalizations.of(context)!;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(text.attemptDeadlinePassed)));
+  Future<Uint8List?> _bookletBytes() async {
+    if (_repository.isServerBacked) {
+      final attemptID = _attemptId;
+      if (attemptID == null) return null;
+      return _repository.readBooklet(attemptId: attemptID);
+    }
+    final fileID = widget.bookletFileId;
+    final session = context.read<AuthenticationCubit>().state.session;
+    if (fileID == null || session == null) return null;
+    return context.read<FileStorageRepository>().readBytesForOwner(
+      ownerId: widget.examOwnerId ?? session.userId,
+      fileId: fileID,
+    );
   }
+
+  void _showAttemptMessage(BuildContext context, AttemptFailure failure) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(_messageFor(AppLocalizations.of(context)!, failure)),
+      ),
+    );
+  }
+
+  String _messageFor(AppLocalizations text, AttemptFailure failure) =>
+      switch (failure) {
+        AttemptStaleRevisionFailure() => text.attemptChanged,
+        AttemptExamUnavailableFailure() => text.examCodeUnavailable,
+        AttemptRemoteFailure() => text.networkUnavailable,
+        _ => text.attemptDeadlinePassed,
+      };
+}
+
+final class _AttemptLoadError extends StatelessWidget {
+  const _AttemptLoadError({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(message, textAlign: TextAlign.center),
+          const SizedBox(height: 16),
+          AppAction(
+            label: AppLocalizations.of(context)!.retry,
+            onPressed: onRetry,
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 final class _TimerBadge extends StatelessWidget {
@@ -400,7 +536,7 @@ final class _AttemptContent extends StatelessWidget {
 
   final int question;
   final int? selectedAnswer;
-  final ValueChanged<int> onAnswerSelected;
+  final ValueChanged<int>? onAnswerSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -427,7 +563,9 @@ final class _AttemptContent extends StatelessWidget {
                 (option) => _AnswerChoice(
                   label: _optionLabel(text, option),
                   selected: selectedAnswer == option,
-                  onTap: () => onAnswerSelected(option),
+                  onTap: onAnswerSelected == null
+                      ? null
+                      : () => onAnswerSelected!(option),
                 ),
               ),
             ),
@@ -456,7 +594,7 @@ final class _AnswerChoice extends StatelessWidget {
 
   final String label;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

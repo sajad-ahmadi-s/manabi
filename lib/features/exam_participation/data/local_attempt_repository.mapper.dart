@@ -2,7 +2,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 // ignore_for_file: type=lint
-// ignore_for_file: invalid_use_of_protected_member
 // ignore_for_file: unused_element, unnecessary_cast, override_on_non_overriding_member
 // ignore_for_file: strict_raw_type, inference_failure_on_untyped_parameter
 
@@ -95,6 +94,13 @@ class LocalAttemptRecordMapper extends ClassMapperBase<LocalAttemptRecord> {
     'status',
     _$status,
   );
+  static int _$revision(LocalAttemptRecord v) => v.revision;
+  static const Field<LocalAttemptRecord, int> _f$revision = Field(
+    'revision',
+    _$revision,
+    opt: true,
+    def: 0,
+  );
   static Map<String, int> _$answers(LocalAttemptRecord v) => v.answers;
   static const Field<LocalAttemptRecord, Map<String, int>> _f$answers = Field(
     'answers',
@@ -110,6 +116,7 @@ class LocalAttemptRecordMapper extends ClassMapperBase<LocalAttemptRecord> {
     #examId: _f$examId,
     #deadlineAt: _f$deadlineAt,
     #status: _f$status,
+    #revision: _f$revision,
     #answers: _f$answers,
   };
 
@@ -120,6 +127,7 @@ class LocalAttemptRecordMapper extends ClassMapperBase<LocalAttemptRecord> {
       examId: data.dec(_f$examId),
       deadlineAt: data.dec(_f$deadlineAt),
       status: data.dec(_f$status),
+      revision: data.dec(_f$revision),
       answers: data.dec(_f$answers),
     );
   }
@@ -202,6 +210,7 @@ abstract class LocalAttemptRecordCopyWith<
     String? examId,
     DateTime? deadlineAt,
     LocalAttemptStatus? status,
+    int? revision,
     Map<String, int>? answers,
   });
   LocalAttemptRecordCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(
@@ -231,6 +240,7 @@ class _LocalAttemptRecordCopyWithImpl<$R, $Out>
     String? examId,
     DateTime? deadlineAt,
     LocalAttemptStatus? status,
+    int? revision,
     Map<String, int>? answers,
   }) => $apply(
     FieldCopyWithData({
@@ -239,6 +249,7 @@ class _LocalAttemptRecordCopyWithImpl<$R, $Out>
       if (examId != null) #examId: examId,
       if (deadlineAt != null) #deadlineAt: deadlineAt,
       if (status != null) #status: status,
+      if (revision != null) #revision: revision,
       if (answers != null) #answers: answers,
     }),
   );
@@ -249,6 +260,7 @@ class _LocalAttemptRecordCopyWithImpl<$R, $Out>
     examId: data.get(#examId, or: $value.examId),
     deadlineAt: data.get(#deadlineAt, or: $value.deadlineAt),
     status: data.get(#status, or: $value.status),
+    revision: data.get(#revision, or: $value.revision),
     answers: data.get(#answers, or: $value.answers),
   );
 

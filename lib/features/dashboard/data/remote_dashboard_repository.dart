@@ -48,5 +48,6 @@ final class RemoteDashboardRepository implements DashboardRepository {
     questionCount: exam.questionCount,
     durationMinutes: (exam.durationSeconds / Duration.secondsPerMinute).ceil(),
     bookletFileId: exam.bookletFileId,
+    publicCode: exam.publicSlug,
   );
 }

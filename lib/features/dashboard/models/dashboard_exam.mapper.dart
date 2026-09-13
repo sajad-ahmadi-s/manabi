@@ -2,7 +2,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 // ignore_for_file: type=lint
-// ignore_for_file: invalid_use_of_protected_member
 // ignore_for_file: unused_element, unnecessary_cast, override_on_non_overriding_member
 // ignore_for_file: strict_raw_type, inference_failure_on_untyped_parameter
 
@@ -63,6 +62,12 @@ class DashboardExamMapper extends ClassMapperBase<DashboardExam> {
     _$bookletFileId,
     opt: true,
   );
+  static String? _$publicCode(DashboardExam v) => v.publicCode;
+  static const Field<DashboardExam, String> _f$publicCode = Field(
+    'publicCode',
+    _$publicCode,
+    opt: true,
+  );
 
   @override
   final MappableFields<DashboardExam> fields = const {
@@ -75,6 +80,7 @@ class DashboardExamMapper extends ClassMapperBase<DashboardExam> {
     #durationMinutes: _f$durationMinutes,
     #scheduleLabel: _f$scheduleLabel,
     #bookletFileId: _f$bookletFileId,
+    #publicCode: _f$publicCode,
   };
 
   static DashboardExam _instantiate(DecodingData data) {
@@ -88,6 +94,7 @@ class DashboardExamMapper extends ClassMapperBase<DashboardExam> {
       durationMinutes: data.dec(_f$durationMinutes),
       scheduleLabel: data.dec(_f$scheduleLabel),
       bookletFileId: data.dec(_f$bookletFileId),
+      publicCode: data.dec(_f$publicCode),
     );
   }
 
@@ -163,6 +170,7 @@ abstract class DashboardExamCopyWith<$R, $In extends DashboardExam, $Out>
     int? durationMinutes,
     String? scheduleLabel,
     String? bookletFileId,
+    String? publicCode,
   });
   DashboardExamCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
@@ -186,6 +194,7 @@ class _DashboardExamCopyWithImpl<$R, $Out>
     int? durationMinutes,
     Object? scheduleLabel = $none,
     Object? bookletFileId = $none,
+    Object? publicCode = $none,
   }) => $apply(
     FieldCopyWithData({
       if (id != null) #id: id,
@@ -197,6 +206,7 @@ class _DashboardExamCopyWithImpl<$R, $Out>
       if (durationMinutes != null) #durationMinutes: durationMinutes,
       if (scheduleLabel != $none) #scheduleLabel: scheduleLabel,
       if (bookletFileId != $none) #bookletFileId: bookletFileId,
+      if (publicCode != $none) #publicCode: publicCode,
     }),
   );
   @override
@@ -210,6 +220,7 @@ class _DashboardExamCopyWithImpl<$R, $Out>
     durationMinutes: data.get(#durationMinutes, or: $value.durationMinutes),
     scheduleLabel: data.get(#scheduleLabel, or: $value.scheduleLabel),
     bookletFileId: data.get(#bookletFileId, or: $value.bookletFileId),
+    publicCode: data.get(#publicCode, or: $value.publicCode),
   );
 
   @override

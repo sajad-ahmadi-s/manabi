@@ -11,6 +11,17 @@ import '../features/authentication/models/auth_session.dart';
 import '../features/dashboard/data/dashboard_repository.dart';
 import '../features/dashboard/data/local_dashboard_repository.dart';
 import '../features/dashboard/data/remote_dashboard_repository.dart';
+import '../features/exam_participation/data/attempt_repository.dart';
+import '../features/exam_participation/data/local_attempt_repository.dart';
+import '../features/exam_participation/data/remote_attempt_repository.dart';
+import '../features/results/data/local_results_repository.dart';
+import '../features/results/data/remote_results_repository.dart';
+import '../features/results/data/results_repository.dart';
+import '../features/descriptive_participation/data/local_descriptive_repository.dart';
+import '../features/descriptive_participation/data/remote_descriptive_repository.dart';
+import '../features/descriptive_marking/data/descriptive_mark_repository.dart';
+import '../features/descriptive_marking/data/local_descriptive_mark_repository.dart';
+import '../features/descriptive_marking/data/remote_descriptive_mark_repository.dart';
 import '../features/exam_creation/data/exam_repository.dart';
 import '../features/exam_creation/data/local_answer_key_repository.dart';
 import '../features/exam_creation/data/local_exam_repository.dart';
@@ -26,6 +37,10 @@ final class AppDependencies {
     required this.examRepository,
     required this.answerKeyRepository,
     required this.fileStorageRepository,
+    required this.attemptRepository,
+    required this.resultsRepository,
+    required this.descriptiveRepository,
+    required this.descriptiveMarkRepository,
     required DashboardRepository Function(AuthSession session)
     dashboardRepositoryFor,
   }) : _dashboardRepositoryFor = dashboardRepositoryFor;
@@ -38,6 +53,10 @@ final class AppDependencies {
     final localExams = LocalExamRepository(preferences);
     final localAnswerKeys = LocalAnswerKeyRepository(preferences);
     final localFiles = LocalFileStorageRepository(preferences);
+    final localAttempts = LocalAttemptRepository(preferences);
+    final localResults = LocalResultsRepository(preferences);
+    final localDescriptive = LocalDescriptiveRepository(preferences);
+    final localDescriptiveMarks = LocalDescriptiveMarkRepository(preferences);
     DashboardRepository localDashboard(AuthSession session) =>
         LocalDashboardRepository(
           preferences: preferences,
@@ -51,6 +70,10 @@ final class AppDependencies {
         examRepository: localExams,
         answerKeyRepository: localAnswerKeys,
         fileStorageRepository: localFiles,
+        attemptRepository: localAttempts,
+        resultsRepository: localResults,
+        descriptiveRepository: localDescriptive,
+        descriptiveMarkRepository: localDescriptiveMarks,
         dashboardRepositoryFor: localDashboard,
       );
     }
@@ -67,6 +90,10 @@ final class AppDependencies {
         cache: localAnswerKeys,
       ),
       fileStorageRepository: RemoteFileStorageRepository(client.api),
+      attemptRepository: RemoteAttemptRepository(client.api),
+      resultsRepository: RemoteResultsRepository(client.api),
+      descriptiveRepository: RemoteDescriptiveRepository(client.api),
+      descriptiveMarkRepository: RemoteDescriptiveMarkRepository(client.api),
       dashboardRepositoryFor: (session) => session.role.canManageExams
           ? RemoteDashboardRepository(api: client.api, ownerId: session.userId)
           : localDashboard(session),
@@ -77,6 +104,10 @@ final class AppDependencies {
   final ExamRepository examRepository;
   final AnswerKeyRepository answerKeyRepository;
   final FileStorageRepository fileStorageRepository;
+  final AttemptRepository attemptRepository;
+  final ResultsRepository resultsRepository;
+  final DescriptiveRepository descriptiveRepository;
+  final DescriptiveMarkRepository descriptiveMarkRepository;
   final DashboardRepository Function(AuthSession session)
   _dashboardRepositoryFor;
 

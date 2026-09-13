@@ -94,3 +94,124 @@ ApiExamListResponse _$ApiExamListResponseFromJson(Map<String, dynamic> json) =>
 ApiBookletUploadResponse _$ApiBookletUploadResponseFromJson(
   Map<String, dynamic> json,
 ) => ApiBookletUploadResponse(fileId: json['file_id'] as String);
+
+ApiParticipantExam _$ApiParticipantExamFromJson(Map<String, dynamic> json) =>
+    ApiParticipantExam(
+      id: json['id'] as String,
+      publicSlug: json['public_slug'] as String,
+      title: json['title'] as String,
+      questionCount: (json['question_count'] as num).toInt(),
+      durationSeconds: (json['duration_seconds'] as num).toInt(),
+      type: $enumDecode(_$ApiExamTypeEnumMap, json['type']),
+    );
+
+ApiDescriptiveImage _$ApiDescriptiveImageFromJson(Map<String, dynamic> json) =>
+    ApiDescriptiveImage(
+      id: json['id'] as String,
+      position: (json['position'] as num).toInt(),
+      originalName: json['original_name'] as String,
+      mediaType: json['media_type'] as String,
+      byteSize: (json['byte_size'] as num).toInt(),
+      frozenAt: json['frozen_at'] == null
+          ? null
+          : DateTime.parse(json['frozen_at'] as String),
+    );
+
+ApiDescriptiveAttempt _$ApiDescriptiveAttemptFromJson(
+  Map<String, dynamic> json,
+) => ApiDescriptiveAttempt(
+  id: json['id'] as String,
+  examId: json['exam_id'] as String,
+  studentId: json['student_id'] as String,
+  studentDisplayName: json['student_display_name'] as String,
+  status: json['status'] as String,
+  deadlineAt: DateTime.parse(json['deadline_at'] as String),
+  images: (json['images'] as List<dynamic>)
+      .map((e) => ApiDescriptiveImage.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  submittedAt: json['submitted_at'] == null
+      ? null
+      : DateTime.parse(json['submitted_at'] as String),
+  score: json['score'] as String?,
+  feedback: json['feedback'] as String?,
+);
+
+ApiDescriptiveAttemptListResponse _$ApiDescriptiveAttemptListResponseFromJson(
+  Map<String, dynamic> json,
+) => ApiDescriptiveAttemptListResponse(
+  items: (json['items'] as List<dynamic>)
+      .map((e) => ApiDescriptiveAttempt.fromJson(e as Map<String, dynamic>))
+      .toList(),
+);
+
+ApiDescriptiveImageListResponse _$ApiDescriptiveImageListResponseFromJson(
+  Map<String, dynamic> json,
+) => ApiDescriptiveImageListResponse(
+  items: (json['items'] as List<dynamic>)
+      .map((e) => ApiDescriptiveImage.fromJson(e as Map<String, dynamic>))
+      .toList(),
+);
+
+Map<String, dynamic> _$ApiDescriptiveMarkRequestToJson(
+  ApiDescriptiveMarkRequest instance,
+) => <String, dynamic>{'score': instance.score, 'feedback': instance.feedback};
+
+ApiAttempt _$ApiAttemptFromJson(Map<String, dynamic> json) => ApiAttempt(
+  id: json['id'] as String,
+  examId: json['exam_id'] as String,
+  status: json['status'] as String,
+  deadlineAt: DateTime.parse(json['deadline_at'] as String),
+  answerRevision: (json['answer_revision'] as num).toInt(),
+  answers: Map<String, int>.from(json['answers'] as Map),
+);
+
+Map<String, dynamic> _$ApiAttemptAnswerRequestToJson(
+  ApiAttemptAnswerRequest instance,
+) => <String, dynamic>{
+  'selected_option': instance.selectedOption,
+  'expected_revision': instance.expectedRevision,
+};
+
+ApiAttemptResult _$ApiAttemptResultFromJson(Map<String, dynamic> json) =>
+    ApiAttemptResult(
+      attemptId: json['attempt_id'] as String,
+      studentId: json['student_id'] as String,
+      studentDisplayName: json['student_display_name'] as String,
+      score: json['score'] as String,
+      maxScore: json['max_score'] as String,
+      percentage: json['percentage'] as String,
+      correctCount: (json['correct_count'] as num).toInt(),
+      wrongCount: (json['wrong_count'] as num).toInt(),
+      unansweredCount: (json['unanswered_count'] as num).toInt(),
+      rank: (json['rank'] as num).toInt(),
+    );
+
+ApiExamResults _$ApiExamResultsFromJson(Map<String, dynamic> json) =>
+    ApiExamResults(
+      examId: json['exam_id'] as String,
+      examTitle: json['exam_title'] as String,
+      released: json['released'] as bool,
+      attempts: (json['attempts'] as List<dynamic>)
+          .map((e) => ApiAttemptResult.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      finalizedAt: json['finalized_at'] == null
+          ? null
+          : DateTime.parse(json['finalized_at'] as String),
+    );
+
+ApiStudentResult _$ApiStudentResultFromJson(Map<String, dynamic> json) =>
+    ApiStudentResult(
+      examId: json['exam_id'] as String,
+      examTitle: json['exam_title'] as String,
+      finalizedAt: DateTime.parse(json['finalized_at'] as String),
+      attemptId: json['attempt_id'] as String,
+      studentId: json['student_id'] as String,
+      studentDisplayName: json['student_display_name'] as String,
+      score: json['score'] as String,
+      maxScore: json['max_score'] as String,
+      percentage: json['percentage'] as String,
+      correctCount: (json['correct_count'] as num).toInt(),
+      wrongCount: (json['wrong_count'] as num).toInt(),
+      unansweredCount: (json['unanswered_count'] as num).toInt(),
+      rank: (json['rank'] as num).toInt(),
+    );

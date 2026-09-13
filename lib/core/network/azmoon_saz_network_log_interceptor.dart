@@ -69,6 +69,8 @@ final class AzmoonSazNetworkLogInterceptor extends Interceptor {
 
   String _format(Object? value) {
     if (value == null) return 'null';
+    if (value is Uint8List) return '<binary ${value.length} bytes>';
+    if (value is List<int>) return '<binary ${value.length} bytes>';
     if (value is FormData) {
       final fields = {for (final field in value.fields) field.key: field.value};
       final files = value.files

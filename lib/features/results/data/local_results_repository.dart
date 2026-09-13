@@ -3,6 +3,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../shared/local_answer_key.dart';
 import '../logic/score_multiple_choice.dart';
+import '../models/organizer_exam_results.dart';
+import '../models/result_entry.dart';
+import '../models/student_exam_result.dart';
+import 'results_repository.dart';
 
 part 'local_results_repository.mapper.dart';
 
@@ -40,28 +44,6 @@ final class LocalExamResults with LocalExamResultsMappable {
   final List<LocalExamResult> results;
 }
 
-abstract interface class ResultsRepository {
-  Future<LocalExamResult> saveObjectiveResult({
-    required String ownerId,
-    required String examOwnerId,
-    required String examId,
-    required Map<int, int> answers,
-    required int questionCount,
-  });
-  Future<LocalExamResult?> readForOwner({
-    required String ownerId,
-    required String examId,
-  });
-  Future<List<LocalExamResult>> readForExam({
-    required String examOwnerId,
-    required String examId,
-  });
-  Future<LocalExamResult?> finalize({
-    required String examOwnerId,
-    required String examId,
-  });
-}
-
 final class LocalResultsRepository implements ResultsRepository {
   LocalResultsRepository(this._preferences);
 
@@ -69,6 +51,8 @@ final class LocalResultsRepository implements ResultsRepository {
   final SharedPreferencesAsync _preferences;
 
   @override
+  bool get isServerBacked => false;
+
   Future<LocalExamResult> saveObjectiveResult({
     required String ownerId,
     required String examOwnerId,
@@ -109,7 +93,6 @@ final class LocalResultsRepository implements ResultsRepository {
     return result;
   }
 
-  @override
   Future<LocalExamResult?> readForOwner({
     required String ownerId,
     required String examId,
@@ -119,7 +102,6 @@ final class LocalResultsRepository implements ResultsRepository {
         .firstOrNull;
   }
 
-  @override
   Future<List<LocalExamResult>> readForExam({
     required String examOwnerId,
     required String examId,
@@ -157,7 +139,6 @@ final class LocalResultsRepository implements ResultsRepository {
     return updated;
   }
 
-  @override
   Future<LocalExamResult?> finalize({
     required String examOwnerId,
     required String examId,
@@ -175,6 +156,56 @@ final class LocalResultsRepository implements ResultsRepository {
       LocalExamResults(results: results).toJson(),
     );
     return released;
+  }
+
+  @override
+  Future<OrganizerExamResults> readForOrganizer({
+    required String organizerId,
+    required String examId,
+  }) async {
+    final entries = await _entriesForExam(organizerId, examId);
+    return OrganizerExamResults(
+      examId: examId,
+      examTitle: '',
+      released:
+          entries.isNotEmpty &&
+          (await readForExam(
+            examOwnerId: organizerId,
+            examId: examId,
+          )).every((result) => result.released),
+      attempts: entries,
+    );
+  }
+
+  @override
+  Future<OrganizerExamResults> release({
+    required String organizerId,
+    required String examId,
+  }) async {
+    await finalizeAll(examOwnerId: organizerId, examId: examId);
+    return readForOrganizer(organizerId: organizerId, examId: examId);
+  }
+
+  @override
+  Future<StudentExamResult> readForStudent({
+    required String studentId,
+    required String examId,
+    String? attemptId,
+  }) async {
+    final result = await readForOwner(ownerId: studentId, examId: examId);
+    if (result == null) throw const ResultsUnavailableFailure();
+    if (!result.released) return StudentExamResult.pending(examId: examId);
+    final entries = await _entriesForExam(result.examOwnerId, examId);
+    final entry = entries
+        .where((entry) => entry.studentId == studentId)
+        .firstOrNull;
+    if (entry == null) throw const ResultsUnavailableFailure();
+    return StudentExamResult.released(
+      examId: examId,
+      examTitle: '',
+      finalizedAt: DateTime.now().toUtc(),
+      result: entry,
+    );
   }
 
   LocalExamResult _copyWithReleased(LocalExamResult current) => LocalExamResult(
@@ -219,6 +250,44 @@ final class LocalResultsRepository implements ResultsRepository {
   Map<int, int> _demoAnswerKey(int questionCount) => {
     for (var question = 1; question <= questionCount; question++) question: 0,
   };
+
+  Future<List<ResultEntry>> _entriesForExam(
+    String organizerId,
+    String examId,
+  ) async {
+    final results = await readForExam(examOwnerId: organizerId, examId: examId);
+    final ranked = [...results]
+      ..sort((left, right) {
+        final comparison = right.score.compareTo(left.score);
+        return comparison != 0
+            ? comparison
+            : left.ownerId.compareTo(right.ownerId);
+      });
+    final ranks = <String, int>{};
+    for (var index = 0; index < ranked.length; index++) {
+      if (index == 0 || ranked[index].score != ranked[index - 1].score) {
+        ranks[ranked[index].ownerId] = index + 1;
+      } else {
+        ranks[ranked[index].ownerId] = ranks[ranked[index - 1].ownerId]!;
+      }
+    }
+    return ranked
+        .map(
+          (result) => ResultEntry(
+            attemptId: '${result.examId}:${result.ownerId}',
+            studentId: result.ownerId,
+            studentDisplayName: result.ownerId,
+            score: result.score,
+            maxScore: result.maxScore,
+            percentage: result.percentage,
+            correctCount: result.correct,
+            wrongCount: result.wrong,
+            unansweredCount: result.unanswered,
+            rank: ranks[result.ownerId]!,
+          ),
+        )
+        .toList(growable: false);
+  }
 }
 
 extension on Iterable<LocalExamResult> {
@@ -227,4 +296,8 @@ extension on Iterable<LocalExamResult> {
 
 extension on Iterable<LocalAnswerKey> {
   LocalAnswerKey? get firstOrNull => isEmpty ? null : first;
+}
+
+extension on Iterable<ResultEntry> {
+  ResultEntry? get firstOrNull => isEmpty ? null : first;
 }

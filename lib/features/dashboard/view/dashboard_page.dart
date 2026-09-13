@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -11,15 +12,21 @@ import '../../descriptive_marking/view/descriptive_marking_page.dart';
 import '../../subscription/view/subscription_page.dart';
 import '../../exam_creation/view/exam_creation_page.dart';
 import '../../exam_participation/view/exam_participation_page.dart';
+import '../../exam_participation/view/exam_code_page.dart';
 import '../../results/view/exam_results_page.dart';
 import '../cubit/dashboard_cubit.dart';
 import '../models/dashboard_exam.dart';
 import '../models/dashboard_summary.dart';
 
 final class DashboardPage extends StatelessWidget {
-  const DashboardPage({super.key, this.canManageExams = true});
+  const DashboardPage({
+    super.key,
+    this.canManageExams = true,
+    this.isRemoteStudentMode = false,
+  });
 
   final bool canManageExams;
+  final bool isRemoteStudentMode;
 
   @override
   Widget build(BuildContext context) {
@@ -67,18 +74,71 @@ final class DashboardPage extends StatelessWidget {
           const SizedBox(width: 8),
         ],
       ),
-      body: BlocBuilder<DashboardCubit, DashboardState>(
-        builder: (context, state) => switch (state.status) {
-          DashboardStatus.initial ||
-          DashboardStatus.loading => const _DashboardLoading(),
-          DashboardStatus.error => _DashboardError(
-            onRetry: context.read<DashboardCubit>().load,
-          ),
-          DashboardStatus.success => _DashboardContent(
-            state: state,
-            canManageExams: canManageExams,
-          ),
-        },
+      body: isRemoteStudentMode
+          ? const _RemoteStudentDashboard()
+          : BlocBuilder<DashboardCubit, DashboardState>(
+              builder: (context, state) => switch (state.status) {
+                DashboardStatus.initial ||
+                DashboardStatus.loading => const _DashboardLoading(),
+                DashboardStatus.error => _DashboardError(
+                  onRetry: context.read<DashboardCubit>().load,
+                ),
+                DashboardStatus.success => _DashboardContent(
+                  state: state,
+                  canManageExams: canManageExams,
+                ),
+              },
+            ),
+    );
+  }
+}
+
+final class _RemoteStudentDashboard extends StatelessWidget {
+  const _RemoteStudentDashboard();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context)!;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 680),
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            AppSurface(
+              padding: const EdgeInsets.all(28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CircleAvatar(
+                    radius: 30,
+                    child: const AppIcon(kind: AppIconKind.clipboard, size: 30),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    text.studentDashboardGreeting,
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    text.studentDashboardDescription,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                  const SizedBox(height: 24),
+                  AppAction(
+                    label: text.enterExamCode,
+                    icon: Icons.login_rounded,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ExamCodePage(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -385,6 +445,13 @@ final class _ExamCard extends StatelessWidget {
           const SizedBox(height: 18),
           if (exam.scheduleLabel case final String schedule)
             Text(schedule, style: Theme.of(context).textTheme.bodyMedium),
+          if (canPreviewExam &&
+              (exam.status == DashboardExamStatus.scheduled ||
+                  exam.status == DashboardExamStatus.active) &&
+              exam.publicCode != null) ...[
+            const SizedBox(height: 12),
+            _ExamCode(code: exam.publicCode!),
+          ],
           const SizedBox(height: 10),
           Wrap(
             spacing: 16,
@@ -478,6 +545,59 @@ final class _ExamCard extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+final class _ExamCode extends StatelessWidget {
+  const _ExamCode({required this.code});
+
+  final String code;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.secondaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 4, 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    text.examAccessCode,
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
+                  const SizedBox(height: 2),
+                  SelectableText(
+                    code,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: text.copy,
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: code));
+                if (context.mounted) {
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(text.examCodeCopied)));
+                }
+              },
+              icon: const Icon(Icons.copy_rounded),
+            ),
+          ],
+        ),
       ),
     );
   }

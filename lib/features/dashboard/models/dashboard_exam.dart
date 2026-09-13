@@ -16,6 +16,7 @@ final class DashboardExam with DashboardExamMappable {
     required this.durationMinutes,
     this.scheduleLabel,
     this.bookletFileId,
+    this.publicCode,
   });
 
   final String id;
@@ -27,4 +28,5 @@ final class DashboardExam with DashboardExamMappable {
   final int durationMinutes;
   final String? scheduleLabel;
   final String? bookletFileId;
+  final String? publicCode;
 }

@@ -1249,6 +1249,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preview descriptive exam'**
   String get previewDescriptive;
+
+  /// No description provided for @studentDashboardGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to take an exam?'**
+  String get studentDashboardGreeting;
+
+  /// No description provided for @studentDashboardDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the exam code shared by your organizer to start or resume your attempt.'**
+  String get studentDashboardDescription;
+
+  /// No description provided for @enterExamCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter exam code'**
+  String get enterExamCode;
+
+  /// No description provided for @examCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam code'**
+  String get examCode;
+
+  /// No description provided for @examCodeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code shared by your organizer. You can safely leave and resume while the exam is open.'**
+  String get examCodeDescription;
+
+  /// No description provided for @examCodeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an exam code.'**
+  String get examCodeRequired;
+
+  /// No description provided for @examCodeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This exam is unavailable or is not currently open.'**
+  String get examCodeUnavailable;
+
+  /// No description provided for @examAccessCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Student access code'**
+  String get examAccessCode;
+
+  /// No description provided for @examCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam code copied.'**
+  String get examCodeCopied;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @attemptChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answers changed in another session. The latest attempt has been restored.'**
+  String get attemptChanged;
 }
 
 class _AppLocalizationsDelegate

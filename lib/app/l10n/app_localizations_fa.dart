@@ -607,4 +607,41 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get previewDescriptive => 'پیش‌نمایش آزمون تشریحی';
+
+  @override
+  String get studentDashboardGreeting => 'آماده شرکت در آزمون هستید؟';
+
+  @override
+  String get studentDashboardDescription =>
+      'کد آزمون را که برگزارکننده برایتان ارسال کرده وارد کنید تا آزمون را شروع یا ادامه دهید.';
+
+  @override
+  String get enterExamCode => 'ورود کد آزمون';
+
+  @override
+  String get examCode => 'کد آزمون';
+
+  @override
+  String get examCodeDescription =>
+      'کدی را که برگزارکننده در اختیارتان گذاشته وارد کنید. تا زمانی که آزمون فعال است، می‌توانید خارج شوید و دوباره ادامه دهید.';
+
+  @override
+  String get examCodeRequired => 'کد آزمون را وارد کنید.';
+
+  @override
+  String get examCodeUnavailable =>
+      'این آزمون در دسترس نیست یا اکنون فعال نیست.';
+
+  @override
+  String get examAccessCode => 'کد دسترسی دانش‌آموزان';
+
+  @override
+  String get examCodeCopied => 'کد آزمون کپی شد.';
+
+  @override
+  String get copy => 'کپی';
+
+  @override
+  String get attemptChanged =>
+      'پاسخ‌ها در دستگاه دیگری تغییر کرده‌اند. آخرین وضعیت آزمون بازیابی شد.';
 }

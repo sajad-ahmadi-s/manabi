@@ -610,4 +610,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get previewDescriptive => 'Preview descriptive exam';
+
+  @override
+  String get studentDashboardGreeting => 'Ready to take an exam?';
+
+  @override
+  String get studentDashboardDescription =>
+      'Enter the exam code shared by your organizer to start or resume your attempt.';
+
+  @override
+  String get enterExamCode => 'Enter exam code';
+
+  @override
+  String get examCode => 'Exam code';
+
+  @override
+  String get examCodeDescription =>
+      'Enter the code shared by your organizer. You can safely leave and resume while the exam is open.';
+
+  @override
+  String get examCodeRequired => 'Enter an exam code.';
+
+  @override
+  String get examCodeUnavailable =>
+      'This exam is unavailable or is not currently open.';
+
+  @override
+  String get examAccessCode => 'Student access code';
+
+  @override
+  String get examCodeCopied => 'Exam code copied.';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get attemptChanged =>
+      'Your answers changed in another session. The latest attempt has been restored.';
 }

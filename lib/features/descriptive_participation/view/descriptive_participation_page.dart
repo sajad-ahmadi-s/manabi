@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/widgets/app_action.dart';
@@ -9,7 +8,14 @@ import '../../authentication/cubit/authentication_cubit.dart';
 import '../data/local_descriptive_repository.dart';
 
 final class DescriptiveParticipationPage extends StatefulWidget {
-  const DescriptiveParticipationPage({super.key});
+  const DescriptiveParticipationPage({
+    this.examId = 'descriptive-demo',
+    this.title,
+    super.key,
+  });
+
+  final String examId;
+  final String? title;
 
   @override
   State<DescriptiveParticipationPage> createState() =>
@@ -19,7 +25,7 @@ final class DescriptiveParticipationPage extends StatefulWidget {
 final class _DescriptiveParticipationPageState
     extends State<DescriptiveParticipationPage> {
   final List<String> _answerPages = [];
-  late final LocalDescriptiveRepository _repository;
+  late final DescriptiveRepository _repository;
   String? _ownerId;
   bool _loaded = false;
   bool _submitted = false;
@@ -29,7 +35,7 @@ final class _DescriptiveParticipationPageState
     super.didChangeDependencies();
     if (_loaded) return;
     _loaded = true;
-    _repository = LocalDescriptiveRepository(SharedPreferencesAsync());
+    _repository = context.read<DescriptiveRepository>();
     _ownerId = context.read<AuthenticationCubit>().state.session?.userId;
     _restoreAttempt();
   }
@@ -39,7 +45,7 @@ final class _DescriptiveParticipationPageState
     if (ownerId == null) return;
     final attempt = await _repository.read(
       ownerId: ownerId,
-      examId: 'descriptive-demo',
+      examId: widget.examId,
     );
     if (!mounted) return;
     setState(() {
@@ -55,7 +61,7 @@ final class _DescriptiveParticipationPageState
     final text = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: Text(text.descriptiveExam),
+        title: Text(widget.title ?? text.descriptiveExam),
         actions: [
           _TimeBadge(label: text.demoTimer),
           const SizedBox(width: 16),
@@ -100,7 +106,7 @@ final class _DescriptiveParticipationPageState
     try {
       final attempt = await _repository.pickAndAddImage(
         ownerId: ownerId,
-        examId: 'descriptive-demo',
+        examId: widget.examId,
       );
       if (!mounted || attempt == null) return;
       setState(() {
@@ -128,7 +134,7 @@ final class _DescriptiveParticipationPageState
     if (ownerId == null || _submitted) return;
     final attempt = await _repository.removeImage(
       ownerId: ownerId,
-      examId: 'descriptive-demo',
+      examId: widget.examId,
       index: index,
     );
     if (!mounted) return;
@@ -142,7 +148,7 @@ final class _DescriptiveParticipationPageState
   Future<void> _submit() async {
     final ownerId = _ownerId;
     if (ownerId == null) return;
-    await _repository.submit(ownerId: ownerId, examId: 'descriptive-demo');
+    await _repository.submit(ownerId: ownerId, examId: widget.examId);
     if (!mounted) return;
     setState(() => _submitted = true);
     _showSubmittedMessage(context);

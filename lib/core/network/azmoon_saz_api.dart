@@ -1,5 +1,5 @@
-import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
+import 'package:dio/dio.dart';
 
 import 'api_models.dart';
 
@@ -53,4 +53,79 @@ abstract class AzmoonSazApi {
 
   @POST('/v1/exams/{examId}/publish')
   Future<ApiExam> publishExam(@Path('examId') String examId);
+
+  @GET('/v1/exam-links/{slug}')
+  Future<ApiParticipantExam> resolveExamLink(@Path('slug') String slug);
+
+  @POST('/v1/exams/{examId}/attempts/main')
+  Future<ApiAttempt> startMainAttempt(@Path('examId') String examId);
+
+  @GET('/v1/attempts/{attemptId}')
+  Future<ApiAttempt> getAttempt(@Path('attemptId') String attemptId);
+
+  @GET('/v1/attempts/{attemptId}/booklet')
+  @DioResponseType(ResponseType.bytes)
+  Future<List<int>> downloadAttemptBooklet(@Path('attemptId') String attemptId);
+
+  @PUT('/v1/attempts/{attemptId}/answers/{questionNumber}')
+  Future<ApiAttempt> saveAttemptAnswer(
+    @Path('attemptId') String attemptId,
+    @Path('questionNumber') int questionNumber,
+    @Body() ApiAttemptAnswerRequest request,
+  );
+
+  @POST('/v1/attempts/{attemptId}/submit')
+  Future<ApiAttempt> submitAttempt(@Path('attemptId') String attemptId);
+
+  @GET('/v1/exams/{examId}/results')
+  Future<ApiExamResults> getExamResults(@Path('examId') String examId);
+
+  @POST('/v1/exams/{examId}/results/release')
+  Future<ApiExamResults> releaseExamResults(@Path('examId') String examId);
+
+  @GET('/v1/attempts/{attemptId}/result')
+  Future<ApiStudentResult> getStudentResult(
+    @Path('attemptId') String attemptId,
+  );
+
+  @POST('/v1/attempts/{attemptId}/images')
+  @MultiPart()
+  Future<ApiDescriptiveImage> uploadDescriptiveImage(
+    @Path('attemptId') String attemptId,
+    @Part(name: 'image') MultipartFile image,
+  );
+
+  @DELETE('/v1/attempts/{attemptId}/images/{imageId}')
+  Future<void> deleteDescriptiveImage(
+    @Path('attemptId') String attemptId,
+    @Path('imageId') String imageId,
+  );
+
+  @POST('/v1/attempts/{attemptId}/images/finalize')
+  Future<ApiDescriptiveAttempt> finalizeDescriptiveAttempt(
+    @Path('attemptId') String attemptId,
+  );
+
+  @GET('/v1/attempts/{attemptId}/images')
+  Future<ApiDescriptiveImageListResponse> listDescriptiveImages(
+    @Path('attemptId') String attemptId,
+  );
+
+  @GET('/v1/exams/{examId}/descriptive-attempts')
+  Future<ApiDescriptiveAttemptListResponse> listDescriptiveAttempts(
+    @Path('examId') String examId,
+  );
+
+  @GET('/v1/attempts/{attemptId}/images/{imageId}')
+  @DioResponseType(ResponseType.bytes)
+  Future<List<int>> downloadDescriptiveImage(
+    @Path('attemptId') String attemptId,
+    @Path('imageId') String imageId,
+  );
+
+  @PUT('/v1/attempts/{attemptId}/mark')
+  Future<ApiDescriptiveAttempt> markDescriptiveAttempt(
+    @Path('attemptId') String attemptId,
+    @Body() ApiDescriptiveMarkRequest request,
+  );
 }
