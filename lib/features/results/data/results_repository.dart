@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../models/organizer_exam_results.dart';
 import '../models/student_exam_result.dart';
 
@@ -28,6 +30,11 @@ abstract interface class ResultsRepository {
   });
 
   Future<OrganizerExamResults> release({
+    required String organizerId,
+    required String examId,
+  });
+
+  Future<Uint8List> exportForOrganizer({
     required String organizerId,
     required String examId,
   });

@@ -1,5 +1,6 @@
 import 'package:dart_mappable/dart_mappable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:typed_data';
 
 import '../../../shared/local_answer_key.dart';
 import '../logic/score_multiple_choice.dart';
@@ -52,6 +53,12 @@ final class LocalResultsRepository implements ResultsRepository {
 
   @override
   bool get isServerBacked => false;
+
+  @override
+  Future<Uint8List> exportForOrganizer({
+    required String organizerId,
+    required String examId,
+  }) => Future.error(const ResultsUnavailableFailure());
 
   Future<LocalExamResult> saveObjectiveResult({
     required String ownerId,

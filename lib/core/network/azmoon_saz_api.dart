@@ -51,9 +51,7 @@ abstract class AzmoonSazApi {
   );
 
   @GET('/v1/exams/{examId}/answer-key')
-  Future<ApiAnswerKeyResponse> readAnswerKey(
-    @Path('examId') String examId,
-  );
+  Future<ApiAnswerKeyResponse> readAnswerKey(@Path('examId') String examId);
 
   @POST('/v1/exams/{examId}/booklet')
   @MultiPart()
@@ -103,6 +101,10 @@ abstract class AzmoonSazApi {
 
   @GET('/v1/exams/{examId}/results')
   Future<ApiExamResults> getExamResults(@Path('examId') String examId);
+
+  @GET('/v1/exams/{examId}/results/export')
+  @DioResponseType(ResponseType.bytes)
+  Future<List<int>> downloadExamResults(@Path('examId') String examId);
 
   @POST('/v1/exams/{examId}/results/release')
   Future<ApiExamResults> releaseExamResults(@Path('examId') String examId);

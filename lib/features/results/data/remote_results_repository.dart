@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'dart:typed_data';
 
 import '../../../core/network/api_failure.dart';
 import '../../../core/network/api_models.dart';
@@ -40,6 +41,22 @@ final class RemoteResultsRepository implements ResultsRepository {
   }) async {
     try {
       return _organizerResults(await _api.releaseExamResults(examId));
+    } on DioException catch (error) {
+      throw _failure(ApiFailure.fromDio(error));
+    } on ResultsFailure {
+      rethrow;
+    } on Object {
+      throw const ResultsRemoteFailure();
+    }
+  }
+
+  @override
+  Future<Uint8List> exportForOrganizer({
+    required String organizerId,
+    required String examId,
+  }) async {
+    try {
+      return Uint8List.fromList(await _api.downloadExamResults(examId));
     } on DioException catch (error) {
       throw _failure(ApiFailure.fromDio(error));
     } on ResultsFailure {

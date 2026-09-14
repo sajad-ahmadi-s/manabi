@@ -1,4 +1,5 @@
 import 'package:azmoon_saz/features/results/cubit/results_cubit.dart';
+import 'dart:typed_data';
 import 'package:azmoon_saz/features/results/data/results_repository.dart';
 import 'package:azmoon_saz/features/results/models/organizer_exam_results.dart';
 import 'package:azmoon_saz/features/results/models/result_entry.dart';
@@ -83,6 +84,12 @@ final class _ResultsRepositoryStub implements ResultsRepository {
     if (error case final ResultsFailure failure) throw failure;
     return const StudentExamResult.pending(examId: 'exam-1');
   }
+
+  @override
+  Future<Uint8List> exportForOrganizer({
+    required String organizerId,
+    required String examId,
+  }) => Future.value(Uint8List(0));
 
   OrganizerExamResults _results({required bool released}) =>
       OrganizerExamResults(
