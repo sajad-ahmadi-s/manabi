@@ -104,6 +104,15 @@ final class _PendingAuthenticationRepository
 
   @override
   Future<void> revokeAllSessions() async {}
+
+  @override
+  Future<void> requestPasswordReset({required String email}) async {}
+
+  @override
+  Future<void> confirmPasswordReset({
+    required String token,
+    required String newPassword,
+  }) async {}
 }
 
 final class _SettingsRepository implements SettingsRepository {

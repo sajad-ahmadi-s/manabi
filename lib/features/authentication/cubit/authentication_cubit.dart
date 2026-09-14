@@ -100,6 +100,32 @@ final class AuthenticationCubit extends Cubit<AuthenticationState> {
     }
   }
 
+  Future<AuthenticationFailure?> requestPasswordReset({
+    required String email,
+  }) async {
+    try {
+      await _repository.requestPasswordReset(email: email);
+      return null;
+    } on AuthenticationFailure catch (error) {
+      return error;
+    }
+  }
+
+  Future<AuthenticationFailure?> confirmPasswordReset({
+    required String token,
+    required String newPassword,
+  }) async {
+    try {
+      await _repository.confirmPasswordReset(
+        token: token,
+        newPassword: newPassword,
+      );
+      return null;
+    } on AuthenticationFailure catch (error) {
+      return error;
+    }
+  }
+
   Future<void> _run(Future<AuthSession> Function() action) async {
     emit(
       state.copyWith(status: AuthenticationStatus.loading, errorMessage: null),

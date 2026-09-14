@@ -148,6 +148,35 @@ final class RemoteAuthenticationRepository implements AuthenticationRepository {
     }
   }
 
+  @override
+  Future<void> requestPasswordReset({required String email}) async {
+    try {
+      await _client.api.requestPasswordReset(
+        ApiPasswordResetRequest(email: email.trim()),
+      );
+    } on DioException catch (error) {
+      throw _authenticationFailure(ApiFailure.fromDio(error));
+    } on Object {
+      throw const AuthenticationRemoteFailure();
+    }
+  }
+
+  @override
+  Future<void> confirmPasswordReset({
+    required String token,
+    required String newPassword,
+  }) async {
+    try {
+      await _client.api.confirmPasswordReset(
+        ApiPasswordResetConfirmRequest(token: token, newPassword: newPassword),
+      );
+    } on DioException catch (error) {
+      throw _authenticationFailure(ApiFailure.fromDio(error));
+    } on Object {
+      throw const AuthenticationRemoteFailure();
+    }
+  }
+
   AuthSession _sessionFromAccount(ApiAccount account, String accessToken) =>
       AuthSession(
         userId: account.id,

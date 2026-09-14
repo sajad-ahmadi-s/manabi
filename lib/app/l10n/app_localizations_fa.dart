@@ -795,4 +795,22 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get attemptChanged =>
       'پاسخ‌ها در دستگاه دیگری تغییر کرده‌اند. آخرین وضعیت آزمون بازیابی شد.';
+
+  @override
+  String get forgotPassword => 'رمز عبور را فراموش کرده‌اید؟';
+
+  @override
+  String get sendResetLink => 'ارسال لینک بازیابی';
+
+  @override
+  String get resetPassword => 'بازیابی رمز عبور';
+
+  @override
+  String get resetToken => 'کد بازیابی';
+
+  @override
+  String get passwordResetEmailSent => 'کد بازیابی به ایمیل شما ارسال شد.';
+
+  @override
+  String get passwordResetCompleted => 'رمز عبور با موفقیت تغییر کرد.';
 }

@@ -64,6 +64,8 @@ final class AuthenticationPage extends StatelessWidget {
                                                   email: email,
                                                   password: password,
                                                 ),
+                                        onForgotPassword: () =>
+                                            _showPasswordResetDialog(context),
                                       ),
                                       _AuthForm(
                                         buttonLabel: text.createAccount,
@@ -345,6 +347,7 @@ final class _AuthForm extends StatefulWidget {
     required this.emailLabel,
     required this.helper,
     required this.onSubmit,
+    this.onForgotPassword,
     this.showRoleSelector = false,
   });
 
@@ -353,6 +356,7 @@ final class _AuthForm extends StatefulWidget {
   final String emailLabel;
   final String helper;
   final void Function(String email, String password, AccountRole role) onSubmit;
+  final VoidCallback? onForgotPassword;
   final bool showRoleSelector;
 
   @override
@@ -416,6 +420,14 @@ final class _AuthFormState extends State<_AuthForm> {
             ),
           ),
           const SizedBox(height: 12),
+          if (widget.onForgotPassword != null)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                onPressed: widget.onForgotPassword,
+                child: Text(AppLocalizations.of(context)!.forgotPassword),
+              ),
+            ),
           if (widget.showRoleSelector) ...[
             UiSelect(
               label: AppLocalizations.of(context)!.accountRole,
@@ -459,6 +471,94 @@ final class _AuthFormState extends State<_AuthForm> {
       ),
     ),
   );
+}
+
+Future<void> _showPasswordResetDialog(BuildContext context) async {
+  final emailController = TextEditingController();
+  final text = AppLocalizations.of(context)!;
+  try {
+    final requested = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(text.forgotPassword),
+        content: UiTextEntry(label: text.email, controller: emailController),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(text.cancel),
+          ),
+          FilledButton(
+            onPressed: () async {
+              final failure = await context
+                  .read<AuthenticationCubit>()
+                  .requestPasswordReset(email: emailController.text);
+              if (dialogContext.mounted) {
+                Navigator.of(dialogContext).pop(failure == null);
+              }
+            },
+            child: Text(text.sendResetLink),
+          ),
+        ],
+      ),
+    );
+    if (!context.mounted || requested != true) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(text.passwordResetEmailSent)));
+
+    final tokenController = TextEditingController();
+    final passwordController = TextEditingController();
+    try {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(text.resetPassword),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              UiTextEntry(label: text.resetToken, controller: tokenController),
+              const SizedBox(height: 12),
+              UiTextEntry(
+                label: text.newPassword,
+                obscureText: true,
+                controller: passwordController,
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(text.cancel),
+            ),
+            FilledButton(
+              onPressed: () async {
+                final failure = await context
+                    .read<AuthenticationCubit>()
+                    .confirmPasswordReset(
+                      token: tokenController.text,
+                      newPassword: passwordController.text,
+                    );
+                if (dialogContext.mounted) {
+                  Navigator.of(dialogContext).pop(failure == null);
+                }
+              },
+              child: Text(text.resetPassword),
+            ),
+          ],
+        ),
+      );
+      if (context.mounted && confirmed == true) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(text.passwordResetCompleted)));
+      }
+    } finally {
+      tokenController.dispose();
+      passwordController.dispose();
+    }
+  } finally {
+    emailController.dispose();
+  }
 }
 
 String _errorMessage(BuildContext context, String code) {

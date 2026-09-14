@@ -46,6 +46,17 @@ Map<String, dynamic> _$ApiChangePasswordRequestToJson(
   'new_password': instance.newPassword,
 };
 
+Map<String, dynamic> _$ApiPasswordResetRequestToJson(
+  ApiPasswordResetRequest instance,
+) => <String, dynamic>{'email': instance.email};
+
+Map<String, dynamic> _$ApiPasswordResetConfirmRequestToJson(
+  ApiPasswordResetConfirmRequest instance,
+) => <String, dynamic>{
+  'token': instance.token,
+  'new_password': instance.newPassword,
+};
+
 Map<String, dynamic> _$ApiUpdateProfileRequestToJson(
   ApiUpdateProfileRequest instance,
 ) => <String, dynamic>{'display_name': instance.displayName};

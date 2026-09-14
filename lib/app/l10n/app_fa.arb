@@ -241,4 +241,11 @@
   ,"examCodeCopied": "کد آزمون کپی شد."
   ,"copy": "کپی"
   ,"attemptChanged": "پاسخ‌ها در دستگاه دیگری تغییر کرده‌اند. آخرین وضعیت آزمون بازیابی شد."
+  ,"forgotPassword": "رمز عبور را فراموش کرده‌اید؟"
+  ,"sendResetLink": "ارسال لینک بازیابی"
+  ,"resetPassword": "بازیابی رمز عبور"
+  ,"resetToken": "کد بازیابی"
+  ,"newPassword": "رمز عبور جدید"
+  ,"passwordResetEmailSent": "کد بازیابی به ایمیل شما ارسال شد."
+  ,"passwordResetCompleted": "رمز عبور با موفقیت تغییر کرد."
 }

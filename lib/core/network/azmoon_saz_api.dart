@@ -15,6 +15,14 @@ abstract class AzmoonSazApi {
   @POST('/v1/auth/login')
   Future<ApiSession> login(@Body() ApiLoginRequest request);
 
+  @POST('/v1/auth/password-reset/request')
+  Future<void> requestPasswordReset(@Body() ApiPasswordResetRequest request);
+
+  @POST('/v1/auth/password-reset/confirm')
+  Future<void> confirmPasswordReset(
+    @Body() ApiPasswordResetConfirmRequest request,
+  );
+
   @POST('/v1/auth/refresh')
   Future<ApiSession> refresh(@Body() ApiRefreshRequest request);
 

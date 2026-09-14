@@ -90,6 +90,29 @@ final class ApiChangePasswordRequest {
   Map<String, dynamic> toJson() => _$ApiChangePasswordRequestToJson(this);
 }
 
+@JsonSerializable(createFactory: false)
+final class ApiPasswordResetRequest {
+  const ApiPasswordResetRequest({required this.email});
+
+  final String email;
+
+  Map<String, dynamic> toJson() => _$ApiPasswordResetRequestToJson(this);
+}
+
+@JsonSerializable(createFactory: false)
+final class ApiPasswordResetConfirmRequest {
+  const ApiPasswordResetConfirmRequest({
+    required this.token,
+    required this.newPassword,
+  });
+
+  final String token;
+  @JsonKey(name: 'new_password')
+  final String newPassword;
+
+  Map<String, dynamic> toJson() => _$ApiPasswordResetConfirmRequestToJson(this);
+}
+
 @JsonSerializable(fieldRename: FieldRename.snake, createFactory: false)
 final class ApiUpdateProfileRequest {
   const ApiUpdateProfileRequest({required this.displayName});

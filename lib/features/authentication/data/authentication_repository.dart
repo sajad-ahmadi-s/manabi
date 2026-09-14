@@ -52,6 +52,11 @@ abstract interface class AuthenticationRepository {
   });
   Future<void> updateProfile({required String displayName});
   Future<void> revokeAllSessions();
+  Future<void> requestPasswordReset({required String email});
+  Future<void> confirmPasswordReset({
+    required String token,
+    required String newPassword,
+  });
 }
 
 final class LocalAuthenticationRepository implements AuthenticationRepository {
@@ -109,6 +114,19 @@ final class LocalAuthenticationRepository implements AuthenticationRepository {
   @override
   Future<void> revokeAllSessions() async {
     await signOut();
+  }
+
+  @override
+  Future<void> requestPasswordReset({required String email}) async {
+    throw const AuthenticationRemoteFailure();
+  }
+
+  @override
+  Future<void> confirmPasswordReset({
+    required String token,
+    required String newPassword,
+  }) async {
+    throw const InvalidCredentialsFailure();
   }
 
   @override

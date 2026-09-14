@@ -795,4 +795,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get attemptChanged =>
       'Your answers changed in another session. The latest attempt has been restored.';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get sendResetLink => 'Send reset link';
+
+  @override
+  String get resetPassword => 'Reset password';
+
+  @override
+  String get resetToken => 'Reset token';
+
+  @override
+  String get passwordResetEmailSent => 'Check your email for the reset token.';
+
+  @override
+  String get passwordResetCompleted => 'Password reset completed.';
 }

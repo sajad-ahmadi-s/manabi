@@ -241,4 +241,11 @@
   ,"examCodeCopied": "Exam code copied."
   ,"copy": "Copy"
   ,"attemptChanged": "Your answers changed in another session. The latest attempt has been restored."
+  ,"forgotPassword": "Forgot password?"
+  ,"sendResetLink": "Send reset link"
+  ,"resetPassword": "Reset password"
+  ,"resetToken": "Reset token"
+  ,"newPassword": "New password"
+  ,"passwordResetEmailSent": "Check your email for the reset token."
+  ,"passwordResetCompleted": "Password reset completed."
 }

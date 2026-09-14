@@ -1543,6 +1543,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your answers changed in another session. The latest attempt has been restored.'**
   String get attemptChanged;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @sendResetLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get sendResetLink;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get resetPassword;
+
+  /// No description provided for @resetToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset token'**
+  String get resetToken;
+
+  /// No description provided for @passwordResetEmailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email for the reset token.'**
+  String get passwordResetEmailSent;
+
+  /// No description provided for @passwordResetCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset completed.'**
+  String get passwordResetCompleted;
 }
 
 class _AppLocalizationsDelegate
