@@ -602,6 +602,12 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
+  /// No description provided for @archiveExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive exam'**
+  String get archiveExam;
+
   /// No description provided for @dashboard.
   ///
   /// In en, this message translates to:

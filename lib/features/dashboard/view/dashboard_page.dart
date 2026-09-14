@@ -15,6 +15,7 @@ import '../../descriptive_marking/view/descriptive_marking_page.dart';
 import '../../descriptive_participation/view/descriptive_participation_page.dart';
 import '../../subscription/view/subscription_page.dart';
 import '../../exam_creation/view/exam_creation_page.dart';
+import '../../exam_creation/data/exam_repository.dart';
 import '../../exam_participation/view/exam_participation_page.dart';
 import '../../exam_participation/view/exam_code_page.dart';
 import '../../results/view/exam_results_page.dart';
@@ -28,10 +29,12 @@ final class DashboardPage extends StatelessWidget {
     super.key,
     this.canManageExams = true,
     this.isRemoteStudentMode = false,
+    this.examRepository,
   });
 
   final bool canManageExams;
   final bool isRemoteStudentMode;
+  final ExamRepository? examRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -95,6 +98,7 @@ final class DashboardPage extends StatelessWidget {
                 DashboardStatus.success => _DashboardContent(
                   state: state,
                   canManageExams: canManageExams,
+                  examRepository: examRepository,
                 ),
               },
             ),
@@ -282,10 +286,15 @@ final class _StudentAttemptCard extends StatelessWidget {
 }
 
 final class _DashboardContent extends StatelessWidget {
-  const _DashboardContent({required this.state, required this.canManageExams});
+  const _DashboardContent({
+    required this.state,
+    required this.canManageExams,
+    this.examRepository,
+  });
 
   final DashboardState state;
   final bool canManageExams;
+  final ExamRepository? examRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -308,8 +317,7 @@ final class _DashboardContent extends StatelessWidget {
                     wide ? 32 : 20,
                     wide ? 32 : 20,
                     wide ? 32 : 20,
-                    (wide ? 32 : 20) +
-                        MediaQuery.viewPaddingOf(context).bottom,
+                    (wide ? 32 : 20) + MediaQuery.viewPaddingOf(context).bottom,
                   ),
                   children: [
                     _DashboardWelcome(),
@@ -366,6 +374,10 @@ final class _DashboardContent extends StatelessWidget {
                               canManageExams ||
                               state.exams[index].status ==
                                   DashboardExamStatus.closed,
+                          examRepository: examRepository,
+                          onLifecycleChanged: examRepository == null
+                              ? null
+                              : context.read<DashboardCubit>().load,
                         ),
                       )
                     else
@@ -382,6 +394,10 @@ final class _DashboardContent extends StatelessWidget {
                             canViewResults:
                                 canManageExams ||
                                 exam.status == DashboardExamStatus.closed,
+                            examRepository: examRepository,
+                            onLifecycleChanged: examRepository == null
+                                ? null
+                                : context.read<DashboardCubit>().load,
                           ),
                         ),
                       ),
@@ -513,6 +529,8 @@ final class _ExamCard extends StatelessWidget {
     this.canTakeExam = false,
     this.canPreviewExam = false,
     this.canViewResults = false,
+    this.examRepository,
+    this.onLifecycleChanged,
   });
 
   final DashboardExam exam;
@@ -520,6 +538,8 @@ final class _ExamCard extends StatelessWidget {
   final bool canTakeExam;
   final bool canPreviewExam;
   final bool canViewResults;
+  final ExamRepository? examRepository;
+  final Future<void> Function()? onLifecycleChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -652,9 +672,77 @@ final class _ExamCard extends StatelessWidget {
               ),
             ),
           ],
+          if (onLifecycleChanged != null &&
+              (exam.status == DashboardExamStatus.draft ||
+                  exam.status == DashboardExamStatus.scheduled ||
+                  exam.status == DashboardExamStatus.closed)) ...[
+            const SizedBox(height: 12),
+            _LifecycleActions(
+              exam: exam,
+              repository: examRepository!,
+              onChanged: onLifecycleChanged!,
+            ),
+          ],
         ],
       ),
     );
+  }
+}
+
+final class _LifecycleActions extends StatelessWidget {
+  const _LifecycleActions({
+    required this.exam,
+    required this.repository,
+    required this.onChanged,
+  });
+
+  final DashboardExam exam;
+  final ExamRepository repository;
+  final Future<void> Function() onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context)!;
+    return Wrap(
+      spacing: 8,
+      children: [
+        if (exam.status == DashboardExamStatus.draft ||
+            exam.status == DashboardExamStatus.scheduled)
+          AppAction(
+            label: text.cancel,
+            variant: AppActionVariant.danger,
+            onPressed: () => _run(
+              context,
+              () => repository.cancel(ownerId: exam.ownerId, examId: exam.id),
+            ),
+          ),
+        if (exam.status == DashboardExamStatus.closed)
+          AppAction(
+            label: text.archiveExam,
+            variant: AppActionVariant.secondary,
+            onPressed: () => _run(
+              context,
+              () => repository.archive(ownerId: exam.ownerId, examId: exam.id),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _run(
+    BuildContext context,
+    Future<void> Function() action,
+  ) async {
+    try {
+      await action();
+      if (context.mounted) await onChanged();
+    } on ExamDraftFailure {
+      if (!context.mounted) return;
+      final text = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(text.networkUnavailable)));
+    }
   }
 }
 

@@ -72,6 +72,7 @@ final class AzmoonSazApp extends StatelessWidget {
                         child: DashboardPage(
                           canManageExams:
                               authentication.session!.role.canManageExams,
+                          examRepository: dependencies?.examRepository,
                         ),
                       ),
                     },

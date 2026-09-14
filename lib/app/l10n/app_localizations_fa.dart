@@ -272,6 +272,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get cancel => 'لغو';
 
   @override
+  String get archiveExam => 'بایگانی آزمون';
+
+  @override
   String get dashboard => 'داشبورد';
 
   @override

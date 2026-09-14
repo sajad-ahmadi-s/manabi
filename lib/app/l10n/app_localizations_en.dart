@@ -275,6 +275,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
+  String get archiveExam => 'Archive exam';
+
+  @override
   String get dashboard => 'Dashboard';
 
   @override

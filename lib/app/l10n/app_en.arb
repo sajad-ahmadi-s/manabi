@@ -84,6 +84,7 @@
   ,"accessDeniedTitle": "Access is not available"
   ,"accessDeniedDescription": "This account does not have permission to manage exams."
   ,"cancel": "Cancel"
+  ,"archiveExam": "Archive exam"
   ,"dashboard": "Dashboard"
   ,"settings": "Settings"
   ,"dashboardGreeting": "Time to create a new exam"
