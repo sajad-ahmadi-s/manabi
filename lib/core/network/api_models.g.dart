@@ -39,6 +39,13 @@ Map<String, dynamic> _$ApiLoginRequestToJson(ApiLoginRequest instance) =>
 Map<String, dynamic> _$ApiRefreshRequestToJson(ApiRefreshRequest instance) =>
     <String, dynamic>{'refresh_token': instance.refreshToken};
 
+Map<String, dynamic> _$ApiChangePasswordRequestToJson(
+  ApiChangePasswordRequest instance,
+) => <String, dynamic>{
+  'current_password': instance.currentPassword,
+  'new_password': instance.newPassword,
+};
+
 ApiExam _$ApiExamFromJson(Map<String, dynamic> json) => ApiExam(
   id: json['id'] as String,
   publicSlug: json['public_slug'] as String,

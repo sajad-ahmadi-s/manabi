@@ -24,6 +24,9 @@ abstract class AzmoonSazApi {
   @GET('/v1/me')
   Future<ApiAccount> me();
 
+  @PUT('/v1/me/password')
+  Future<void> changePassword(@Body() ApiChangePasswordRequest request);
+
   @GET('/v1/me/subscription')
   Future<ApiSubscriptionSummary> readSubscription();
 

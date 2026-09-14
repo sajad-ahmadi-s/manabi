@@ -101,6 +101,28 @@ final class RemoteAuthenticationRepository implements AuthenticationRepository {
     }
   }
 
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      await _client.api.changePassword(
+        ApiChangePasswordRequest(
+          currentPassword: currentPassword,
+          newPassword: newPassword,
+        ),
+      );
+      await _client.clearCredentials();
+    } on DioException catch (error) {
+      throw _authenticationFailure(ApiFailure.fromDio(error));
+    } on AuthenticationFailure {
+      rethrow;
+    } on Object {
+      throw const AuthenticationRemoteFailure();
+    }
+  }
+
   AuthSession _sessionFromAccount(ApiAccount account, String accessToken) =>
       AuthSession(
         userId: account.id,

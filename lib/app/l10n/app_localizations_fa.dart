@@ -463,6 +463,18 @@ class AppLocalizationsFa extends AppLocalizations {
   String get exportFailed => 'ساخت فایل نتایج ممکن نبود.';
 
   @override
+  String get changePassword => 'تغییر رمز عبور';
+
+  @override
+  String get currentPassword => 'رمز عبور فعلی';
+
+  @override
+  String get newPassword => 'رمز عبور جدید';
+
+  @override
+  String get passwordChanged => 'رمز عبور تغییر کرد. دوباره وارد شوید.';
+
+  @override
   String get minutes => 'دقیقه';
 
   @override

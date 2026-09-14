@@ -92,6 +92,12 @@ final class _PendingAuthenticationRepository
 
   @override
   Future<void> signOut() async {}
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {}
 }
 
 final class _SettingsRepository implements SettingsRepository {

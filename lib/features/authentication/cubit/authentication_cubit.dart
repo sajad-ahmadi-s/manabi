@@ -64,6 +64,21 @@ final class AuthenticationCubit extends Cubit<AuthenticationState> {
     }
   }
 
+  Future<AuthenticationFailure?> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      await _repository.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+      return null;
+    } on AuthenticationFailure catch (error) {
+      return error;
+    }
+  }
+
   Future<void> _run(Future<AuthSession> Function() action) async {
     emit(
       state.copyWith(status: AuthenticationStatus.loading, errorMessage: null),

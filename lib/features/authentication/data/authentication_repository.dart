@@ -46,6 +46,10 @@ abstract interface class AuthenticationRepository {
     required AccountRole role,
   });
   Future<void> signOut();
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  });
 }
 
 final class LocalAuthenticationRepository implements AuthenticationRepository {
@@ -63,6 +67,28 @@ final class LocalAuthenticationRepository implements AuthenticationRepository {
     ('student5@gmail.com', AccountRole.student),
   ];
   final SharedPreferencesAsync _preferences;
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final token = await _preferences.getString(_sessionKey);
+    final users = await _ensureSeedAccounts();
+    final user = users
+        .where((value) => value['sessionToken'] == token)
+        .firstOrNull;
+    if (user == null || user['passwordHash'] != _hash(currentPassword)) {
+      throw const InvalidCredentialsFailure();
+    }
+    if (newPassword.length < 12 ||
+        !RegExp(r'[A-Za-z]').hasMatch(newPassword) ||
+        !RegExp(r'\d').hasMatch(newPassword)) {
+      throw const InvalidAccountDetailsFailure();
+    }
+    user['passwordHash'] = _hash(newPassword);
+    await _writeUsers(users);
+  }
 
   @override
   Future<AuthSession?> restoreSession() async {

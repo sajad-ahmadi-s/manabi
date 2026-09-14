@@ -161,11 +161,95 @@ final class _SignedInAccountPage extends StatelessWidget {
                   onPressed: () =>
                       context.read<AuthenticationCubit>().signOut(),
                 ),
+                const SizedBox(height: 12),
+                const _ChangePasswordAction(),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+final class _ChangePasswordAction extends StatefulWidget {
+  const _ChangePasswordAction();
+
+  @override
+  State<_ChangePasswordAction> createState() => _ChangePasswordActionState();
+}
+
+final class _ChangePasswordActionState extends State<_ChangePasswordAction> {
+  final _current = TextEditingController();
+  final _next = TextEditingController();
+
+  @override
+  void dispose() {
+    _current.dispose();
+    _next.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context)!;
+    return UiAction.secondary(
+      label: text.changePassword,
+      onPressed: () async {
+        final changed = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(text.changePassword),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                UiTextEntry(
+                  label: text.currentPassword,
+                  controller: _current,
+                  obscureText: true,
+                ),
+                const SizedBox(height: 12),
+                UiTextEntry(
+                  label: text.newPassword,
+                  controller: _next,
+                  obscureText: true,
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(text.cancel),
+              ),
+              FilledButton(
+                onPressed: () async {
+                  final result = await context
+                      .read<AuthenticationCubit>()
+                      .changePassword(
+                        currentPassword: _current.text,
+                        newPassword: _next.text,
+                      );
+                  if (context.mounted) {
+                    Navigator.of(context).pop(result == null);
+                  }
+                },
+                child: Text(text.changePassword),
+              ),
+            ],
+          ),
+        );
+        if (!context.mounted) return;
+        if (changed == true) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(text.passwordChanged)));
+          await context.read<AuthenticationCubit>().signOut();
+        } else if (changed == false) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(text.invalidCredentials)));
+        }
+      },
     );
   }
 }

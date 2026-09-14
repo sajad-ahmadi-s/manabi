@@ -463,6 +463,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportFailed => 'We could not create the results file.';
 
   @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get currentPassword => 'Current password';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get passwordChanged => 'Password changed. Please sign in again.';
+
+  @override
   String get minutes => 'minutes';
 
   @override

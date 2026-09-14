@@ -77,6 +77,19 @@ final class ApiRefreshRequest {
   Map<String, dynamic> toJson() => _$ApiRefreshRequestToJson(this);
 }
 
+@JsonSerializable(fieldRename: FieldRename.snake, createFactory: false)
+final class ApiChangePasswordRequest {
+  const ApiChangePasswordRequest({
+    required this.currentPassword,
+    required this.newPassword,
+  });
+
+  final String currentPassword;
+  final String newPassword;
+
+  Map<String, dynamic> toJson() => _$ApiChangePasswordRequestToJson(this);
+}
+
 @JsonEnum(fieldRename: FieldRename.snake)
 enum ApiExamType { multipleChoice, descriptive }
 
