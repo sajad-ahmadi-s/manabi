@@ -43,4 +43,10 @@ final class _ExamRepositoryStub implements ExamRepository {
     savedDrafts.add(draft);
     return draft.copyWith(id: 'exam-1', isPersisted: true);
   }
+
+  @override
+  Future<void> cancel({required String ownerId, required String examId}) async {}
+
+  @override
+  Future<void> archive({required String ownerId, required String examId}) async {}
 }

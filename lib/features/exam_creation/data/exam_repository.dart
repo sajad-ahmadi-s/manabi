@@ -22,4 +22,6 @@ abstract interface class ExamRepository {
   Future<ExamDraft> saveDraft(ExamDraft draft);
   Future<List<ExamDraft>> readForOwner(String ownerId);
   Future<ExamDraft> publish(ExamDraft draft);
+  Future<void> cancel({required String ownerId, required String examId});
+  Future<void> archive({required String ownerId, required String examId});
 }

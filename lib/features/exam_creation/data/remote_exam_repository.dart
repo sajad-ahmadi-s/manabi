@@ -70,6 +70,24 @@ final class RemoteExamRepository implements ExamRepository {
     }
   }
 
+  @override
+  Future<void> cancel({required String ownerId, required String examId}) async {
+    try {
+      await _api.cancelExam(examId);
+    } on DioException catch (error) {
+      throw _examFailure(ApiFailure.fromDio(error));
+    }
+  }
+
+  @override
+  Future<void> archive({required String ownerId, required String examId}) async {
+    try {
+      await _api.archiveExam(examId);
+    } on DioException catch (error) {
+      throw _examFailure(ApiFailure.fromDio(error));
+    }
+  }
+
   ApiUpsertExamRequest _requestFromDraft(ExamDraft draft) =>
       ApiUpsertExamRequest(
         title: draft.title.trim(),

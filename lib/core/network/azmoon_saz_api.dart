@@ -69,6 +69,12 @@ abstract class AzmoonSazApi {
   @POST('/v1/exams/{examId}/publish')
   Future<ApiExam> publishExam(@Path('examId') String examId);
 
+  @POST('/v1/exams/{examId}/cancel')
+  Future<void> cancelExam(@Path('examId') String examId);
+
+  @POST('/v1/exams/{examId}/archive')
+  Future<void> archiveExam(@Path('examId') String examId);
+
   @GET('/v1/exam-links/{slug}')
   Future<ApiParticipantExam> resolveExamLink(@Path('slug') String slug);
 

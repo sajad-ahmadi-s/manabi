@@ -67,6 +67,20 @@ final class LocalExamRepository implements ExamRepository {
   Future<ExamDraft> publish(ExamDraft draft) =>
       saveDraft(draft.copyWith(published: true));
 
+  @override
+  Future<void> cancel({required String ownerId, required String examId}) async {
+    final records = await _readRecords();
+    records.removeWhere((record) => record.id == examId && record.ownerId == ownerId);
+    await _preferences.setString(
+      examsKey,
+      LocalExamRecords(records: records).toJson(),
+    );
+  }
+
+  @override
+  Future<void> archive({required String ownerId, required String examId}) =>
+      cancel(ownerId: ownerId, examId: examId);
+
   Future<List<LocalExamRecord>> _readRecords() async {
     final raw = await _preferences.getString(examsKey);
     if (raw == null || raw.isEmpty) return [];
