@@ -182,6 +182,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get markSavedDemo => 'The mark was saved in this demo version.';
 
   @override
+  String get markSaved => 'The mark was saved.';
+
+  @override
   String get uploading => 'Uploading...';
 
   @override
@@ -736,6 +739,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get descriptiveSubmittedDemo =>
       'Answers will be uploaded when the backend is connected.';
+
+  @override
+  String get descriptiveSubmitted => 'Your descriptive answers were submitted.';
 
   @override
   String get previewDescriptive => 'Preview descriptive exam';

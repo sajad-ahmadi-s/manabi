@@ -428,6 +428,12 @@ abstract class AppLocalizations {
   /// **'The mark was saved in this demo version.'**
   String get markSavedDemo;
 
+  /// No description provided for @markSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The mark was saved.'**
+  String get markSaved;
+
   /// No description provided for @uploading.
   ///
   /// In en, this message translates to:
@@ -1435,6 +1441,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Answers will be uploaded when the backend is connected.'**
   String get descriptiveSubmittedDemo;
+
+  /// No description provided for @descriptiveSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your descriptive answers were submitted.'**
+  String get descriptiveSubmitted;
 
   /// No description provided for @previewDescriptive.
   ///

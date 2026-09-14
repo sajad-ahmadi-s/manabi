@@ -180,6 +180,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get markSavedDemo => 'نمره در نسخه نمایشی ذخیره شد.';
 
   @override
+  String get markSaved => 'نمره با موفقیت ذخیره شد.';
+
+  @override
   String get uploading => 'در حال بارگذاری...';
 
   @override
@@ -736,6 +739,9 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get descriptiveSubmittedDemo =>
       'پاسخ‌ها در نسخه متصل به backend ارسال می‌شوند.';
+
+  @override
+  String get descriptiveSubmitted => 'پاسخ‌های تشریحی شما ارسال شد.';
 
   @override
   String get previewDescriptive => 'پیش‌نمایش آزمون تشریحی';

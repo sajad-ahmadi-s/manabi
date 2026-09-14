@@ -166,7 +166,7 @@ final class _DescriptiveParticipationPageState
     final text = AppLocalizations.of(context)!;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(text.descriptiveSubmittedDemo)));
+    ).showSnackBar(SnackBar(content: Text(text.descriptiveSubmitted)));
   }
 }
 

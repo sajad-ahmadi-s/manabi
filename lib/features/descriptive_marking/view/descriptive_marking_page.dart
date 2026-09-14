@@ -189,7 +189,7 @@ final class _DescriptiveMarkingPageState extends State<DescriptiveMarkingPage> {
     final text = AppLocalizations.of(context)!;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text.markSavedDemo)));
+      ..showSnackBar(SnackBar(content: Text(text.markSaved)));
   }
 }
 
