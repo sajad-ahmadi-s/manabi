@@ -79,7 +79,10 @@ abstract class AzmoonSazApi {
   Future<ApiParticipantExam> resolveExamLink(@Path('slug') String slug);
 
   @POST('/v1/exams/{examId}/attempts/main')
-  Future<ApiAttempt> startMainAttempt(@Path('examId') String examId);
+  Future<ApiAttempt> startMainAttempt(
+    @Path('examId') String examId,
+    @Query('mode') String mode,
+  );
 
   @GET('/v1/attempts/{attemptId}')
   Future<ApiAttempt> getAttempt(@Path('attemptId') String attemptId);

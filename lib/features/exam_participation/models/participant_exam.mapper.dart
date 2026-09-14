@@ -47,6 +47,21 @@ class ParticipantExamMapper extends ClassMapperBase<ParticipantExam> {
     opt: true,
     def: false,
   );
+  static bool _$practiceEnabled(ParticipantExam v) => v.practiceEnabled;
+  static const Field<ParticipantExam, bool> _f$practiceEnabled = Field(
+    'practiceEnabled',
+    _$practiceEnabled,
+    opt: true,
+    def: false,
+  );
+  static int _$practiceAttemptLimit(ParticipantExam v) =>
+      v.practiceAttemptLimit;
+  static const Field<ParticipantExam, int> _f$practiceAttemptLimit = Field(
+    'practiceAttemptLimit',
+    _$practiceAttemptLimit,
+    opt: true,
+    def: 0,
+  );
 
   @override
   final MappableFields<ParticipantExam> fields = const {
@@ -56,6 +71,8 @@ class ParticipantExamMapper extends ClassMapperBase<ParticipantExam> {
     #questionCount: _f$questionCount,
     #durationSeconds: _f$durationSeconds,
     #isDescriptive: _f$isDescriptive,
+    #practiceEnabled: _f$practiceEnabled,
+    #practiceAttemptLimit: _f$practiceAttemptLimit,
   };
 
   static ParticipantExam _instantiate(DecodingData data) {
@@ -66,6 +83,8 @@ class ParticipantExamMapper extends ClassMapperBase<ParticipantExam> {
       questionCount: data.dec(_f$questionCount),
       durationSeconds: data.dec(_f$durationSeconds),
       isDescriptive: data.dec(_f$isDescriptive),
+      practiceEnabled: data.dec(_f$practiceEnabled),
+      practiceAttemptLimit: data.dec(_f$practiceAttemptLimit),
     );
   }
 
@@ -138,6 +157,8 @@ abstract class ParticipantExamCopyWith<$R, $In extends ParticipantExam, $Out>
     int? questionCount,
     int? durationSeconds,
     bool? isDescriptive,
+    bool? practiceEnabled,
+    int? practiceAttemptLimit,
   });
   ParticipantExamCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(
     Then<$Out2, $R2> t,
@@ -160,6 +181,8 @@ class _ParticipantExamCopyWithImpl<$R, $Out>
     int? questionCount,
     int? durationSeconds,
     bool? isDescriptive,
+    bool? practiceEnabled,
+    int? practiceAttemptLimit,
   }) => $apply(
     FieldCopyWithData({
       if (id != null) #id: id,
@@ -168,6 +191,9 @@ class _ParticipantExamCopyWithImpl<$R, $Out>
       if (questionCount != null) #questionCount: questionCount,
       if (durationSeconds != null) #durationSeconds: durationSeconds,
       if (isDescriptive != null) #isDescriptive: isDescriptive,
+      if (practiceEnabled != null) #practiceEnabled: practiceEnabled,
+      if (practiceAttemptLimit != null)
+        #practiceAttemptLimit: practiceAttemptLimit,
     }),
   );
   @override
@@ -178,6 +204,11 @@ class _ParticipantExamCopyWithImpl<$R, $Out>
     questionCount: data.get(#questionCount, or: $value.questionCount),
     durationSeconds: data.get(#durationSeconds, or: $value.durationSeconds),
     isDescriptive: data.get(#isDescriptive, or: $value.isDescriptive),
+    practiceEnabled: data.get(#practiceEnabled, or: $value.practiceEnabled),
+    practiceAttemptLimit: data.get(
+      #practiceAttemptLimit,
+      or: $value.practiceAttemptLimit,
+    ),
   );
 
   @override

@@ -37,6 +37,7 @@ abstract interface class AttemptRepository {
     required String ownerId,
     required String examId,
     required Duration duration,
+    bool practice = false,
   });
   Future<AttemptRecord> saveAnswer({
     required String attemptId,

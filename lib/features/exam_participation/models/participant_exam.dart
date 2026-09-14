@@ -11,6 +11,8 @@ final class ParticipantExam with ParticipantExamMappable {
     required this.questionCount,
     required this.durationSeconds,
     this.isDescriptive = false,
+    this.practiceEnabled = false,
+    this.practiceAttemptLimit = 0,
   });
 
   final String id;
@@ -19,4 +21,6 @@ final class ParticipantExam with ParticipantExamMappable {
   final int questionCount;
   final int durationSeconds;
   final bool isDescriptive;
+  final bool practiceEnabled;
+  final int practiceAttemptLimit;
 }

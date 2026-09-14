@@ -231,6 +231,8 @@ final class ApiParticipantExam {
     required this.questionCount,
     required this.durationSeconds,
     required this.type,
+    required this.practiceEnabled,
+    required this.practiceAttemptLimit,
   });
 
   factory ApiParticipantExam.fromJson(Map<String, dynamic> json) =>
@@ -242,6 +244,8 @@ final class ApiParticipantExam {
   final int questionCount;
   final int durationSeconds;
   final ApiExamType type;
+  final bool practiceEnabled;
+  final int practiceAttemptLimit;
 }
 
 @JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)

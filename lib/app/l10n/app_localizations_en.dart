@@ -444,6 +444,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get practiceAttemptLimit => 'Practice attempts';
 
   @override
+  String get startMainAttempt => 'Start exam';
+
+  @override
+  String get startPracticeAttempt => 'Practice exam';
+
+  @override
+  String get practiceChoiceDescription =>
+      'Choose how you want to enter this exam. Practice attempts do not affect the main result.';
+
+  @override
   String get minutes => 'minutes';
 
   @override

@@ -36,9 +36,12 @@ final class RemoteAttemptRepository implements AttemptRepository {
     required String ownerId,
     required String examId,
     required Duration duration,
+    bool practice = false,
   }) async {
     try {
-      return _attemptFromApi(await _api.startMainAttempt(examId));
+      return _attemptFromApi(
+        await _api.startMainAttempt(examId, practice ? 'practice' : 'main'),
+      );
     } on DioException catch (error) {
       throw _failure(ApiFailure.fromDio(error));
     } on Object {
@@ -113,6 +116,8 @@ final class RemoteAttemptRepository implements AttemptRepository {
     questionCount: exam.questionCount,
     durationSeconds: exam.durationSeconds,
     isDescriptive: exam.type == ApiExamType.descriptive,
+    practiceEnabled: exam.practiceEnabled,
+    practiceAttemptLimit: exam.practiceAttemptLimit,
   );
 
   AttemptRecord _attemptFromApi(ApiAttempt attempt) => AttemptRecord(

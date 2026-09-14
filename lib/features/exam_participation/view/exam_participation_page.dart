@@ -32,6 +32,7 @@ final class ExamParticipationPage extends StatefulWidget {
     this.questionCount = 10,
     this.durationMinutes = 45,
     this.isPreview = false,
+    this.practice = false,
   });
 
   final String examId;
@@ -41,6 +42,7 @@ final class ExamParticipationPage extends StatefulWidget {
   final int questionCount;
   final int durationMinutes;
   final bool isPreview;
+  final bool practice;
 
   @override
   State<ExamParticipationPage> createState() => _ExamParticipationPageState();
@@ -225,6 +227,7 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
         ownerId: session.userId,
         examId: widget.examId,
         duration: Duration(minutes: widget.durationMinutes),
+        practice: widget.practice,
       );
       if (!mounted) return;
       setState(() {

@@ -96,6 +96,7 @@ final class _AttemptRepositoryStub implements AttemptRepository {
     required String ownerId,
     required String examId,
     required Duration duration,
+    bool practice = false,
   }) => throw UnimplementedError();
 
   @override

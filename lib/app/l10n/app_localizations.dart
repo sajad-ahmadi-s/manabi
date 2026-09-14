@@ -872,6 +872,24 @@ abstract class AppLocalizations {
   /// **'Practice attempts'**
   String get practiceAttemptLimit;
 
+  /// No description provided for @startMainAttempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Start exam'**
+  String get startMainAttempt;
+
+  /// No description provided for @startPracticeAttempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice exam'**
+  String get startPracticeAttempt;
+
+  /// No description provided for @practiceChoiceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how you want to enter this exam. Practice attempts do not affect the main result.'**
+  String get practiceChoiceDescription;
+
   /// No description provided for @minutes.
   ///
   /// In en, this message translates to:

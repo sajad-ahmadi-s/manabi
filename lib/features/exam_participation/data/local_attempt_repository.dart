@@ -58,6 +58,7 @@ final class LocalAttemptRepository implements AttemptRepository {
     required String ownerId,
     required String examId,
     required Duration duration,
+    bool practice = false,
   }) async {
     final records = await _readRecords();
     final index = records.lastIndexWhere(

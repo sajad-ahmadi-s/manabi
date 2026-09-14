@@ -444,6 +444,16 @@ class AppLocalizationsFa extends AppLocalizations {
   String get practiceAttemptLimit => 'تعداد دفعات تمرین';
 
   @override
+  String get startMainAttempt => 'شروع آزمون';
+
+  @override
+  String get startPracticeAttempt => 'تمرین آزمون';
+
+  @override
+  String get practiceChoiceDescription =>
+      'نحوه ورود به آزمون را انتخاب کنید. تمرین روی نتیجه اصلی اثر نمی‌گذارد.';
+
+  @override
   String get minutes => 'دقیقه';
 
   @override

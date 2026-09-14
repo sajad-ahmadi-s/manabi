@@ -54,7 +54,31 @@ final class _ExamCodeView extends StatelessWidget {
     );
   }
 
-  void _openAttempt(BuildContext context, ParticipantExam exam) {
+  Future<void> _openAttempt(BuildContext context, ParticipantExam exam) async {
+    var practice = false;
+    if (exam.practiceEnabled && !exam.isDescriptive) {
+      final text = AppLocalizations.of(context)!;
+      final choice = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(text.startMainAttempt),
+          content: Text(text.practiceChoiceDescription),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(text.startMainAttempt),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(text.startPracticeAttempt),
+            ),
+          ],
+        ),
+      );
+      if (!context.mounted) return;
+      if (choice == null) return;
+      practice = choice;
+    }
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => exam.isDescriptive
@@ -65,6 +89,7 @@ final class _ExamCodeView extends StatelessWidget {
                 questionCount: exam.questionCount,
                 durationMinutes:
                     (exam.durationSeconds / Duration.secondsPerMinute).ceil(),
+                practice: practice,
               ),
       ),
     );

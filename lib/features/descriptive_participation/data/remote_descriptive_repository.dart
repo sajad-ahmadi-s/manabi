@@ -16,7 +16,7 @@ final class RemoteDescriptiveRepository implements DescriptiveRepository {
   }) async {
     final cached = _cache['$ownerId:$examId'];
     if (cached != null) return cached;
-    final attempt = await _api.startMainAttempt(examId);
+    final attempt = await _api.startMainAttempt(examId, 'main');
     final images = await _api.listDescriptiveImages(attempt.id);
     return _remember(
       _mapImages(
@@ -42,7 +42,7 @@ final class RemoteDescriptiveRepository implements DescriptiveRepository {
     final file = result.files.single;
     final bytes = file.bytes;
     if (bytes == null || bytes.isEmpty) throw const InvalidAnswerImageFailure();
-    final attempt = await _api.startMainAttempt(examId);
+    final attempt = await _api.startMainAttempt(examId, 'main');
     try {
       final uploaded = await _api.uploadDescriptiveImage(
         attempt.id,
@@ -67,7 +67,7 @@ final class RemoteDescriptiveRepository implements DescriptiveRepository {
     required String examId,
     required int index,
   }) async {
-    final attempt = await _api.startMainAttempt(examId);
+    final attempt = await _api.startMainAttempt(examId, 'main');
     final current =
         _cache['$ownerId:$examId'] ??
         _map(attempt, ownerId: ownerId, examId: examId);
@@ -91,7 +91,7 @@ final class RemoteDescriptiveRepository implements DescriptiveRepository {
     required String ownerId,
     required String examId,
   }) async {
-    final attempt = await _api.startMainAttempt(examId);
+    final attempt = await _api.startMainAttempt(examId, 'main');
     final submitted = await _api.finalizeDescriptiveAttempt(attempt.id);
     final current = _cache['$ownerId:$examId'];
     return _remember(

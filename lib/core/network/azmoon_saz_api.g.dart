@@ -501,9 +501,9 @@ class _AzmoonSazApi implements AzmoonSazApi {
   }
 
   @override
-  Future<ApiAttempt> startMainAttempt(String examId) async {
+  Future<ApiAttempt> startMainAttempt(String examId, String mode) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'mode': mode};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<ApiAttempt>(

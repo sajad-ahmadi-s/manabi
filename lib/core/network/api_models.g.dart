@@ -125,6 +125,8 @@ ApiParticipantExam _$ApiParticipantExamFromJson(Map<String, dynamic> json) =>
       questionCount: (json['question_count'] as num).toInt(),
       durationSeconds: (json['duration_seconds'] as num).toInt(),
       type: $enumDecode(_$ApiExamTypeEnumMap, json['type']),
+      practiceEnabled: json['practice_enabled'] as bool,
+      practiceAttemptLimit: (json['practice_attempt_limit'] as num).toInt(),
     );
 
 ApiDescriptiveImage _$ApiDescriptiveImageFromJson(Map<String, dynamic> json) =>
