@@ -58,6 +58,7 @@ final class LocalResultsRepository implements ResultsRepository {
   Future<Uint8List> exportForOrganizer({
     required String organizerId,
     required String examId,
+    String format = 'csv',
   }) => Future.error(const ResultsUnavailableFailure());
 
   Future<LocalExamResult> saveObjectiveResult({

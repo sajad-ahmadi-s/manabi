@@ -782,9 +782,10 @@ class _AzmoonSazApi implements AzmoonSazApi {
   }
 
   @override
-  Future<List<int>> downloadExamResults(String examId) async {
+  Future<List<int>> downloadExamResults(String examId, String? format) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'format': format};
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<List<int>>(

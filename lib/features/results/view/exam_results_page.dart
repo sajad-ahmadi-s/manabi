@@ -127,14 +127,35 @@ final class _ResultsView extends StatelessWidget {
     String organizerId,
   ) async {
     final text = AppLocalizations.of(context)!;
+    final format = await showModalBottomSheet<String>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final option in const [
+              ('csv', 'CSV'),
+              ('xlsx', 'Excel'),
+              ('pdf', 'PDF'),
+            ])
+              ListTile(
+                title: Text(option.$2),
+                onTap: () => Navigator.of(sheetContext).pop(option.$1),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (!context.mounted || format == null) return;
     try {
       final bytes = await context.read<ResultsRepository>().exportForOrganizer(
         organizerId: organizerId,
         examId: examId,
+        format: format,
       );
       final opened = await openCsvBytes(
         bytes,
-        fileName: 'exam-results-$examId.csv',
+        fileName: 'exam-results-$examId.$format',
       );
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

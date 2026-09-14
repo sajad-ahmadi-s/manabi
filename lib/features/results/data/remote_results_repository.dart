@@ -54,9 +54,10 @@ final class RemoteResultsRepository implements ResultsRepository {
   Future<Uint8List> exportForOrganizer({
     required String organizerId,
     required String examId,
+    String format = 'csv',
   }) async {
     try {
-      return Uint8List.fromList(await _api.downloadExamResults(examId));
+      return Uint8List.fromList(await _api.downloadExamResults(examId, format));
     } on DioException catch (error) {
       throw _failure(ApiFailure.fromDio(error));
     } on ResultsFailure {

@@ -37,6 +37,7 @@ abstract interface class ResultsRepository {
   Future<Uint8List> exportForOrganizer({
     required String organizerId,
     required String examId,
+    String format = 'csv',
   });
 
   Future<StudentExamResult> readForStudent({

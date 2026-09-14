@@ -89,6 +89,7 @@ final class _ResultsRepositoryStub implements ResultsRepository {
   Future<Uint8List> exportForOrganizer({
     required String organizerId,
     required String examId,
+    String format = 'csv',
   }) => Future.value(Uint8List(0));
 
   OrganizerExamResults _results({required bool released}) =>
