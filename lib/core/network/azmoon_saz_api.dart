@@ -47,6 +47,11 @@ abstract class AzmoonSazApi {
     @Body() ApiAnswerKeyRequest request,
   );
 
+  @GET('/v1/exams/{examId}/answer-key')
+  Future<ApiAnswerKeyResponse> readAnswerKey(
+    @Path('examId') String examId,
+  );
+
   @POST('/v1/exams/{examId}/booklet')
   @MultiPart()
   Future<ApiBookletUploadResponse> uploadBooklet(

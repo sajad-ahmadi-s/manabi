@@ -45,7 +45,22 @@ final class RemoteAnswerKeyRepository implements AnswerKeyRepository {
   Future<Map<int, int>> read({
     required String ownerId,
     required String examId,
-  }) => _cache.read(ownerId: ownerId, examId: examId);
+  }) async {
+    try {
+      final response = await _api.readAnswerKey(examId);
+      final answers = response.answers.map(
+        (question, option) => MapEntry(int.parse(question), option),
+      );
+      await _cache.save(ownerId: ownerId, examId: examId, answers: answers);
+      return answers;
+    } on DioException catch (error) {
+      throw _answerKeyFailure(ApiFailure.fromDio(error));
+    } on AnswerKeyFailure {
+      rethrow;
+    } on Object {
+      throw const AnswerKeyRemoteFailure();
+    }
+  }
 
   AnswerKeyFailure _answerKeyFailure(ApiFailure failure) =>
       switch (failure.code) {

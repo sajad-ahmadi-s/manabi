@@ -161,6 +161,16 @@ final class ApiAnswerKeyRequest {
 }
 
 @JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)
+final class ApiAnswerKeyResponse {
+  const ApiAnswerKeyResponse({required this.answers});
+
+  factory ApiAnswerKeyResponse.fromJson(Map<String, dynamic> json) =>
+      _$ApiAnswerKeyResponseFromJson(json);
+
+  final Map<String, int> answers;
+}
+
+@JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)
 final class ApiExamListResponse {
   const ApiExamListResponse({required this.items});
 

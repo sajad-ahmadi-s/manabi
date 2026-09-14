@@ -84,6 +84,12 @@ Map<String, dynamic> _$ApiAnswerKeyRequestToJson(
   ApiAnswerKeyRequest instance,
 ) => <String, dynamic>{'answers': instance.answers};
 
+ApiAnswerKeyResponse _$ApiAnswerKeyResponseFromJson(
+  Map<String, dynamic> json,
+) => ApiAnswerKeyResponse(
+  answers: Map<String, int>.from(json['answers'] as Map),
+);
+
 ApiExamListResponse _$ApiExamListResponseFromJson(Map<String, dynamic> json) =>
     ApiExamListResponse(
       items: (json['items'] as List<dynamic>)
