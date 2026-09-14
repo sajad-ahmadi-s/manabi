@@ -454,6 +454,15 @@ class AppLocalizationsFa extends AppLocalizations {
       'نحوه ورود به آزمون را انتخاب کنید. تمرین روی نتیجه اصلی اثر نمی‌گذارد.';
 
   @override
+  String get exportResults => 'خروجی نتایج';
+
+  @override
+  String get exportReady => 'فایل نتایج آماده باز شدن است.';
+
+  @override
+  String get exportFailed => 'ساخت فایل نتایج ممکن نبود.';
+
+  @override
   String get minutes => 'دقیقه';
 
   @override

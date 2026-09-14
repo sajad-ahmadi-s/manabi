@@ -454,6 +454,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose how you want to enter this exam. Practice attempts do not affect the main result.';
 
   @override
+  String get exportResults => 'Export results';
+
+  @override
+  String get exportReady => 'The results file is ready to open.';
+
+  @override
+  String get exportFailed => 'We could not create the results file.';
+
+  @override
   String get minutes => 'minutes';
 
   @override

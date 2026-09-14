@@ -9,6 +9,7 @@ import '../../authentication/models/account_role.dart';
 import '../../authentication/view/access_denied_page.dart';
 import '../cubit/results_cubit.dart';
 import '../data/results_repository.dart';
+import '../data/export_opener.dart';
 import '../models/organizer_exam_results.dart';
 import '../models/result_entry.dart';
 
@@ -99,6 +100,9 @@ final class _ResultsView extends StatelessWidget {
             organizerId: sessionId,
             examId: examId,
           ),
+          onExport: isOrganizer && state.organizerResults != null
+              ? () => _export(context, examId, sessionId)
+              : null,
         );
       },
     );
@@ -116,6 +120,33 @@ final class _ResultsView extends StatelessWidget {
       attemptId: attemptId,
     );
   }
+
+  Future<void> _export(
+    BuildContext context,
+    String examId,
+    String organizerId,
+  ) async {
+    final text = AppLocalizations.of(context)!;
+    try {
+      final bytes = await context.read<ResultsRepository>().exportForOrganizer(
+        organizerId: organizerId,
+        examId: examId,
+      );
+      final opened = await openCsvBytes(
+        bytes,
+        fileName: 'exam-results-$examId.csv',
+      );
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(opened ? text.exportReady : text.exportFailed)),
+      );
+    } on ResultsFailure {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(text.exportFailed)));
+    }
+  }
 }
 
 final class _ResultsScaffold extends StatelessWidget {
@@ -125,6 +156,7 @@ final class _ResultsScaffold extends StatelessWidget {
     required this.isOrganizer,
     required this.onRetry,
     required this.onRelease,
+    required this.onExport,
   });
 
   final ResultsState state;
@@ -132,6 +164,7 @@ final class _ResultsScaffold extends StatelessWidget {
   final bool isOrganizer;
   final VoidCallback onRetry;
   final VoidCallback onRelease;
+  final VoidCallback? onExport;
 
   @override
   Widget build(BuildContext context) {
@@ -188,6 +221,7 @@ final class _ResultsScaffold extends StatelessWidget {
                   results: organizerResults,
                   isReleasing: state.isReleasing,
                   onRelease: organizerResults.released ? null : onRelease,
+                  onExport: onExport,
                 )
               else if (studentResult != null && !studentResult.released)
                 _PendingResultCard(onRefresh: onRetry)
@@ -299,11 +333,13 @@ final class _OrganizerResultsCard extends StatelessWidget {
     required this.results,
     required this.isReleasing,
     required this.onRelease,
+    required this.onExport,
   });
 
   final OrganizerExamResults results;
   final bool isReleasing;
   final VoidCallback? onRelease;
+  final VoidCallback? onExport;
 
   @override
   Widget build(BuildContext context) {
@@ -349,6 +385,14 @@ final class _OrganizerResultsCard extends StatelessWidget {
               leadingIcon: UiIconKind.lock,
               isLoading: isReleasing,
               onPressed: onRelease,
+            ),
+          ],
+          if (onExport != null) ...[
+            const SizedBox(height: 12),
+            UiAction.secondary(
+              label: text.exportResults,
+              leadingIcon: UiIconKind.download,
+              onPressed: onExport,
             ),
           ],
         ],

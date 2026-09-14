@@ -890,6 +890,24 @@ abstract class AppLocalizations {
   /// **'Choose how you want to enter this exam. Practice attempts do not affect the main result.'**
   String get practiceChoiceDescription;
 
+  /// No description provided for @exportResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Export results'**
+  String get exportResults;
+
+  /// No description provided for @exportReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The results file is ready to open.'**
+  String get exportReady;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not create the results file.'**
+  String get exportFailed;
+
   /// No description provided for @minutes.
   ///
   /// In en, this message translates to:
