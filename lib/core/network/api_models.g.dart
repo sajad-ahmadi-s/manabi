@@ -101,6 +101,22 @@ ApiBookletUploadResponse _$ApiBookletUploadResponseFromJson(
   Map<String, dynamic> json,
 ) => ApiBookletUploadResponse(fileId: json['file_id'] as String);
 
+ApiSubscriptionSummary _$ApiSubscriptionSummaryFromJson(
+  Map<String, dynamic> json,
+) => ApiSubscriptionSummary(
+  status: json['status'] as String,
+  periodStartsAt: DateTime.parse(json['period_starts_at'] as String),
+  periodEndsAt: DateTime.parse(json['period_ends_at'] as String),
+  activeExamLimit: (json['active_exam_limit'] as num).toInt(),
+  mainParticipantLimit: (json['main_participant_limit'] as num).toInt(),
+  publicationLimit: (json['publication_limit'] as num).toInt(),
+  storageLimitBytes: (json['storage_limit_bytes'] as num).toInt(),
+  activeExams: (json['active_exams'] as num).toInt(),
+  mainParticipants: (json['main_participants'] as num).toInt(),
+  publications: (json['publications'] as num).toInt(),
+  storageBytes: (json['storage_bytes'] as num).toInt(),
+);
+
 ApiParticipantExam _$ApiParticipantExamFromJson(Map<String, dynamic> json) =>
     ApiParticipantExam(
       id: json['id'] as String,

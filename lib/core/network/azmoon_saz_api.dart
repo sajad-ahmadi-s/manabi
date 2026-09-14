@@ -24,6 +24,9 @@ abstract class AzmoonSazApi {
   @GET('/v1/me')
   Future<ApiAccount> me();
 
+  @GET('/v1/me/subscription')
+  Future<ApiSubscriptionSummary> readSubscription();
+
   @GET('/v1/exams')
   Future<ApiExamListResponse> listExams(
     @Query('include_archived') bool includeArchived,

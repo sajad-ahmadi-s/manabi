@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../../../app/l10n/app_localizations.dart';
@@ -30,9 +29,9 @@ final class _SubscriptionPageState extends State<SubscriptionPage> {
   }
 
   Future<void> _load(String ownerId) async {
-    final quota = await LocalSubscriptionRepository(
-      SharedPreferencesAsync(),
-    ).readQuota(ownerId: ownerId);
+    final quota = await context.read<SubscriptionRepository>().readQuota(
+      ownerId: ownerId,
+    );
     if (!mounted) return;
     setState(() {
       _quota = quota;
@@ -119,9 +118,19 @@ final class _SubscriptionPageState extends State<SubscriptionPage> {
   Future<void> _savePlan() async {
     final session = context.read<AuthenticationCubit>().state.session;
     if (session == null) return;
-    await LocalSubscriptionRepository(
-      SharedPreferencesAsync(),
-    ).selectPlan(ownerId: session.userId, plan: _selectedPlan);
+    try {
+      await context.read<SubscriptionRepository>().selectPlan(
+        ownerId: session.userId,
+        plan: _selectedPlan,
+      );
+    } on SubscriptionRemoteFailure {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.networkUnavailable)),
+        );
+      }
+      return;
+    }
     if (mounted) _load(session.userId);
   }
 }

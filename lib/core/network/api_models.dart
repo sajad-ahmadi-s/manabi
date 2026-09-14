@@ -191,6 +191,38 @@ final class ApiBookletUploadResponse {
 }
 
 @JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)
+final class ApiSubscriptionSummary {
+  const ApiSubscriptionSummary({
+    required this.status,
+    required this.periodStartsAt,
+    required this.periodEndsAt,
+    required this.activeExamLimit,
+    required this.mainParticipantLimit,
+    required this.publicationLimit,
+    required this.storageLimitBytes,
+    required this.activeExams,
+    required this.mainParticipants,
+    required this.publications,
+    required this.storageBytes,
+  });
+
+  factory ApiSubscriptionSummary.fromJson(Map<String, dynamic> json) =>
+      _$ApiSubscriptionSummaryFromJson(json);
+
+  final String status;
+  final DateTime periodStartsAt;
+  final DateTime periodEndsAt;
+  final int activeExamLimit;
+  final int mainParticipantLimit;
+  final int publicationLimit;
+  final int storageLimitBytes;
+  final int activeExams;
+  final int mainParticipants;
+  final int publications;
+  final int storageBytes;
+}
+
+@JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)
 final class ApiParticipantExam {
   const ApiParticipantExam({
     required this.id,

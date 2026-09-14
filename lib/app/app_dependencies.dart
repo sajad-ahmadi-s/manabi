@@ -30,6 +30,7 @@ import '../features/exam_creation/data/local_file_storage_repository.dart';
 import '../features/exam_creation/data/remote_answer_key_repository.dart';
 import '../features/exam_creation/data/remote_exam_repository.dart';
 import '../features/exam_creation/data/remote_file_storage_repository.dart';
+import '../features/subscription/data/local_subscription_repository.dart';
 
 /// Selects local or API-backed repositories once at application startup.
 final class AppDependencies {
@@ -42,6 +43,7 @@ final class AppDependencies {
     required this.resultsRepository,
     required this.descriptiveRepository,
     required this.descriptiveMarkRepository,
+    required this.subscriptionRepository,
     required DashboardRepository Function(AuthSession session)
     dashboardRepositoryFor,
     required this.studentDashboardRepository,
@@ -76,6 +78,7 @@ final class AppDependencies {
         resultsRepository: localResults,
         descriptiveRepository: localDescriptive,
         descriptiveMarkRepository: localDescriptiveMarks,
+        subscriptionRepository: LocalSubscriptionRepository(preferences),
         dashboardRepositoryFor: localDashboard,
         studentDashboardRepository: LocalDashboardRepository(
           preferences: preferences,
@@ -101,6 +104,7 @@ final class AppDependencies {
       resultsRepository: RemoteResultsRepository(client.api),
       descriptiveRepository: RemoteDescriptiveRepository(client.api),
       descriptiveMarkRepository: RemoteDescriptiveMarkRepository(client.api),
+      subscriptionRepository: RemoteSubscriptionRepository(client.api),
       dashboardRepositoryFor: (session) => session.role.canManageExams
           ? RemoteDashboardRepository(api: client.api, ownerId: session.userId)
           : localDashboard(session),
@@ -116,6 +120,7 @@ final class AppDependencies {
   final ResultsRepository resultsRepository;
   final DescriptiveRepository descriptiveRepository;
   final DescriptiveMarkRepository descriptiveMarkRepository;
+  final SubscriptionRepository subscriptionRepository;
   final DashboardRepository Function(AuthSession session)
   _dashboardRepositoryFor;
   final DashboardRepository studentDashboardRepository;

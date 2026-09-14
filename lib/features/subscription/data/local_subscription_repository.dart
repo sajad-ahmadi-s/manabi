@@ -1,4 +1,8 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:dio/dio.dart';
+
+import '../../../core/network/api_failure.dart';
+import '../../../core/network/azmoon_saz_api.dart';
 
 import '../models/quota_snapshot.dart';
 import '../models/subscription_plan.dart';
@@ -57,4 +61,40 @@ final class LocalSubscriptionRepository implements SubscriptionRepository {
   String _participantsKey(String ownerId) =>
       'subscription.$ownerId.participants';
   String _storageKey(String ownerId) => 'subscription.$ownerId.storage_bytes';
+}
+
+final class RemoteSubscriptionRepository implements SubscriptionRepository {
+  RemoteSubscriptionRepository(this._api);
+
+  final AzmoonSazApi _api;
+
+  @override
+  Future<QuotaSnapshot> readQuota({required String ownerId}) async {
+    try {
+      final value = await _api.readSubscription();
+      return QuotaSnapshot(
+        plan: SubscriptionPlan.annual,
+        activeExams: value.activeExams,
+        activeExamLimit: value.activeExamLimit,
+        participants: value.mainParticipants,
+        participantLimit: value.mainParticipantLimit,
+        storageBytes: value.storageBytes,
+        storageLimitBytes: value.storageLimitBytes,
+      );
+    } on DioException catch (error) {
+      throw SubscriptionRemoteFailure(ApiFailure.fromDio(error).code);
+    }
+  }
+
+  @override
+  Future<void> selectPlan({
+    required String ownerId,
+    required SubscriptionPlan plan,
+  }) => throw const SubscriptionRemoteFailure('subscription_read_only');
+}
+
+final class SubscriptionRemoteFailure implements Exception {
+  const SubscriptionRemoteFailure(this.code);
+
+  final String code;
 }

@@ -10,6 +10,7 @@ import '../features/exam_participation/data/attempt_repository.dart';
 import '../features/results/data/results_repository.dart';
 import '../features/descriptive_participation/data/local_descriptive_repository.dart';
 import '../features/descriptive_marking/data/descriptive_mark_repository.dart';
+import '../features/subscription/data/local_subscription_repository.dart';
 import 'app_dependencies.dart';
 import '../features/settings/models/app_color_scheme.dart';
 import '../features/settings/models/app_theme_mode.dart';
@@ -88,6 +89,9 @@ final class _AppBootstrapState extends State<AppBootstrap> {
               ),
               RepositoryProvider<DescriptiveMarkRepository>.value(
                 value: widget.dependencies.descriptiveMarkRepository,
+              ),
+              RepositoryProvider<SubscriptionRepository>.value(
+                value: widget.dependencies.subscriptionRepository,
               ),
             ],
             child: BlocProvider.value(
