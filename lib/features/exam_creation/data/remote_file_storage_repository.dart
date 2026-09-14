@@ -66,7 +66,17 @@ final class RemoteFileStorageRepository implements FileStorageRepository {
   Future<Uint8List?> readBytesForOwner({
     required String ownerId,
     required String fileId,
-  }) => Future<Uint8List?>.value();
+  }) async {
+    try {
+      return Uint8List.fromList(await _api.downloadOrganizerBooklet(fileId));
+    } on DioException catch (error) {
+      final failure = ApiFailure.fromDio(error);
+      if (failure.code == 'exam_not_found' || failure.code == 'access_denied') {
+        throw const FileAccessDeniedFailure();
+      }
+      throw const FileTransferFailure();
+    }
+  }
 
   bool _isPdf(Uint8List bytes) =>
       bytes.length >= 5 && String.fromCharCodes(bytes.take(5)) == '%PDF-';

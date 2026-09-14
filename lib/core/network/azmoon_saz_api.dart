@@ -62,6 +62,10 @@ abstract class AzmoonSazApi {
     @Part(name: 'booklet') MultipartFile booklet,
   );
 
+  @GET('/v1/exams/{examId}/booklet')
+  @DioResponseType(ResponseType.bytes)
+  Future<List<int>> downloadOrganizerBooklet(@Path('examId') String examId);
+
   @POST('/v1/exams/{examId}/publish')
   Future<ApiExam> publishExam(@Path('examId') String examId);
 
