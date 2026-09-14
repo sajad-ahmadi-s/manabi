@@ -98,6 +98,12 @@ final class _PendingAuthenticationRepository
     required String currentPassword,
     required String newPassword,
   }) async {}
+
+  @override
+  Future<void> updateProfile({required String displayName}) async {}
+
+  @override
+  Future<void> revokeAllSessions() async {}
 }
 
 final class _SettingsRepository implements SettingsRepository {

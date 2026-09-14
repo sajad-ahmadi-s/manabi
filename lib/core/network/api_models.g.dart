@@ -46,6 +46,10 @@ Map<String, dynamic> _$ApiChangePasswordRequestToJson(
   'new_password': instance.newPassword,
 };
 
+Map<String, dynamic> _$ApiUpdateProfileRequestToJson(
+  ApiUpdateProfileRequest instance,
+) => <String, dynamic>{'display_name': instance.displayName};
+
 ApiExam _$ApiExamFromJson(Map<String, dynamic> json) => ApiExam(
   id: json['id'] as String,
   publicSlug: json['public_slug'] as String,

@@ -123,6 +123,31 @@ final class RemoteAuthenticationRepository implements AuthenticationRepository {
     }
   }
 
+  @override
+  Future<void> updateProfile({required String displayName}) async {
+    try {
+      await _client.api.updateProfile(
+        ApiUpdateProfileRequest(displayName: displayName.trim()),
+      );
+    } on DioException catch (error) {
+      throw _authenticationFailure(ApiFailure.fromDio(error));
+    } on Object {
+      throw const AuthenticationRemoteFailure();
+    }
+  }
+
+  @override
+  Future<void> revokeAllSessions() async {
+    try {
+      await _client.api.revokeAllSessions();
+      await _client.clearCredentials();
+    } on DioException catch (error) {
+      throw _authenticationFailure(ApiFailure.fromDio(error));
+    } on Object {
+      throw const AuthenticationRemoteFailure();
+    }
+  }
+
   AuthSession _sessionFromAccount(ApiAccount account, String accessToken) =>
       AuthSession(
         userId: account.id,

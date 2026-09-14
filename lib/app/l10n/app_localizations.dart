@@ -932,6 +932,30 @@ abstract class AppLocalizations {
   /// **'Password changed. Please sign in again.'**
   String get passwordChanged;
 
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfile;
+
+  /// No description provided for @displayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get displayName;
+
+  /// No description provided for @profileUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated.'**
+  String get profileUpdated;
+
+  /// No description provided for @signOutAllSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out all sessions'**
+  String get signOutAllSessions;
+
   /// No description provided for @minutes.
   ///
   /// In en, this message translates to:

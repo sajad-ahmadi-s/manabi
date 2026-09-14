@@ -90,6 +90,15 @@ final class ApiChangePasswordRequest {
   Map<String, dynamic> toJson() => _$ApiChangePasswordRequestToJson(this);
 }
 
+@JsonSerializable(fieldRename: FieldRename.snake, createFactory: false)
+final class ApiUpdateProfileRequest {
+  const ApiUpdateProfileRequest({required this.displayName});
+
+  final String displayName;
+
+  Map<String, dynamic> toJson() => _$ApiUpdateProfileRequestToJson(this);
+}
+
 @JsonEnum(fieldRename: FieldRename.snake)
 enum ApiExamType { multipleChoice, descriptive }
 

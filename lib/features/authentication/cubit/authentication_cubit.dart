@@ -79,6 +79,27 @@ final class AuthenticationCubit extends Cubit<AuthenticationState> {
     }
   }
 
+  Future<AuthenticationFailure?> updateProfile({
+    required String displayName,
+  }) async {
+    try {
+      await _repository.updateProfile(displayName: displayName);
+      return null;
+    } on AuthenticationFailure catch (error) {
+      return error;
+    }
+  }
+
+  Future<AuthenticationFailure?> revokeAllSessions() async {
+    try {
+      await _repository.revokeAllSessions();
+      emit(state.copyWith(session: null, status: AuthenticationStatus.success));
+      return null;
+    } on AuthenticationFailure catch (error) {
+      return error;
+    }
+  }
+
   Future<void> _run(Future<AuthSession> Function() action) async {
     emit(
       state.copyWith(status: AuthenticationStatus.loading, errorMessage: null),

@@ -475,6 +475,18 @@ class AppLocalizationsFa extends AppLocalizations {
   String get passwordChanged => 'رمز عبور تغییر کرد. دوباره وارد شوید.';
 
   @override
+  String get editProfile => 'ویرایش پروفایل';
+
+  @override
+  String get displayName => 'نام نمایشی';
+
+  @override
+  String get profileUpdated => 'پروفایل به‌روزرسانی شد.';
+
+  @override
+  String get signOutAllSessions => 'خروج از همه نشست‌ها';
+
+  @override
   String get minutes => 'دقیقه';
 
   @override

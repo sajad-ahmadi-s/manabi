@@ -50,6 +50,8 @@ abstract interface class AuthenticationRepository {
     required String currentPassword,
     required String newPassword,
   });
+  Future<void> updateProfile({required String displayName});
+  Future<void> revokeAllSessions();
 }
 
 final class LocalAuthenticationRepository implements AuthenticationRepository {
@@ -88,6 +90,25 @@ final class LocalAuthenticationRepository implements AuthenticationRepository {
     }
     user['passwordHash'] = _hash(newPassword);
     await _writeUsers(users);
+  }
+
+  @override
+  Future<void> updateProfile({required String displayName}) async {
+    final token = await _preferences.getString(_sessionKey);
+    final users = await _ensureSeedAccounts();
+    final user = users
+        .where((value) => value['sessionToken'] == token)
+        .firstOrNull;
+    if (user == null || displayName.trim().isEmpty) {
+      throw const SessionNotFoundFailure();
+    }
+    user['displayName'] = displayName.trim();
+    await _writeUsers(users);
+  }
+
+  @override
+  Future<void> revokeAllSessions() async {
+    await signOut();
   }
 
   @override

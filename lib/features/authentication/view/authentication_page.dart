@@ -163,6 +163,67 @@ final class _SignedInAccountPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 const _ChangePasswordAction(),
+                const SizedBox(height: 12),
+                UiAction.secondary(
+                  label: text.editProfile,
+                  onPressed: () async {
+                    final name = await showDialog<String>(
+                      context: context,
+                      builder: (context) {
+                        final controller = TextEditingController();
+                        return AlertDialog(
+                          title: Text(text.editProfile),
+                          content: UiTextEntry(
+                            label: text.displayName,
+                            controller: controller,
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.of(context).pop(),
+                              child: Text(text.cancel),
+                            ),
+                            FilledButton(
+                              onPressed: () =>
+                                  Navigator.of(context).pop(controller.text),
+                              child: Text(text.editProfile),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                    if (!context.mounted ||
+                        name == null ||
+                        name.trim().isEmpty) {
+                      return;
+                    }
+                    final failure = await context
+                        .read<AuthenticationCubit>()
+                        .updateProfile(displayName: name);
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          failure == null
+                              ? text.profileUpdated
+                              : text.networkUnavailable,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 12),
+                UiAction.secondary(
+                  label: text.signOutAllSessions,
+                  onPressed: () async {
+                    final failure = await context
+                        .read<AuthenticationCubit>()
+                        .revokeAllSessions();
+                    if (!context.mounted || failure == null) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(text.networkUnavailable)),
+                    );
+                  },
+                ),
               ],
             ),
           ),

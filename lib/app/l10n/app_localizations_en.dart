@@ -475,6 +475,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordChanged => 'Password changed. Please sign in again.';
 
   @override
+  String get editProfile => 'Edit profile';
+
+  @override
+  String get displayName => 'Display name';
+
+  @override
+  String get profileUpdated => 'Profile updated.';
+
+  @override
+  String get signOutAllSessions => 'Sign out all sessions';
+
+  @override
   String get minutes => 'minutes';
 
   @override
