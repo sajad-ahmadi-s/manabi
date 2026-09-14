@@ -20,6 +20,12 @@ final class RemoteDashboardRepository implements DashboardRepository {
   Future<DashboardData> readDashboard() async {
     try {
       final apiExams = (await _api.listExams(false)).items;
+      ApiSubscriptionSummary? subscription;
+      try {
+        subscription = await _api.readSubscription();
+      } on DioException {
+        subscription = null;
+      }
       final exams = await Future.wait(
         apiExams.map(_toDashboardExamWithParticipants),
       );
@@ -30,13 +36,22 @@ final class RemoteDashboardRepository implements DashboardRepository {
             0,
             (total, exam) => total + exam.participantCount,
           ),
-          storageUsedPercent: 0,
+          storageUsedPercent: subscription == null
+              ? 0
+              : _storageUsedPercent(subscription),
         ),
         exams: exams.toList(growable: false),
       );
     } on DioException catch (error) {
       throw ApiFailure.fromDio(error);
     }
+  }
+
+  int _storageUsedPercent(ApiSubscriptionSummary subscription) {
+    if (subscription.storageLimitBytes <= 0) return 0;
+    final percent =
+        subscription.storageBytes * 100 ~/ subscription.storageLimitBytes;
+    return percent.clamp(0, 100);
   }
 
   DashboardExam _toDashboardExam(ApiExam exam) => DashboardExam(
