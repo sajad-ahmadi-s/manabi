@@ -1591,6 +1591,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Password reset completed.'**
   String get passwordResetCompleted;
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV'**
+  String get exportCsv;
+
+  /// No description provided for @exportExcel.
+  ///
+  /// In en, this message translates to:
+  /// **'Excel'**
+  String get exportExcel;
+
+  /// No description provided for @exportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get exportPdf;
 }
 
 class _AppLocalizationsDelegate

@@ -250,4 +250,7 @@
   ,"newPassword": "رمز عبور جدید"
   ,"passwordResetEmailSent": "کد بازیابی به ایمیل شما ارسال شد."
   ,"passwordResetCompleted": "رمز عبور با موفقیت تغییر کرد."
+  ,"exportCsv": "CSV"
+  ,"exportExcel": "اکسل"
+  ,"exportPdf": "PDF"
 }

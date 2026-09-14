@@ -819,4 +819,13 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get passwordResetCompleted => 'رمز عبور با موفقیت تغییر کرد.';
+
+  @override
+  String get exportCsv => 'CSV';
+
+  @override
+  String get exportExcel => 'اکسل';
+
+  @override
+  String get exportPdf => 'PDF';
 }

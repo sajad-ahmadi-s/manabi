@@ -250,4 +250,7 @@
   ,"newPassword": "New password"
   ,"passwordResetEmailSent": "Check your email for the reset token."
   ,"passwordResetCompleted": "Password reset completed."
+  ,"exportCsv": "CSV"
+  ,"exportExcel": "Excel"
+  ,"exportPdf": "PDF"
 }

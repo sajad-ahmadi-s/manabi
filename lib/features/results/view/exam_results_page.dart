@@ -133,10 +133,10 @@ final class _ResultsView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final option in const [
-              ('csv', 'CSV'),
-              ('xlsx', 'Excel'),
-              ('pdf', 'PDF'),
+            for (final option in [
+              ('csv', text.exportCsv),
+              ('xlsx', text.exportExcel),
+              ('pdf', text.exportPdf),
             ])
               ListTile(
                 title: Text(option.$2),

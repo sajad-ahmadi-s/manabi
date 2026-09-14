@@ -819,4 +819,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordResetCompleted => 'Password reset completed.';
+
+  @override
+  String get exportCsv => 'CSV';
+
+  @override
+  String get exportExcel => 'Excel';
+
+  @override
+  String get exportPdf => 'PDF';
 }
