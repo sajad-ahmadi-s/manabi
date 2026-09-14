@@ -45,6 +45,10 @@ final class RemoteExamRepository implements ExamRepository {
                 durationMinutes: _minutesFromSeconds(exam.durationSeconds),
                 opensAt: exam.opensAt,
                 closesAt: exam.closesAt,
+                negativeMarkNumerator: exam.negativeMarkNumerator,
+                negativeMarkDenominator: exam.negativeMarkDenominator,
+                practiceEnabled: exam.practiceEnabled,
+                practiceAttemptLimit: exam.practiceAttemptLimit,
               ),
             ),
           )
@@ -80,7 +84,10 @@ final class RemoteExamRepository implements ExamRepository {
   }
 
   @override
-  Future<void> archive({required String ownerId, required String examId}) async {
+  Future<void> archive({
+    required String ownerId,
+    required String examId,
+  }) async {
     try {
       await _api.archiveExam(examId);
     } on DioException catch (error) {
@@ -99,10 +106,10 @@ final class RemoteExamRepository implements ExamRepository {
         opensAt: draft.opensAt.toUtc(),
         closesAt: draft.closesAt.toUtc(),
         durationSeconds: draft.durationMinutes * Duration.secondsPerMinute,
-        negativeMarkNumerator: 0,
-        negativeMarkDenominator: 1,
-        practiceEnabled: false,
-        practiceAttemptLimit: 0,
+        negativeMarkNumerator: draft.negativeMarkNumerator,
+        negativeMarkDenominator: draft.negativeMarkDenominator,
+        practiceEnabled: draft.practiceEnabled,
+        practiceAttemptLimit: draft.practiceAttemptLimit,
       );
 
   ExamDraft _draftFromApi(ApiExam exam, ExamDraft source) => ExamDraft(
@@ -118,6 +125,10 @@ final class RemoteExamRepository implements ExamRepository {
     published: exam.lifecycle != 'draft',
     bookletFileId: exam.bookletFileId,
     scheduleLabel: source.scheduleLabel,
+    negativeMarkNumerator: exam.negativeMarkNumerator,
+    negativeMarkDenominator: exam.negativeMarkDenominator,
+    practiceEnabled: exam.practiceEnabled,
+    practiceAttemptLimit: exam.practiceAttemptLimit,
   );
 
   ExamCreationType _typeFromApi(ApiExamType type) => switch (type) {

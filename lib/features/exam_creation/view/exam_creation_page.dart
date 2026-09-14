@@ -73,6 +73,8 @@ final class _ExamCreationView extends StatelessWidget {
                 UiText.body(text.examConfigurationDescription),
                 const SizedBox(height: 12),
                 const _ExamNumbersRow(),
+                const SizedBox(height: 20),
+                const _ScoringOptionsCard(),
                 const SizedBox(height: 28),
                 _ScheduleCard(
                   onTap: () => Navigator.of(context).push(
@@ -325,6 +327,86 @@ final class _ExamNumbersRow extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(child: durationField),
           ],
+        );
+      },
+    );
+  }
+}
+
+final class _ScoringOptionsCard extends StatelessWidget {
+  const _ScoringOptionsCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context)!;
+    return BlocBuilder<ExamCreationCubit, ExamCreationState>(
+      builder: (context, state) {
+        final negativeValue = switch ((
+          state.negativeMarkNumerator,
+          state.negativeMarkDenominator,
+        )) {
+          (1, 4) => 'quarter',
+          (1, 3) => 'third',
+          (1, 2) => 'half',
+          _ => 'none',
+        };
+        return UiSurface(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              UiText.h3(text.scoringOptions),
+              const SizedBox(height: 14),
+              UiSelect(
+                value: negativeValue,
+                label: text.negativeMarking,
+                options: [
+                  UiSelectOption(value: 'none', label: text.noNegativeMarking),
+                  UiSelectOption(value: 'quarter', label: text.negativeQuarter),
+                  UiSelectOption(value: 'third', label: text.negativeThird),
+                  UiSelectOption(value: 'half', label: text.negativeHalf),
+                ],
+                onChanged: context
+                    .read<ExamCreationCubit>()
+                    .setNegativeMarkPreset,
+              ),
+              const SizedBox(height: 18),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        UiText.body(text.practiceMode),
+                        const SizedBox(height: 4),
+                        UiText.small(text.practiceModeDescription),
+                      ],
+                    ),
+                  ),
+                  UiToggle(
+                    value: state.practiceEnabled,
+                    onChanged: context
+                        .read<ExamCreationCubit>()
+                        .setPracticeEnabled,
+                  ),
+                ],
+              ),
+              if (state.practiceEnabled) ...[
+                const SizedBox(height: 14),
+                UiTextEntry(
+                  label: text.practiceAttemptLimit,
+                  initialValue: state.practiceAttemptLimit == 0
+                      ? ''
+                      : state.practiceAttemptLimit.toString(),
+                  placeholder: '2',
+                  keyboardType: TextInputType.number,
+                  onChanged: context
+                      .read<ExamCreationCubit>()
+                      .setPracticeAttemptLimit,
+                ),
+              ],
+            ],
+          ),
         );
       },
     );

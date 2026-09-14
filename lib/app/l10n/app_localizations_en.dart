@@ -416,6 +416,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set the number of questions and the time limit.';
 
   @override
+  String get scoringOptions => 'Scoring and practice';
+
+  @override
+  String get negativeMarking => 'Negative marking';
+
+  @override
+  String get noNegativeMarking => 'None';
+
+  @override
+  String get negativeQuarter => '1/4 point';
+
+  @override
+  String get negativeThird => '1/3 point';
+
+  @override
+  String get negativeHalf => '1/2 point';
+
+  @override
+  String get practiceMode => 'Practice mode';
+
+  @override
+  String get practiceModeDescription =>
+      'Allow students to retry the exam for practice.';
+
+  @override
+  String get practiceAttemptLimit => 'Practice attempts';
+
+  @override
   String get minutes => 'minutes';
 
   @override

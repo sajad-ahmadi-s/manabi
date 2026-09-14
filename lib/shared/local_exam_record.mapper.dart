@@ -2,7 +2,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 // ignore_for_file: type=lint
-// ignore_for_file: invalid_use_of_protected_member
 // ignore_for_file: unused_element, unnecessary_cast, override_on_non_overriding_member
 // ignore_for_file: strict_raw_type, inference_failure_on_untyped_parameter
 
@@ -65,6 +64,37 @@ class LocalExamRecordMapper extends ClassMapperBase<LocalExamRecord> {
     _$scheduleLabel,
     opt: true,
   );
+  static int _$negativeMarkNumerator(LocalExamRecord v) =>
+      v.negativeMarkNumerator;
+  static const Field<LocalExamRecord, int> _f$negativeMarkNumerator = Field(
+    'negativeMarkNumerator',
+    _$negativeMarkNumerator,
+    opt: true,
+    def: 0,
+  );
+  static int _$negativeMarkDenominator(LocalExamRecord v) =>
+      v.negativeMarkDenominator;
+  static const Field<LocalExamRecord, int> _f$negativeMarkDenominator = Field(
+    'negativeMarkDenominator',
+    _$negativeMarkDenominator,
+    opt: true,
+    def: 1,
+  );
+  static bool _$practiceEnabled(LocalExamRecord v) => v.practiceEnabled;
+  static const Field<LocalExamRecord, bool> _f$practiceEnabled = Field(
+    'practiceEnabled',
+    _$practiceEnabled,
+    opt: true,
+    def: false,
+  );
+  static int _$practiceAttemptLimit(LocalExamRecord v) =>
+      v.practiceAttemptLimit;
+  static const Field<LocalExamRecord, int> _f$practiceAttemptLimit = Field(
+    'practiceAttemptLimit',
+    _$practiceAttemptLimit,
+    opt: true,
+    def: 0,
+  );
 
   @override
   final MappableFields<LocalExamRecord> fields = const {
@@ -77,6 +107,10 @@ class LocalExamRecordMapper extends ClassMapperBase<LocalExamRecord> {
     #published: _f$published,
     #bookletFileId: _f$bookletFileId,
     #scheduleLabel: _f$scheduleLabel,
+    #negativeMarkNumerator: _f$negativeMarkNumerator,
+    #negativeMarkDenominator: _f$negativeMarkDenominator,
+    #practiceEnabled: _f$practiceEnabled,
+    #practiceAttemptLimit: _f$practiceAttemptLimit,
   };
 
   static LocalExamRecord _instantiate(DecodingData data) {
@@ -90,6 +124,10 @@ class LocalExamRecordMapper extends ClassMapperBase<LocalExamRecord> {
       published: data.dec(_f$published),
       bookletFileId: data.dec(_f$bookletFileId),
       scheduleLabel: data.dec(_f$scheduleLabel),
+      negativeMarkNumerator: data.dec(_f$negativeMarkNumerator),
+      negativeMarkDenominator: data.dec(_f$negativeMarkDenominator),
+      practiceEnabled: data.dec(_f$practiceEnabled),
+      practiceAttemptLimit: data.dec(_f$practiceAttemptLimit),
     );
   }
 
@@ -165,6 +203,10 @@ abstract class LocalExamRecordCopyWith<$R, $In extends LocalExamRecord, $Out>
     bool? published,
     String? bookletFileId,
     String? scheduleLabel,
+    int? negativeMarkNumerator,
+    int? negativeMarkDenominator,
+    bool? practiceEnabled,
+    int? practiceAttemptLimit,
   });
   LocalExamRecordCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(
     Then<$Out2, $R2> t,
@@ -190,6 +232,10 @@ class _LocalExamRecordCopyWithImpl<$R, $Out>
     bool? published,
     Object? bookletFileId = $none,
     Object? scheduleLabel = $none,
+    int? negativeMarkNumerator,
+    int? negativeMarkDenominator,
+    bool? practiceEnabled,
+    int? practiceAttemptLimit,
   }) => $apply(
     FieldCopyWithData({
       if (id != null) #id: id,
@@ -201,6 +247,13 @@ class _LocalExamRecordCopyWithImpl<$R, $Out>
       if (published != null) #published: published,
       if (bookletFileId != $none) #bookletFileId: bookletFileId,
       if (scheduleLabel != $none) #scheduleLabel: scheduleLabel,
+      if (negativeMarkNumerator != null)
+        #negativeMarkNumerator: negativeMarkNumerator,
+      if (negativeMarkDenominator != null)
+        #negativeMarkDenominator: negativeMarkDenominator,
+      if (practiceEnabled != null) #practiceEnabled: practiceEnabled,
+      if (practiceAttemptLimit != null)
+        #practiceAttemptLimit: practiceAttemptLimit,
     }),
   );
   @override
@@ -214,6 +267,19 @@ class _LocalExamRecordCopyWithImpl<$R, $Out>
     published: data.get(#published, or: $value.published),
     bookletFileId: data.get(#bookletFileId, or: $value.bookletFileId),
     scheduleLabel: data.get(#scheduleLabel, or: $value.scheduleLabel),
+    negativeMarkNumerator: data.get(
+      #negativeMarkNumerator,
+      or: $value.negativeMarkNumerator,
+    ),
+    negativeMarkDenominator: data.get(
+      #negativeMarkDenominator,
+      or: $value.negativeMarkDenominator,
+    ),
+    practiceEnabled: data.get(#practiceEnabled, or: $value.practiceEnabled),
+    practiceAttemptLimit: data.get(
+      #practiceAttemptLimit,
+      or: $value.practiceAttemptLimit,
+    ),
   );
 
   @override

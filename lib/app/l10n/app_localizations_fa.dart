@@ -416,6 +416,34 @@ class AppLocalizationsFa extends AppLocalizations {
       'تعداد سؤال‌ها و زمان آزمون را مشخص کنید.';
 
   @override
+  String get scoringOptions => 'نمره‌دهی و تمرین';
+
+  @override
+  String get negativeMarking => 'نمره منفی';
+
+  @override
+  String get noNegativeMarking => 'بدون نمره منفی';
+
+  @override
+  String get negativeQuarter => 'یک‌چهارم نمره';
+
+  @override
+  String get negativeThird => 'یک‌سوم نمره';
+
+  @override
+  String get negativeHalf => 'نصف نمره';
+
+  @override
+  String get practiceMode => 'حالت تمرین';
+
+  @override
+  String get practiceModeDescription =>
+      'امکان تکرار آزمون برای تمرین دانش‌آموز فراهم شود.';
+
+  @override
+  String get practiceAttemptLimit => 'تعداد دفعات تمرین';
+
+  @override
   String get minutes => 'دقیقه';
 
   @override

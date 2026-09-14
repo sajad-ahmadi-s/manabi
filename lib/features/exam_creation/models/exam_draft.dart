@@ -15,6 +15,10 @@ final class ExamDraft {
     this.published = false,
     this.bookletFileId,
     this.scheduleLabel,
+    this.negativeMarkNumerator = 0,
+    this.negativeMarkDenominator = 1,
+    this.practiceEnabled = false,
+    this.practiceAttemptLimit = 0,
   });
 
   final String id;
@@ -29,6 +33,10 @@ final class ExamDraft {
   final bool published;
   final String? bookletFileId;
   final String? scheduleLabel;
+  final int negativeMarkNumerator;
+  final int negativeMarkDenominator;
+  final bool practiceEnabled;
+  final int practiceAttemptLimit;
 
   ExamDraft copyWith({
     String? id,
@@ -43,6 +51,10 @@ final class ExamDraft {
     bool? published,
     String? bookletFileId,
     String? scheduleLabel,
+    int? negativeMarkNumerator,
+    int? negativeMarkDenominator,
+    bool? practiceEnabled,
+    int? practiceAttemptLimit,
   }) => ExamDraft(
     id: id ?? this.id,
     ownerId: ownerId ?? this.ownerId,
@@ -56,5 +68,10 @@ final class ExamDraft {
     published: published ?? this.published,
     bookletFileId: bookletFileId ?? this.bookletFileId,
     scheduleLabel: scheduleLabel ?? this.scheduleLabel,
+    negativeMarkNumerator: negativeMarkNumerator ?? this.negativeMarkNumerator,
+    negativeMarkDenominator:
+        negativeMarkDenominator ?? this.negativeMarkDenominator,
+    practiceEnabled: practiceEnabled ?? this.practiceEnabled,
+    practiceAttemptLimit: practiceAttemptLimit ?? this.practiceAttemptLimit,
   );
 }

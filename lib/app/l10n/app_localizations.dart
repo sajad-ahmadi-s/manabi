@@ -818,6 +818,60 @@ abstract class AppLocalizations {
   /// **'Set the number of questions and the time limit.'**
   String get examConfigurationDescription;
 
+  /// No description provided for @scoringOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Scoring and practice'**
+  String get scoringOptions;
+
+  /// No description provided for @negativeMarking.
+  ///
+  /// In en, this message translates to:
+  /// **'Negative marking'**
+  String get negativeMarking;
+
+  /// No description provided for @noNegativeMarking.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get noNegativeMarking;
+
+  /// No description provided for @negativeQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'1/4 point'**
+  String get negativeQuarter;
+
+  /// No description provided for @negativeThird.
+  ///
+  /// In en, this message translates to:
+  /// **'1/3 point'**
+  String get negativeThird;
+
+  /// No description provided for @negativeHalf.
+  ///
+  /// In en, this message translates to:
+  /// **'1/2 point'**
+  String get negativeHalf;
+
+  /// No description provided for @practiceMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice mode'**
+  String get practiceMode;
+
+  /// No description provided for @practiceModeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow students to retry the exam for practice.'**
+  String get practiceModeDescription;
+
+  /// No description provided for @practiceAttemptLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice attempts'**
+  String get practiceAttemptLimit;
+
   /// No description provided for @minutes.
   ///
   /// In en, this message translates to:

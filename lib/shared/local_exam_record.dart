@@ -14,6 +14,10 @@ final class LocalExamRecord with LocalExamRecordMappable {
     this.published = false,
     this.bookletFileId,
     this.scheduleLabel,
+    this.negativeMarkNumerator = 0,
+    this.negativeMarkDenominator = 1,
+    this.practiceEnabled = false,
+    this.practiceAttemptLimit = 0,
   });
 
   final String id;
@@ -25,6 +29,10 @@ final class LocalExamRecord with LocalExamRecordMappable {
   final bool published;
   final String? bookletFileId;
   final String? scheduleLabel;
+  final int negativeMarkNumerator;
+  final int negativeMarkDenominator;
+  final bool practiceEnabled;
+  final int practiceAttemptLimit;
 }
 
 @MappableClass()

@@ -74,6 +74,37 @@ class ExamCreationStateMapper extends ClassMapperBase<ExamCreationState> {
     _$bookletFileId,
     opt: true,
   );
+  static int _$negativeMarkNumerator(ExamCreationState v) =>
+      v.negativeMarkNumerator;
+  static const Field<ExamCreationState, int> _f$negativeMarkNumerator = Field(
+    'negativeMarkNumerator',
+    _$negativeMarkNumerator,
+    opt: true,
+    def: 0,
+  );
+  static int _$negativeMarkDenominator(ExamCreationState v) =>
+      v.negativeMarkDenominator;
+  static const Field<ExamCreationState, int> _f$negativeMarkDenominator = Field(
+    'negativeMarkDenominator',
+    _$negativeMarkDenominator,
+    opt: true,
+    def: 1,
+  );
+  static bool _$practiceEnabled(ExamCreationState v) => v.practiceEnabled;
+  static const Field<ExamCreationState, bool> _f$practiceEnabled = Field(
+    'practiceEnabled',
+    _$practiceEnabled,
+    opt: true,
+    def: false,
+  );
+  static int _$practiceAttemptLimit(ExamCreationState v) =>
+      v.practiceAttemptLimit;
+  static const Field<ExamCreationState, int> _f$practiceAttemptLimit = Field(
+    'practiceAttemptLimit',
+    _$practiceAttemptLimit,
+    opt: true,
+    def: 0,
+  );
 
   @override
   final MappableFields<ExamCreationState> fields = const {
@@ -86,6 +117,10 @@ class ExamCreationStateMapper extends ClassMapperBase<ExamCreationState> {
     #durationMinutes: _f$durationMinutes,
     #isPersisted: _f$isPersisted,
     #bookletFileId: _f$bookletFileId,
+    #negativeMarkNumerator: _f$negativeMarkNumerator,
+    #negativeMarkDenominator: _f$negativeMarkDenominator,
+    #practiceEnabled: _f$practiceEnabled,
+    #practiceAttemptLimit: _f$practiceAttemptLimit,
   };
 
   static ExamCreationState _instantiate(DecodingData data) {
@@ -99,6 +134,10 @@ class ExamCreationStateMapper extends ClassMapperBase<ExamCreationState> {
       durationMinutes: data.dec(_f$durationMinutes),
       isPersisted: data.dec(_f$isPersisted),
       bookletFileId: data.dec(_f$bookletFileId),
+      negativeMarkNumerator: data.dec(_f$negativeMarkNumerator),
+      negativeMarkDenominator: data.dec(_f$negativeMarkDenominator),
+      practiceEnabled: data.dec(_f$practiceEnabled),
+      practiceAttemptLimit: data.dec(_f$practiceAttemptLimit),
     );
   }
 
@@ -183,6 +222,10 @@ abstract class ExamCreationStateCopyWith<
     int? durationMinutes,
     bool? isPersisted,
     String? bookletFileId,
+    int? negativeMarkNumerator,
+    int? negativeMarkDenominator,
+    bool? practiceEnabled,
+    int? practiceAttemptLimit,
   });
   ExamCreationStateCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(
     Then<$Out2, $R2> t,
@@ -208,6 +251,10 @@ class _ExamCreationStateCopyWithImpl<$R, $Out>
     int? durationMinutes,
     bool? isPersisted,
     Object? bookletFileId = $none,
+    int? negativeMarkNumerator,
+    int? negativeMarkDenominator,
+    bool? practiceEnabled,
+    int? practiceAttemptLimit,
   }) => $apply(
     FieldCopyWithData({
       if (id != null) #id: id,
@@ -219,6 +266,13 @@ class _ExamCreationStateCopyWithImpl<$R, $Out>
       if (durationMinutes != null) #durationMinutes: durationMinutes,
       if (isPersisted != null) #isPersisted: isPersisted,
       if (bookletFileId != $none) #bookletFileId: bookletFileId,
+      if (negativeMarkNumerator != null)
+        #negativeMarkNumerator: negativeMarkNumerator,
+      if (negativeMarkDenominator != null)
+        #negativeMarkDenominator: negativeMarkDenominator,
+      if (practiceEnabled != null) #practiceEnabled: practiceEnabled,
+      if (practiceAttemptLimit != null)
+        #practiceAttemptLimit: practiceAttemptLimit,
     }),
   );
   @override
@@ -232,6 +286,19 @@ class _ExamCreationStateCopyWithImpl<$R, $Out>
     durationMinutes: data.get(#durationMinutes, or: $value.durationMinutes),
     isPersisted: data.get(#isPersisted, or: $value.isPersisted),
     bookletFileId: data.get(#bookletFileId, or: $value.bookletFileId),
+    negativeMarkNumerator: data.get(
+      #negativeMarkNumerator,
+      or: $value.negativeMarkNumerator,
+    ),
+    negativeMarkDenominator: data.get(
+      #negativeMarkDenominator,
+      or: $value.negativeMarkDenominator,
+    ),
+    practiceEnabled: data.get(#practiceEnabled, or: $value.practiceEnabled),
+    practiceAttemptLimit: data.get(
+      #practiceAttemptLimit,
+      or: $value.practiceAttemptLimit,
+    ),
   );
 
   @override

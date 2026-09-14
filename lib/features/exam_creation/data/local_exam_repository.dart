@@ -45,6 +45,10 @@ final class LocalExamRepository implements ExamRepository {
           published: draft.published || existing.published,
           bookletFileId: draft.bookletFileId ?? existing.bookletFileId,
           scheduleLabel: draft.scheduleLabel ?? existing.scheduleLabel,
+          negativeMarkNumerator: draft.negativeMarkNumerator,
+          negativeMarkDenominator: draft.negativeMarkDenominator,
+          practiceEnabled: draft.practiceEnabled,
+          practiceAttemptLimit: draft.practiceAttemptLimit,
         ),
       );
     }
@@ -70,7 +74,9 @@ final class LocalExamRepository implements ExamRepository {
   @override
   Future<void> cancel({required String ownerId, required String examId}) async {
     final records = await _readRecords();
-    records.removeWhere((record) => record.id == examId && record.ownerId == ownerId);
+    records.removeWhere(
+      (record) => record.id == examId && record.ownerId == ownerId,
+    );
     await _preferences.setString(
       examsKey,
       LocalExamRecords(records: records).toJson(),
@@ -97,6 +103,10 @@ final class LocalExamRepository implements ExamRepository {
     published: draft.published,
     bookletFileId: draft.bookletFileId,
     scheduleLabel: draft.scheduleLabel,
+    negativeMarkNumerator: draft.negativeMarkNumerator,
+    negativeMarkDenominator: draft.negativeMarkDenominator,
+    practiceEnabled: draft.practiceEnabled,
+    practiceAttemptLimit: draft.practiceAttemptLimit,
   );
 
   ExamDraft _decode(LocalExamRecord value) => ExamDraft(
@@ -112,6 +122,10 @@ final class LocalExamRepository implements ExamRepository {
     published: value.published,
     bookletFileId: value.bookletFileId,
     scheduleLabel: value.scheduleLabel,
+    negativeMarkNumerator: value.negativeMarkNumerator,
+    negativeMarkDenominator: value.negativeMarkDenominator,
+    practiceEnabled: value.practiceEnabled,
+    practiceAttemptLimit: value.practiceAttemptLimit,
   );
 
   Future<int> _examLimit(String ownerId) async {

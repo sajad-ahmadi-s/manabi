@@ -45,6 +45,32 @@ final class ExamCreationCubit extends Cubit<ExamCreationState> {
   void setBookletFileId(String fileId) =>
       emit(state.copyWith(bookletFileId: fileId));
 
+  void setNegativeMark(String value) {
+    final numerator = int.tryParse(value) ?? 0;
+    emit(state.copyWith(negativeMarkNumerator: numerator.clamp(0, 100)));
+  }
+
+  void setNegativeMarkPreset(String value) {
+    final (numerator, denominator) = switch (value) {
+      'quarter' => (1, 4),
+      'third' => (1, 3),
+      'half' => (1, 2),
+      _ => (0, 1),
+    };
+    emit(
+      state.copyWith(
+        negativeMarkNumerator: numerator,
+        negativeMarkDenominator: denominator,
+      ),
+    );
+  }
+
+  void setPracticeEnabled(bool value) =>
+      emit(state.copyWith(practiceEnabled: value));
+
+  void setPracticeAttemptLimit(String value) =>
+      emit(state.copyWith(practiceAttemptLimit: int.tryParse(value) ?? 0));
+
   Future<void> saveDraft() async => _saveDraft();
 
   Future<void> publish() async {
@@ -65,6 +91,10 @@ final class ExamCreationCubit extends Cubit<ExamCreationState> {
         closesAt: state.closesAt,
         isPersisted: state.isPersisted,
         bookletFileId: state.bookletFileId,
+        negativeMarkNumerator: state.negativeMarkNumerator,
+        negativeMarkDenominator: state.negativeMarkDenominator,
+        practiceEnabled: state.practiceEnabled,
+        practiceAttemptLimit: state.practiceAttemptLimit,
       ),
     );
     _applyDraft(savedDraft);
@@ -82,6 +112,10 @@ final class ExamCreationCubit extends Cubit<ExamCreationState> {
       closesAt: draft.closesAt,
       isPersisted: draft.isPersisted,
       bookletFileId: draft.bookletFileId,
+      negativeMarkNumerator: draft.negativeMarkNumerator,
+      negativeMarkDenominator: draft.negativeMarkDenominator,
+      practiceEnabled: draft.practiceEnabled,
+      practiceAttemptLimit: draft.practiceAttemptLimit,
     ),
   );
 

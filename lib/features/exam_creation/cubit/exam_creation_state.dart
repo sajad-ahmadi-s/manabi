@@ -12,6 +12,10 @@ final class ExamCreationState with ExamCreationStateMappable {
     this.durationMinutes = 60,
     this.isPersisted = false,
     this.bookletFileId,
+    this.negativeMarkNumerator = 0,
+    this.negativeMarkDenominator = 1,
+    this.practiceEnabled = false,
+    this.practiceAttemptLimit = 0,
   });
 
   final String id;
@@ -23,4 +27,8 @@ final class ExamCreationState with ExamCreationStateMappable {
   final DateTime closesAt;
   final bool isPersisted;
   final String? bookletFileId;
+  final int negativeMarkNumerator;
+  final int negativeMarkDenominator;
+  final bool practiceEnabled;
+  final int practiceAttemptLimit;
 }
