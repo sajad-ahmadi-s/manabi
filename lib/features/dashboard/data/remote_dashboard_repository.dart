@@ -20,14 +20,19 @@ final class RemoteDashboardRepository implements DashboardRepository {
   Future<DashboardData> readDashboard() async {
     try {
       final apiExams = (await _api.listExams(false)).items;
-      final exams = apiExams.map(_toDashboardExam).toList(growable: false);
+      final exams = await Future.wait(
+        apiExams.map(_toDashboardExamWithParticipants),
+      );
       return DashboardData(
         summary: DashboardSummary(
           examCount: exams.length,
-          participantCount: 0,
+          participantCount: exams.fold<int>(
+            0,
+            (total, exam) => total + exam.participantCount,
+          ),
           storageUsedPercent: 0,
         ),
-        exams: exams,
+        exams: exams.toList(growable: false),
       );
     } on DioException catch (error) {
       throw ApiFailure.fromDio(error);
@@ -52,4 +57,26 @@ final class RemoteDashboardRepository implements DashboardRepository {
     bookletFileId: exam.bookletFileId,
     publicCode: exam.publicSlug,
   );
+
+  Future<DashboardExam> _toDashboardExamWithParticipants(ApiExam exam) async {
+    final base = _toDashboardExam(exam);
+    try {
+      final results = await _api.getExamResults(exam.id);
+      return DashboardExam(
+        id: base.id,
+        ownerId: base.ownerId,
+        title: base.title,
+        status: base.status,
+        participantCount: results.attempts.length,
+        questionCount: base.questionCount,
+        durationMinutes: base.durationMinutes,
+        opensAt: base.opensAt,
+        closesAt: base.closesAt,
+        bookletFileId: base.bookletFileId,
+        publicCode: base.publicCode,
+      );
+    } on DioException {
+      return base;
+    }
+  }
 }
