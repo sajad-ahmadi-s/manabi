@@ -2,10 +2,10 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/widgets.dart';
 
-import '../../theme/ui_theme.dart';
-import '../../theme/ui_theme_data.dart';
-import '../icons/ui_icon.dart';
-import '../icons/ui_icon_kind.dart';
+import 'package:ui_kit/src/theme/ui_theme.dart';
+import 'package:ui_kit/src/theme/ui_theme_data.dart';
+import 'package:ui_kit/src/widgets/icons/ui_icon.dart';
+import 'package:ui_kit/src/widgets/icons/ui_icon_kind.dart';
 
 final class UiDialogShell extends StatelessWidget {
   const UiDialogShell({
@@ -281,5 +281,5 @@ final class _UiDialogCloseButton extends StatelessWidget {
 }
 
 UiThemeData _azmoonSazDialogTheme(BuildContext context) {
-  return UiTheme.maybeOf(context) ?? UiThemeData.paper();
+  return UiTheme.maybeOf(context) ?? const UiThemeData.paper();
 }

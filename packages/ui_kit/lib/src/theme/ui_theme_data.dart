@@ -1,13 +1,13 @@
 import 'package:flutter/animation.dart' show Cubic;
 import 'package:flutter/painting.dart' show BoxShadow, Color, HSLColor;
 
-import '../tokens/ui_colors.dart';
-import '../tokens/ui_elevation.dart';
-import '../tokens/ui_layout.dart';
-import '../tokens/ui_motion.dart';
-import '../tokens/ui_radius.dart';
-import '../tokens/ui_spacing.dart';
-import '../tokens/ui_typography.dart';
+import 'package:ui_kit/src/tokens/ui_colors.dart';
+import 'package:ui_kit/src/tokens/ui_elevation.dart';
+import 'package:ui_kit/src/tokens/ui_layout.dart';
+import 'package:ui_kit/src/tokens/ui_motion.dart';
+import 'package:ui_kit/src/tokens/ui_radius.dart';
+import 'package:ui_kit/src/tokens/ui_spacing.dart';
+import 'package:ui_kit/src/tokens/ui_typography.dart';
 
 final class UiThemeData {
   const UiThemeData.paper()

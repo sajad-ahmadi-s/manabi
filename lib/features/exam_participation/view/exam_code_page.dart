@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import '../../../app/l10n/app_localizations.dart';
-import '../../../app/widgets/app_back_button.dart';
-import '../cubit/exam_access_cubit.dart';
-import '../data/attempt_repository.dart';
-import '../models/participant_exam.dart';
-import 'exam_participation_page.dart';
-import '../../descriptive_participation/view/descriptive_participation_page.dart';
+import 'package:azmoon_saz/app/l10n/app_localizations.dart';
+import 'package:azmoon_saz/app/widgets/app_back_button.dart';
+import 'package:azmoon_saz/features/exam_participation/cubit/exam_access_cubit.dart';
+import 'package:azmoon_saz/features/exam_participation/data/attempt_repository.dart';
+import 'package:azmoon_saz/features/exam_participation/models/participant_exam.dart';
+import 'package:azmoon_saz/features/exam_participation/view/exam_participation_page.dart';
+import 'package:azmoon_saz/features/descriptive_participation/view/descriptive_participation_page.dart';
 
 final class ExamCodePage extends StatelessWidget {
   const ExamCodePage({super.key});

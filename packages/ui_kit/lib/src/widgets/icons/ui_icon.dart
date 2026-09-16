@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import 'ui_icon_kind.dart';
+import 'package:ui_kit/src/widgets/icons/ui_icon_kind.dart';
 
 final class UiIcon extends StatelessWidget {
   const UiIcon({

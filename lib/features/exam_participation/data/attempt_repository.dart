@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import '../models/attempt_record.dart';
-import '../models/participant_exam.dart';
+import 'package:azmoon_saz/features/exam_participation/models/attempt_record.dart';
+import 'package:azmoon_saz/features/exam_participation/models/participant_exam.dart';
 
 sealed class AttemptFailure implements Exception {
   const AttemptFailure(this.code);

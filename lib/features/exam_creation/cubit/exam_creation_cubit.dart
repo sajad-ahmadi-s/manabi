@@ -1,10 +1,10 @@
 import 'package:dart_mappable/dart_mappable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../data/exam_repository.dart';
-import '../models/exam_creation_type.dart';
-import '../models/exam_draft.dart';
-import '../logic/parse_exam_number.dart';
+import 'package:azmoon_saz/features/exam_creation/data/exam_repository.dart';
+import 'package:azmoon_saz/features/exam_creation/models/exam_creation_type.dart';
+import 'package:azmoon_saz/features/exam_creation/models/exam_draft.dart';
+import 'package:azmoon_saz/features/exam_creation/logic/parse_exam_number.dart';
 
 part 'exam_creation_state.dart';
 part 'exam_creation_cubit.mapper.dart';

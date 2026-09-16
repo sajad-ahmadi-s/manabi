@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-import '../../theme/ui_theme.dart';
-import '../text/ui_text.dart';
+import 'package:ui_kit/src/theme/ui_theme.dart';
+import 'package:ui_kit/src/widgets/text/ui_text.dart';
 
 final class UiToggle extends StatelessWidget {
   const UiToggle({
@@ -71,8 +71,8 @@ final class _UiToggleContent extends StatelessWidget {
             alignment: value
                 ? AlignmentDirectional.centerEnd
                 : AlignmentDirectional.centerStart,
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
+            child: const DecoratedBox(
+              decoration: BoxDecoration(
                 color: Color(0xFFFFFFFF),
                 shape: BoxShape.circle,
                 boxShadow: <BoxShadow>[
@@ -83,7 +83,7 @@ final class _UiToggleContent extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const SizedBox.square(dimension: 20),
+              child: SizedBox.square(dimension: 20),
             ),
           ),
         ),

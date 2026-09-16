@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'app_pressable.dart';
+import 'package:azmoon_saz/app/widgets/app_pressable.dart';
 
 enum AppActionVariant { primary, secondary, quiet, danger }
 

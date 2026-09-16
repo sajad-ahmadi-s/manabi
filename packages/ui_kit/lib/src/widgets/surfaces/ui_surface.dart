@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-import '../../theme/ui_theme.dart';
-import '../../theme/ui_theme_data.dart';
+import 'package:ui_kit/src/theme/ui_theme.dart';
+import 'package:ui_kit/src/theme/ui_theme_data.dart';
 
 enum UiSurfaceVariant { card, row }
 

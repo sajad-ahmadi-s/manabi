@@ -2,12 +2,12 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
-import '../../../core/network/api_failure.dart';
-import '../../../core/network/api_models.dart';
-import '../../../core/network/azmoon_saz_api.dart';
-import '../models/attempt_record.dart';
-import '../models/participant_exam.dart';
-import 'attempt_repository.dart';
+import 'package:azmoon_saz/core/network/api_failure.dart';
+import 'package:azmoon_saz/core/network/api_models.dart';
+import 'package:azmoon_saz/core/network/azmoon_saz_api.dart';
+import 'package:azmoon_saz/features/exam_participation/models/attempt_record.dart';
+import 'package:azmoon_saz/features/exam_participation/models/participant_exam.dart';
+import 'package:azmoon_saz/features/exam_participation/data/attempt_repository.dart';
 
 /// Persists student attempts through the server-authoritative API.
 final class RemoteAttemptRepository implements AttemptRepository {

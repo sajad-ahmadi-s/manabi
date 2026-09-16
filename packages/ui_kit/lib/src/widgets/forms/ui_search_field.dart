@@ -2,11 +2,11 @@ import 'package:flutter/material.dart' show TextFormField;
 import 'package:flutter/services.dart' show TextInputAction;
 import 'package:flutter/widgets.dart';
 
-import '../../theme/ui_theme.dart';
-import '../actions/ui_icon_button.dart';
-import '../icons/ui_icon.dart';
-import '../icons/ui_icon_kind.dart';
-import 'ui_form_field_frame.dart';
+import 'package:ui_kit/src/theme/ui_theme.dart';
+import 'package:ui_kit/src/widgets/actions/ui_icon_button.dart';
+import 'package:ui_kit/src/widgets/icons/ui_icon.dart';
+import 'package:ui_kit/src/widgets/icons/ui_icon_kind.dart';
+import 'package:ui_kit/src/widgets/forms/ui_form_field_frame.dart';
 
 /// Generic visual-only search input.
 ///

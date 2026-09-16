@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import '../../../app/l10n/app_localizations.dart';
-import '../../../app/widgets/app_back_button.dart';
-import '../../../core/network/api_models.dart';
-import '../../authentication/cubit/authentication_cubit.dart';
-import '../data/local_descriptive_mark_repository.dart';
-import '../data/descriptive_mark_repository.dart';
+import 'package:azmoon_saz/app/l10n/app_localizations.dart';
+import 'package:azmoon_saz/app/widgets/app_back_button.dart';
+import 'package:azmoon_saz/core/network/api_models.dart';
+import 'package:azmoon_saz/features/authentication/cubit/authentication_cubit.dart';
+import 'package:azmoon_saz/features/descriptive_marking/data/local_descriptive_mark_repository.dart';
+import 'package:azmoon_saz/features/descriptive_marking/data/descriptive_mark_repository.dart';
 
 final class DescriptiveMarkingPage extends StatefulWidget {
   const DescriptiveMarkingPage({super.key, this.examId = 'descriptive-demo'});

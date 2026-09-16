@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../theme/ui_theme.dart';
+import 'package:ui_kit/src/theme/ui_theme.dart';
 
 final class UiSlider extends StatelessWidget {
   const UiSlider({

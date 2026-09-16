@@ -1,11 +1,11 @@
 import 'package:flutter/widgets.dart';
 
-import '../../theme/ui_theme.dart';
-import '../../theme/ui_theme_data.dart';
-import '../../tokens/ui_typography.dart';
-import '../actions/ui_icon_button.dart';
-import '../icons/ui_icon_kind.dart';
-import '../text/ui_text.dart';
+import 'package:ui_kit/src/theme/ui_theme.dart';
+import 'package:ui_kit/src/theme/ui_theme_data.dart';
+import 'package:ui_kit/src/tokens/ui_typography.dart';
+import 'package:ui_kit/src/widgets/actions/ui_icon_button.dart';
+import 'package:ui_kit/src/widgets/icons/ui_icon_kind.dart';
+import 'package:ui_kit/src/widgets/text/ui_text.dart';
 
 /// Generic visual-only bottom sheet shell.
 ///

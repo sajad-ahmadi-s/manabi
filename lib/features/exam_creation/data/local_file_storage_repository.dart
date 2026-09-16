@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../models/stored_file.dart';
+import 'package:azmoon_saz/features/exam_creation/models/stored_file.dart';
 
 sealed class FileStorageFailure implements Exception {
   const FileStorageFailure(this.code);

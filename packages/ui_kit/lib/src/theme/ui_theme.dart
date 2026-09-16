@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import 'ui_theme_data.dart';
+import 'package:ui_kit/src/theme/ui_theme_data.dart';
 
 final class UiTheme extends InheritedWidget {
   const UiTheme({required this.data, required super.child, super.key});

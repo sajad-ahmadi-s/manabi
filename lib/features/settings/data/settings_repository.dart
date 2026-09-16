@@ -1,8 +1,8 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../models/app_locale.dart';
-import '../models/app_color_scheme.dart';
-import '../models/app_theme_mode.dart';
+import 'package:azmoon_saz/features/settings/models/app_locale.dart';
+import 'package:azmoon_saz/features/settings/models/app_color_scheme.dart';
+import 'package:azmoon_saz/features/settings/models/app_theme_mode.dart';
 
 final class SettingsSnapshot {
   const SettingsSnapshot({

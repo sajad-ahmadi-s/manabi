@@ -1,12 +1,12 @@
 import 'package:dio/dio.dart';
 
-import '../../../core/network/api_failure.dart';
-import '../../../core/network/api_models.dart';
-import '../../../core/network/azmoon_saz_api.dart';
-import '../models/dashboard_data.dart';
-import '../models/dashboard_summary.dart';
-import '../models/student_dashboard_attempt.dart';
-import 'dashboard_repository.dart';
+import 'package:azmoon_saz/core/network/api_failure.dart';
+import 'package:azmoon_saz/core/network/api_models.dart';
+import 'package:azmoon_saz/core/network/azmoon_saz_api.dart';
+import 'package:azmoon_saz/features/dashboard/models/dashboard_data.dart';
+import 'package:azmoon_saz/features/dashboard/models/dashboard_summary.dart';
+import 'package:azmoon_saz/features/dashboard/models/student_dashboard_attempt.dart';
+import 'package:azmoon_saz/features/dashboard/data/dashboard_repository.dart';
 
 final class RemoteStudentDashboardRepository implements DashboardRepository {
   const RemoteStudentDashboardRepository(this._api);

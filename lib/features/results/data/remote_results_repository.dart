@@ -1,13 +1,13 @@
 import 'package:dio/dio.dart';
 import 'dart:typed_data';
 
-import '../../../core/network/api_failure.dart';
-import '../../../core/network/api_models.dart';
-import '../../../core/network/azmoon_saz_api.dart';
-import '../models/organizer_exam_results.dart';
-import '../models/result_entry.dart';
-import '../models/student_exam_result.dart';
-import 'results_repository.dart';
+import 'package:azmoon_saz/core/network/api_failure.dart';
+import 'package:azmoon_saz/core/network/api_models.dart';
+import 'package:azmoon_saz/core/network/azmoon_saz_api.dart';
+import 'package:azmoon_saz/features/results/models/organizer_exam_results.dart';
+import 'package:azmoon_saz/features/results/models/result_entry.dart';
+import 'package:azmoon_saz/features/results/models/student_exam_result.dart';
+import 'package:azmoon_saz/features/results/data/results_repository.dart';
 
 /// Reads and releases server-authoritative objective results.
 final class RemoteResultsRepository implements ResultsRepository {

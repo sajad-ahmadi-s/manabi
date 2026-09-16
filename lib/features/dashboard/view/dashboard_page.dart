@@ -5,24 +5,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import '../../../app/l10n/app_localizations.dart';
-import '../../../app/widgets/app_action.dart';
-import '../../../app/widgets/app_icon.dart';
-import '../../../app/widgets/app_surface.dart';
-import '../../settings/view/settings_page.dart';
-import '../../authentication/view/authentication_page.dart';
-import '../../descriptive_marking/view/descriptive_marking_page.dart';
-import '../../descriptive_participation/view/descriptive_participation_page.dart';
-import '../../subscription/view/subscription_page.dart';
-import '../../exam_creation/view/exam_creation_page.dart';
-import '../../exam_creation/data/exam_repository.dart';
-import '../../exam_participation/view/exam_participation_page.dart';
-import '../../exam_participation/view/exam_code_page.dart';
-import '../../results/view/exam_results_page.dart';
-import '../cubit/dashboard_cubit.dart';
-import '../models/dashboard_exam.dart';
-import '../models/dashboard_summary.dart';
-import '../models/student_dashboard_attempt.dart';
+import 'package:azmoon_saz/app/l10n/app_localizations.dart';
+import 'package:azmoon_saz/app/widgets/app_action.dart';
+import 'package:azmoon_saz/app/widgets/app_icon.dart';
+import 'package:azmoon_saz/app/widgets/app_surface.dart';
+import 'package:azmoon_saz/features/settings/view/settings_page.dart';
+import 'package:azmoon_saz/features/authentication/view/authentication_page.dart';
+import 'package:azmoon_saz/features/descriptive_marking/view/descriptive_marking_page.dart';
+import 'package:azmoon_saz/features/descriptive_participation/view/descriptive_participation_page.dart';
+import 'package:azmoon_saz/features/subscription/view/subscription_page.dart';
+import 'package:azmoon_saz/features/exam_creation/view/exam_creation_page.dart';
+import 'package:azmoon_saz/features/exam_creation/data/exam_repository.dart';
+import 'package:azmoon_saz/features/exam_participation/view/exam_participation_page.dart';
+import 'package:azmoon_saz/features/exam_participation/view/exam_code_page.dart';
+import 'package:azmoon_saz/features/results/view/exam_results_page.dart';
+import 'package:azmoon_saz/features/dashboard/cubit/dashboard_cubit.dart';
+import 'package:azmoon_saz/features/dashboard/models/dashboard_exam.dart';
+import 'package:azmoon_saz/features/dashboard/models/dashboard_summary.dart';
+import 'package:azmoon_saz/features/dashboard/models/student_dashboard_attempt.dart';
 
 final class DashboardPage extends StatelessWidget {
   const DashboardPage({
@@ -926,13 +926,13 @@ final class _DashboardLoading extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            Row(
+            const Row(
               children: [
-                const Expanded(child: _LoadingCard()),
-                const SizedBox(width: 12),
-                const Expanded(child: _LoadingCard()),
-                const SizedBox(width: 12),
-                const Expanded(child: _LoadingCard()),
+                Expanded(child: _LoadingCard()),
+                SizedBox(width: 12),
+                Expanded(child: _LoadingCard()),
+                SizedBox(width: 12),
+                Expanded(child: _LoadingCard()),
               ],
             ),
             const SizedBox(height: 24),

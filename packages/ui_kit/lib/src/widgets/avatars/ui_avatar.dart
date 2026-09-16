@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-import '../../theme/ui_theme.dart';
-import '../../tokens/ui_typography.dart';
+import 'package:ui_kit/src/theme/ui_theme.dart';
+import 'package:ui_kit/src/tokens/ui_typography.dart';
 
 final class UiAvatar extends StatelessWidget {
   const UiAvatar({

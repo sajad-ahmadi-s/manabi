@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 
-import '../../../core/network/azmoon_saz_api.dart';
-import 'local_descriptive_repository.dart';
+import 'package:azmoon_saz/core/network/azmoon_saz_api.dart';
+import 'package:azmoon_saz/features/descriptive_participation/data/local_descriptive_repository.dart';
 
 final class RemoteDescriptiveRepository implements DescriptiveRepository {
   RemoteDescriptiveRepository(this._api);

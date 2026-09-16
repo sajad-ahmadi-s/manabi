@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-import '../../theme/ui_theme.dart';
-import '../../tokens/ui_typography.dart';
+import 'package:ui_kit/src/theme/ui_theme.dart';
+import 'package:ui_kit/src/tokens/ui_typography.dart';
 
 enum _UiTextVariant { display, h1, h2, h3, body, small, caption, eyebrow, mono }
 

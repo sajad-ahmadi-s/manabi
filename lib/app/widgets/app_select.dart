@@ -1,9 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import '../l10n/app_localizations.dart';
-import '../theme/tokens/app_typography_tokens.dart';
-import 'app_pressable.dart';
+import 'package:azmoon_saz/app/l10n/app_localizations.dart';
+import 'package:azmoon_saz/app/theme/tokens/app_typography_tokens.dart';
+import 'package:azmoon_saz/app/widgets/app_pressable.dart';
 
 final class AppSelectOption<T> {
   const AppSelectOption({

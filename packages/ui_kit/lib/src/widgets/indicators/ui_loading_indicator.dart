@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart' show CircularProgressIndicator;
 import 'package:flutter/widgets.dart';
 
-import '../../theme/ui_theme.dart';
+import 'package:ui_kit/src/theme/ui_theme.dart';
 
 final class UiLoadingIndicator extends StatelessWidget {
   const UiLoadingIndicator({

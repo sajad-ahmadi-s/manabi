@@ -1,9 +1,9 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../shared/local_exam_record.dart';
-import '../models/exam_draft.dart';
-import '../models/exam_creation_type.dart';
-import 'exam_repository.dart';
+import 'package:azmoon_saz/shared/local_exam_record.dart';
+import 'package:azmoon_saz/features/exam_creation/models/exam_draft.dart';
+import 'package:azmoon_saz/features/exam_creation/models/exam_creation_type.dart';
+import 'package:azmoon_saz/features/exam_creation/data/exam_repository.dart';
 
 final class LocalExamRepository implements ExamRepository {
   LocalExamRepository(this._preferences);

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart' show TextFormField;
 import 'package:flutter/widgets.dart';
 
-import '../../theme/ui_theme.dart';
-import 'ui_form_field_frame.dart';
+import 'package:ui_kit/src/theme/ui_theme.dart';
+import 'package:ui_kit/src/widgets/forms/ui_form_field_frame.dart';
 
 final class UiTextArea extends StatelessWidget {
   const UiTextArea({

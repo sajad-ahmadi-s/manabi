@@ -162,9 +162,9 @@ void main() {
   ) async {
     await _pumpBare(
       tester,
-      Row(
+      const Row(
         mainAxisSize: MainAxisSize.min,
-        children: const <Widget>[
+        children: <Widget>[
           UiRevealSwitcher(child: SizedBox(width: 40, height: 40)),
         ],
       ),

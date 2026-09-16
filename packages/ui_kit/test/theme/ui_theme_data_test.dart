@@ -59,7 +59,7 @@ void main() {
   test(
     'dark factory keeps the selected palette accent while changing surfaces',
     () {
-      final light = UiThemeData.rose();
+      const light = UiThemeData.rose();
       final dark = UiThemeData.darkFrom(accentColor: const Color(0xFFE0557F));
 
       expect(dark.colors.cream0, isNot(light.colors.cream0));
@@ -355,9 +355,9 @@ void main() {
     const theme = UiThemeData.midnight();
 
     await tester.pumpWidget(
-      UiTheme(
+      const UiTheme(
         data: theme,
-        child: const Directionality(
+        child: Directionality(
           textDirection: TextDirection.ltr,
           child: Center(child: UiSurface(child: SizedBox.shrink())),
         ),

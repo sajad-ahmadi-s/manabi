@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import '../../../app/l10n/app_localizations.dart';
-import '../../../app/widgets/app_back_button.dart';
-import '../cubit/authentication_cubit.dart';
-import '../models/account_role.dart';
-import '../models/auth_session.dart';
+import 'package:azmoon_saz/app/l10n/app_localizations.dart';
+import 'package:azmoon_saz/app/widgets/app_back_button.dart';
+import 'package:azmoon_saz/features/authentication/cubit/authentication_cubit.dart';
+import 'package:azmoon_saz/features/authentication/models/account_role.dart';
+import 'package:azmoon_saz/features/authentication/models/auth_session.dart';
 
 final class AuthenticationPage extends StatelessWidget {
   const AuthenticationPage({super.key});

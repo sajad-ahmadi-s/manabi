@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
 
-import '../../../core/network/api_failure.dart';
-import '../../../core/network/api_models.dart';
-import '../../../core/network/azmoon_saz_api.dart';
-import '../models/exam_creation_type.dart';
-import '../models/exam_draft.dart';
-import 'exam_repository.dart';
+import 'package:azmoon_saz/core/network/api_failure.dart';
+import 'package:azmoon_saz/core/network/api_models.dart';
+import 'package:azmoon_saz/core/network/azmoon_saz_api.dart';
+import 'package:azmoon_saz/features/exam_creation/models/exam_creation_type.dart';
+import 'package:azmoon_saz/features/exam_creation/models/exam_draft.dart';
+import 'package:azmoon_saz/features/exam_creation/data/exam_repository.dart';
 
 /// Persists organizer exam drafts through the Azmoon Saz API.
 final class RemoteExamRepository implements ExamRepository {

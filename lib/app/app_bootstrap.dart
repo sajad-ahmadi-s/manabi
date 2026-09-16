@@ -1,24 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../features/settings/cubit/settings_cubit.dart';
-import '../features/authentication/cubit/authentication_cubit.dart';
-import '../features/exam_creation/data/exam_repository.dart';
-import '../features/exam_creation/data/local_answer_key_repository.dart';
-import '../features/exam_creation/data/local_file_storage_repository.dart';
-import '../features/exam_participation/data/attempt_repository.dart';
-import '../features/results/data/results_repository.dart';
-import '../features/descriptive_participation/data/local_descriptive_repository.dart';
-import '../features/descriptive_marking/data/descriptive_mark_repository.dart';
-import '../features/subscription/data/local_subscription_repository.dart';
-import 'app_dependencies.dart';
-import '../features/settings/models/app_color_scheme.dart';
-import '../features/settings/models/app_theme_mode.dart';
-import 'app.dart';
-import 'l10n/app_localizations.dart';
-import 'theme/app_theme.dart';
-import 'theme/no_overscroll_scroll_behavior.dart';
-import 'widgets/azmoon_saz_logo.dart';
+import 'package:azmoon_saz/features/settings/cubit/settings_cubit.dart';
+import 'package:azmoon_saz/features/authentication/cubit/authentication_cubit.dart';
+import 'package:azmoon_saz/features/exam_creation/data/exam_repository.dart';
+import 'package:azmoon_saz/features/exam_creation/data/local_answer_key_repository.dart';
+import 'package:azmoon_saz/features/exam_creation/data/local_file_storage_repository.dart';
+import 'package:azmoon_saz/features/exam_participation/data/attempt_repository.dart';
+import 'package:azmoon_saz/features/results/data/results_repository.dart';
+import 'package:azmoon_saz/features/descriptive_participation/data/local_descriptive_repository.dart';
+import 'package:azmoon_saz/features/descriptive_marking/data/descriptive_mark_repository.dart';
+import 'package:azmoon_saz/features/subscription/data/local_subscription_repository.dart';
+import 'package:azmoon_saz/app/app_dependencies.dart';
+import 'package:azmoon_saz/features/settings/models/app_color_scheme.dart';
+import 'package:azmoon_saz/features/settings/models/app_theme_mode.dart';
+import 'package:azmoon_saz/app/app.dart';
+import 'package:azmoon_saz/app/l10n/app_localizations.dart';
+import 'package:azmoon_saz/app/theme/app_theme.dart';
+import 'package:azmoon_saz/app/theme/no_overscroll_scroll_behavior.dart';
+import 'package:azmoon_saz/app/widgets/azmoon_saz_logo.dart';
 
 final class AppBootstrap extends StatefulWidget {
   const AppBootstrap({

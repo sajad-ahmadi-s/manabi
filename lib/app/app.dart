@@ -3,21 +3,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import '../features/settings/cubit/settings_cubit.dart';
-import '../features/authentication/cubit/authentication_cubit.dart';
-import '../features/authentication/models/account_role.dart';
-import '../features/authentication/view/authentication_page.dart';
-import '../features/settings/models/app_theme_mode.dart';
-import '../features/settings/models/app_color_scheme.dart';
-import '../features/dashboard/cubit/dashboard_cubit.dart';
-import '../features/dashboard/data/dashboard_repository.dart';
-import '../features/dashboard/data/local_dashboard_repository.dart';
-import '../features/dashboard/view/dashboard_page.dart';
-import 'app_dependencies.dart';
-import 'l10n/app_localizations.dart';
-import 'theme/app_theme.dart';
-import 'theme/no_overscroll_scroll_behavior.dart';
-import 'theme/tokens/app_color_tokens.dart';
+import 'package:azmoon_saz/features/settings/cubit/settings_cubit.dart';
+import 'package:azmoon_saz/features/authentication/cubit/authentication_cubit.dart';
+import 'package:azmoon_saz/features/authentication/models/account_role.dart';
+import 'package:azmoon_saz/features/authentication/view/authentication_page.dart';
+import 'package:azmoon_saz/features/settings/models/app_theme_mode.dart';
+import 'package:azmoon_saz/features/settings/models/app_color_scheme.dart';
+import 'package:azmoon_saz/features/dashboard/cubit/dashboard_cubit.dart';
+import 'package:azmoon_saz/features/dashboard/data/dashboard_repository.dart';
+import 'package:azmoon_saz/features/dashboard/data/local_dashboard_repository.dart';
+import 'package:azmoon_saz/features/dashboard/view/dashboard_page.dart';
+import 'package:azmoon_saz/app/app_dependencies.dart';
+import 'package:azmoon_saz/app/l10n/app_localizations.dart';
+import 'package:azmoon_saz/app/theme/app_theme.dart';
+import 'package:azmoon_saz/app/theme/no_overscroll_scroll_behavior.dart';
+import 'package:azmoon_saz/app/theme/tokens/app_color_tokens.dart';
 
 final class AzmoonSazApp extends StatelessWidget {
   const AzmoonSazApp({super.key, this.authenticationCubit, this.dependencies});

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../app/l10n/app_localizations.dart';
-import '../../../app/widgets/app_action.dart';
-import '../../../app/widgets/app_icon.dart';
-import '../cubit/authentication_cubit.dart';
+import 'package:azmoon_saz/app/l10n/app_localizations.dart';
+import 'package:azmoon_saz/app/widgets/app_action.dart';
+import 'package:azmoon_saz/app/widgets/app_icon.dart';
+import 'package:azmoon_saz/features/authentication/cubit/authentication_cubit.dart';
 
 final class AccessDeniedPage extends StatelessWidget {
   const AccessDeniedPage({super.key});

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/ui_theme.dart';
+import 'package:ui_kit/src/theme/ui_theme.dart';
 
 final class UiTooltip extends StatelessWidget {
   const UiTooltip({

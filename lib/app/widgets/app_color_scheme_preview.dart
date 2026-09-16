@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../features/settings/models/app_color_scheme.dart';
-import '../theme/tokens/app_color_tokens.dart';
+import 'package:azmoon_saz/features/settings/models/app_color_scheme.dart';
+import 'package:azmoon_saz/app/theme/tokens/app_color_tokens.dart';
 
 final class AppColorSchemePreview extends StatelessWidget {
   const AppColorSchemePreview({required this.colorScheme, super.key});

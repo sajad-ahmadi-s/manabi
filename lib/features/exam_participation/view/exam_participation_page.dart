@@ -6,21 +6,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import '../../../app/l10n/app_localizations.dart';
-import '../../../app/widgets/app_back_button.dart';
-import '../../../app/widgets/app_action.dart';
-import '../../../app/widgets/app_icon.dart';
-import '../../../app/widgets/app_modal.dart';
-import '../../authentication/cubit/authentication_cubit.dart';
-import '../../exam_creation/data/local_file_storage_repository.dart';
-import '../../authentication/view/access_denied_page.dart';
-import '../../authentication/models/account_role.dart';
-import '../data/attempt_repository.dart';
-import '../data/local_attempt_repository.dart';
-import '../models/attempt_record.dart';
-import '../../exam_creation/data/pdf_opener.dart';
-import '../../results/data/local_results_repository.dart';
-import '../../results/view/exam_results_page.dart';
+import 'package:azmoon_saz/app/l10n/app_localizations.dart';
+import 'package:azmoon_saz/app/widgets/app_back_button.dart';
+import 'package:azmoon_saz/app/widgets/app_action.dart';
+import 'package:azmoon_saz/app/widgets/app_icon.dart';
+import 'package:azmoon_saz/app/widgets/app_modal.dart';
+import 'package:azmoon_saz/features/authentication/cubit/authentication_cubit.dart';
+import 'package:azmoon_saz/features/exam_creation/data/local_file_storage_repository.dart';
+import 'package:azmoon_saz/features/authentication/view/access_denied_page.dart';
+import 'package:azmoon_saz/features/authentication/models/account_role.dart';
+import 'package:azmoon_saz/features/exam_participation/data/attempt_repository.dart';
+import 'package:azmoon_saz/features/exam_participation/data/local_attempt_repository.dart';
+import 'package:azmoon_saz/features/exam_participation/models/attempt_record.dart';
+import 'package:azmoon_saz/features/exam_creation/data/pdf_opener.dart';
+import 'package:azmoon_saz/features/results/data/local_results_repository.dart';
+import 'package:azmoon_saz/features/results/view/exam_results_page.dart';
 
 final class ExamParticipationPage extends StatefulWidget {
   const ExamParticipationPage({

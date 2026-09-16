@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import '../../../app/l10n/app_localizations.dart';
-import '../../../app/widgets/app_back_button.dart';
-import '../../../app/widgets/app_color_scheme_preview.dart';
-import '../../../app/widgets/app_modal.dart';
-import '../cubit/settings_cubit.dart';
-import '../models/app_color_scheme.dart';
-import '../models/app_locale.dart';
-import '../models/app_theme_mode.dart';
+import 'package:azmoon_saz/app/l10n/app_localizations.dart';
+import 'package:azmoon_saz/app/widgets/app_back_button.dart';
+import 'package:azmoon_saz/app/widgets/app_color_scheme_preview.dart';
+import 'package:azmoon_saz/app/widgets/app_modal.dart';
+import 'package:azmoon_saz/features/settings/cubit/settings_cubit.dart';
+import 'package:azmoon_saz/features/settings/models/app_color_scheme.dart';
+import 'package:azmoon_saz/features/settings/models/app_locale.dart';
+import 'package:azmoon_saz/features/settings/models/app_theme_mode.dart';
 
 final class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -146,60 +146,60 @@ final class _ColorSchemeSelector extends StatelessWidget {
           UiSelectOption(
             value: AppColorScheme.paper.name,
             label: text.paperScheme,
-            leading: AppColorSchemePreview(colorScheme: AppColorScheme.paper),
+            leading: const AppColorSchemePreview(colorScheme: AppColorScheme.paper),
           ),
           UiSelectOption(
             value: AppColorScheme.sand.name,
             label: text.sandScheme,
-            leading: AppColorSchemePreview(colorScheme: AppColorScheme.sand),
+            leading: const AppColorSchemePreview(colorScheme: AppColorScheme.sand),
           ),
           UiSelectOption(
             value: AppColorScheme.mist.name,
             label: text.mistScheme,
-            leading: AppColorSchemePreview(colorScheme: AppColorScheme.mist),
+            leading: const AppColorSchemePreview(colorScheme: AppColorScheme.mist),
           ),
           UiSelectOption(
             value: AppColorScheme.sage.name,
             label: text.sageScheme,
-            leading: AppColorSchemePreview(colorScheme: AppColorScheme.sage),
+            leading: const AppColorSchemePreview(colorScheme: AppColorScheme.sage),
           ),
           UiSelectOption(
             value: AppColorScheme.lavender.name,
             label: text.lavenderScheme,
-            leading: AppColorSchemePreview(
+            leading: const AppColorSchemePreview(
               colorScheme: AppColorScheme.lavender,
             ),
           ),
           UiSelectOption(
             value: AppColorScheme.rose.name,
             label: text.roseScheme,
-            leading: AppColorSchemePreview(colorScheme: AppColorScheme.rose),
+            leading: const AppColorSchemePreview(colorScheme: AppColorScheme.rose),
           ),
           UiSelectOption(
             value: AppColorScheme.porcelain.name,
             label: text.porcelainScheme,
-            leading: AppColorSchemePreview(
+            leading: const AppColorSchemePreview(
               colorScheme: AppColorScheme.porcelain,
             ),
           ),
           UiSelectOption(
             value: AppColorScheme.midnight.name,
             label: text.midnightScheme,
-            leading: AppColorSchemePreview(
+            leading: const AppColorSchemePreview(
               colorScheme: AppColorScheme.midnight,
             ),
           ),
           UiSelectOption(
             value: AppColorScheme.charcoal.name,
             label: text.charcoalScheme,
-            leading: AppColorSchemePreview(
+            leading: const AppColorSchemePreview(
               colorScheme: AppColorScheme.charcoal,
             ),
           ),
           UiSelectOption(
             value: AppColorScheme.obsidian.name,
             label: text.obsidianScheme,
-            leading: AppColorSchemePreview(
+            leading: const AppColorSchemePreview(
               colorScheme: AppColorScheme.obsidian,
             ),
           ),

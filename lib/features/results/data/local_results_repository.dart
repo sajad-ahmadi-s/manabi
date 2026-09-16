@@ -2,12 +2,12 @@ import 'package:dart_mappable/dart_mappable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:typed_data';
 
-import '../../../shared/local_answer_key.dart';
-import '../logic/score_multiple_choice.dart';
-import '../models/organizer_exam_results.dart';
-import '../models/result_entry.dart';
-import '../models/student_exam_result.dart';
-import 'results_repository.dart';
+import 'package:azmoon_saz/shared/local_answer_key.dart';
+import 'package:azmoon_saz/features/results/logic/score_multiple_choice.dart';
+import 'package:azmoon_saz/features/results/models/organizer_exam_results.dart';
+import 'package:azmoon_saz/features/results/models/result_entry.dart';
+import 'package:azmoon_saz/features/results/models/student_exam_result.dart';
+import 'package:azmoon_saz/features/results/data/results_repository.dart';
 
 part 'local_results_repository.mapper.dart';
 

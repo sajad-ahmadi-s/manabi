@@ -1,11 +1,11 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dio/dio.dart';
 
-import '../../../core/network/api_failure.dart';
-import '../../../core/network/azmoon_saz_api.dart';
+import 'package:azmoon_saz/core/network/api_failure.dart';
+import 'package:azmoon_saz/core/network/azmoon_saz_api.dart';
 
-import '../models/quota_snapshot.dart';
-import '../models/subscription_plan.dart';
+import 'package:azmoon_saz/features/subscription/models/quota_snapshot.dart';
+import 'package:azmoon_saz/features/subscription/models/subscription_plan.dart';
 
 abstract interface class SubscriptionRepository {
   Future<QuotaSnapshot> readQuota({required String ownerId});

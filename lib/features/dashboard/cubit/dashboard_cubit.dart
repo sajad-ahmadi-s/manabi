@@ -1,10 +1,10 @@
 import 'package:dart_mappable/dart_mappable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../data/dashboard_repository.dart';
-import '../models/dashboard_exam.dart';
-import '../models/dashboard_summary.dart';
-import '../models/student_dashboard_attempt.dart';
+import 'package:azmoon_saz/features/dashboard/data/dashboard_repository.dart';
+import 'package:azmoon_saz/features/dashboard/models/dashboard_exam.dart';
+import 'package:azmoon_saz/features/dashboard/models/dashboard_summary.dart';
+import 'package:azmoon_saz/features/dashboard/models/student_dashboard_attempt.dart';
 
 part 'dashboard_state.dart';
 part 'dashboard_cubit.mapper.dart';

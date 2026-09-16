@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'export_opener_stub.dart'
+import 'package:azmoon_saz/features/results/data/export_opener_stub.dart'
     if (dart.library.html) 'export_opener_stub.dart'
     if (dart.library.io) 'export_opener_io.dart';
 

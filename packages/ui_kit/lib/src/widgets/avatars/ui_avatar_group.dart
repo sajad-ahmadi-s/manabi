@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 
-import '../../theme/ui_theme.dart';
-import '../text/ui_text.dart';
-import 'ui_avatar.dart';
+import 'package:ui_kit/src/theme/ui_theme.dart';
+import 'package:ui_kit/src/widgets/text/ui_text.dart';
+import 'package:ui_kit/src/widgets/avatars/ui_avatar.dart';
 
 final class UiAvatarPerson {
   const UiAvatarPerson({required this.name, this.color, this.image});

@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import '../../theme/ui_theme.dart';
+import 'package:ui_kit/src/theme/ui_theme.dart';
 
 final class UiFadeIn extends StatelessWidget {
   const UiFadeIn({required this.child, super.key, this.duration});

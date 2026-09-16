@@ -36,7 +36,7 @@ Future<T?> showAppBottomSheet<T>({
           Positioned.fill(
             child: BackdropFilter(
               filter: _modalBlur,
-              child: ColoredBox(color: _modalScrim),
+              child: const ColoredBox(color: _modalScrim),
             ),
           ),
           SlideTransition(
@@ -79,7 +79,7 @@ Future<T?> showAppDialog<T>({
           Positioned.fill(
             child: BackdropFilter(
               filter: _modalBlur,
-              child: ColoredBox(color: _modalScrim),
+              child: const ColoredBox(color: _modalScrim),
             ),
           ),
           FadeTransition(

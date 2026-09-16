@@ -1,4 +1,4 @@
-import 'account_role.dart';
+import 'package:azmoon_saz/features/authentication/models/account_role.dart';
 
 final class AuthSession {
   const AuthSession({

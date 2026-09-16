@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
 
-import '../../theme/ui_theme.dart';
-import '../../theme/ui_theme_data.dart';
-import '../icons/ui_icon.dart';
-import '../icons/ui_icon_kind.dart';
-import 'ui_feedback_tone.dart';
+import 'package:ui_kit/src/theme/ui_theme.dart';
+import 'package:ui_kit/src/theme/ui_theme_data.dart';
+import 'package:ui_kit/src/widgets/icons/ui_icon.dart';
+import 'package:ui_kit/src/widgets/icons/ui_icon_kind.dart';
+import 'package:ui_kit/src/widgets/feedback/ui_feedback_tone.dart';
 
 final class UiInlineMessage extends StatelessWidget {
   const UiInlineMessage({

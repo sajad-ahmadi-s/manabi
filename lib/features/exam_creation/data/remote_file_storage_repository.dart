@@ -3,10 +3,10 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 
-import '../../../core/network/api_failure.dart';
-import '../../../core/network/azmoon_saz_api.dart';
-import '../models/stored_file.dart';
-import 'local_file_storage_repository.dart';
+import 'package:azmoon_saz/core/network/api_failure.dart';
+import 'package:azmoon_saz/core/network/azmoon_saz_api.dart';
+import 'package:azmoon_saz/features/exam_creation/models/stored_file.dart';
+import 'package:azmoon_saz/features/exam_creation/data/local_file_storage_repository.dart';
 
 /// Uploads organizer booklets to the private API object store.
 final class RemoteFileStorageRepository implements FileStorageRepository {

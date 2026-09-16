@@ -3,9 +3,9 @@ import 'dart:typed_data';
 import 'package:dart_mappable/dart_mappable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../models/attempt_record.dart';
-import '../models/participant_exam.dart';
-import 'attempt_repository.dart';
+import 'package:azmoon_saz/features/exam_participation/models/attempt_record.dart';
+import 'package:azmoon_saz/features/exam_participation/models/participant_exam.dart';
+import 'package:azmoon_saz/features/exam_participation/data/attempt_repository.dart';
 
 part 'local_attempt_repository.mapper.dart';
 

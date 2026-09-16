@@ -1,11 +1,11 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../exam_participation/data/local_attempt_repository.dart';
-import '../../../shared/local_exam_record.dart';
-import '../models/dashboard_exam.dart';
-import '../models/dashboard_data.dart';
-import '../models/dashboard_summary.dart';
-import 'dashboard_repository.dart';
+import 'package:azmoon_saz/features/exam_participation/data/local_attempt_repository.dart';
+import 'package:azmoon_saz/shared/local_exam_record.dart';
+import 'package:azmoon_saz/features/dashboard/models/dashboard_exam.dart';
+import 'package:azmoon_saz/features/dashboard/models/dashboard_data.dart';
+import 'package:azmoon_saz/features/dashboard/models/dashboard_summary.dart';
+import 'package:azmoon_saz/features/dashboard/data/dashboard_repository.dart';
 
 final class LocalDashboardRepository implements DashboardRepository {
   LocalDashboardRepository({

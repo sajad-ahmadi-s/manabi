@@ -1,6 +1,6 @@
-import '../models/dashboard_exam.dart';
-import '../models/dashboard_data.dart';
-import '../models/dashboard_summary.dart';
+import 'package:azmoon_saz/features/dashboard/models/dashboard_exam.dart';
+import 'package:azmoon_saz/features/dashboard/models/dashboard_data.dart';
+import 'package:azmoon_saz/features/dashboard/models/dashboard_summary.dart';
 
 abstract interface class DashboardRepository {
   Future<DashboardData> readDashboard();

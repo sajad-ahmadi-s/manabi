@@ -1,4 +1,4 @@
-import 'exam_creation_type.dart';
+import 'package:azmoon_saz/features/exam_creation/models/exam_creation_type.dart';
 
 /// The app-facing representation of an editable exam configuration.
 final class ExamDraft {

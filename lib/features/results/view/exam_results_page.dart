@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import '../../../app/l10n/app_localizations.dart';
-import '../../../app/widgets/app_back_button.dart';
-import '../../authentication/cubit/authentication_cubit.dart';
-import '../../authentication/models/account_role.dart';
-import '../../authentication/view/access_denied_page.dart';
-import '../cubit/results_cubit.dart';
-import '../data/results_repository.dart';
-import '../data/export_opener.dart';
-import '../models/organizer_exam_results.dart';
-import '../models/result_entry.dart';
+import 'package:azmoon_saz/app/l10n/app_localizations.dart';
+import 'package:azmoon_saz/app/widgets/app_back_button.dart';
+import 'package:azmoon_saz/features/authentication/cubit/authentication_cubit.dart';
+import 'package:azmoon_saz/features/authentication/models/account_role.dart';
+import 'package:azmoon_saz/features/authentication/view/access_denied_page.dart';
+import 'package:azmoon_saz/features/results/cubit/results_cubit.dart';
+import 'package:azmoon_saz/features/results/data/results_repository.dart';
+import 'package:azmoon_saz/features/results/data/export_opener.dart';
+import 'package:azmoon_saz/features/results/models/organizer_exam_results.dart';
+import 'package:azmoon_saz/features/results/models/result_entry.dart';
 
 final class ExamResultsPage extends StatelessWidget {
   const ExamResultsPage({

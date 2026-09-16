@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 
-import '../../theme/ui_theme.dart';
-import '../effects/ui_pressable.dart';
-import '../icons/ui_icon.dart';
-import '../icons/ui_icon_kind.dart';
+import 'package:ui_kit/src/theme/ui_theme.dart';
+import 'package:ui_kit/src/widgets/effects/ui_pressable.dart';
+import 'package:ui_kit/src/widgets/icons/ui_icon.dart';
+import 'package:ui_kit/src/widgets/icons/ui_icon_kind.dart';
 
 final class UiIconButton extends StatelessWidget {
   const UiIconButton({

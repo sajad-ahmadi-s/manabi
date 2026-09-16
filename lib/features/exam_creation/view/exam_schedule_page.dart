@@ -4,9 +4,9 @@ import 'package:flutter_jalali_date_picker/flutter_jalali_date_picker.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import '../../../app/l10n/app_localizations.dart';
-import '../../../app/widgets/app_back_button.dart';
-import '../cubit/exam_creation_cubit.dart';
+import 'package:azmoon_saz/app/l10n/app_localizations.dart';
+import 'package:azmoon_saz/app/widgets/app_back_button.dart';
+import 'package:azmoon_saz/features/exam_creation/cubit/exam_creation_cubit.dart';
 
 final class ExamSchedulePage extends StatefulWidget {
   const ExamSchedulePage({super.key});

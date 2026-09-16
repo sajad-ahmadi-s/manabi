@@ -1,4 +1,4 @@
-import '../../../core/network/api_models.dart';
+import 'package:azmoon_saz/core/network/api_models.dart';
 import 'dart:typed_data';
 
 abstract interface class DescriptiveMarkRepository {

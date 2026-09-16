@@ -1,4 +1,4 @@
-import '../models/exam_draft.dart';
+import 'package:azmoon_saz/features/exam_creation/models/exam_draft.dart';
 
 sealed class ExamDraftFailure implements Exception {
   const ExamDraftFailure(this.code);

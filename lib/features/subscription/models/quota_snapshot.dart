@@ -1,4 +1,4 @@
-import 'subscription_plan.dart';
+import 'package:azmoon_saz/features/subscription/models/subscription_plan.dart';
 
 final class QuotaSnapshot {
   const QuotaSnapshot({

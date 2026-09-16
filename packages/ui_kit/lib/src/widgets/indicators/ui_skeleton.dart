@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import '../../theme/ui_theme.dart';
+import 'package:ui_kit/src/theme/ui_theme.dart';
 
 final class UiSkeletonGroup extends StatefulWidget {
   const UiSkeletonGroup({

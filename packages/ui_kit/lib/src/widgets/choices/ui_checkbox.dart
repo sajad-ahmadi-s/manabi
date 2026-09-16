@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 
-import '../../theme/ui_theme.dart';
-import '../icons/ui_icon.dart';
-import '../icons/ui_icon_kind.dart';
-import '../text/ui_text.dart';
+import 'package:ui_kit/src/theme/ui_theme.dart';
+import 'package:ui_kit/src/widgets/icons/ui_icon.dart';
+import 'package:ui_kit/src/widgets/icons/ui_icon_kind.dart';
+import 'package:ui_kit/src/widgets/text/ui_text.dart';
 
 final class UiCheckbox extends StatelessWidget {
   const UiCheckbox({

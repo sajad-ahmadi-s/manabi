@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
 
-import '../../../core/network/api_client.dart';
-import '../../../core/network/api_failure.dart';
-import '../../../core/network/api_models.dart';
-import '../../authentication/models/account_role.dart';
-import '../models/auth_session.dart';
-import 'authentication_repository.dart';
+import 'package:azmoon_saz/core/network/api_client.dart';
+import 'package:azmoon_saz/core/network/api_failure.dart';
+import 'package:azmoon_saz/core/network/api_models.dart';
+import 'package:azmoon_saz/features/authentication/models/account_role.dart';
+import 'package:azmoon_saz/features/authentication/models/auth_session.dart';
+import 'package:azmoon_saz/features/authentication/data/authentication_repository.dart';
 
 /// Uses the API as the source of truth for account and session lifecycle.
 final class RemoteAuthenticationRepository implements AuthenticationRepository {

@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'dart:typed_data';
 
-import '../../../core/network/api_failure.dart';
-import '../../../core/network/api_models.dart';
-import '../../../core/network/azmoon_saz_api.dart';
-import 'descriptive_mark_repository.dart';
+import 'package:azmoon_saz/core/network/api_failure.dart';
+import 'package:azmoon_saz/core/network/api_models.dart';
+import 'package:azmoon_saz/core/network/azmoon_saz_api.dart';
+import 'package:azmoon_saz/features/descriptive_marking/data/descriptive_mark_repository.dart';
 
 final class RemoteDescriptiveMarkRepository
     implements DescriptiveMarkRepository {

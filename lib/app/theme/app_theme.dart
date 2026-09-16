@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../features/settings/models/app_color_scheme.dart';
-import 'tokens/app_color_tokens.dart';
-import 'tokens/app_radius_tokens.dart';
-import 'tokens/app_typography_tokens.dart';
+import 'package:azmoon_saz/features/settings/models/app_color_scheme.dart';
+import 'package:azmoon_saz/app/theme/tokens/app_color_tokens.dart';
+import 'package:azmoon_saz/app/theme/tokens/app_radius_tokens.dart';
+import 'package:azmoon_saz/app/theme/tokens/app_typography_tokens.dart';
 
 abstract final class AppTheme {
   static ThemeData light(AppColorScheme colorScheme) =>

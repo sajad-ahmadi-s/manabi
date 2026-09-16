@@ -1,7 +1,7 @@
 import 'package:retrofit/retrofit.dart';
 import 'package:dio/dio.dart';
 
-import 'api_models.dart';
+import 'package:azmoon_saz/core/network/api_models.dart';
 
 part 'azmoon_saz_api.g.dart';
 

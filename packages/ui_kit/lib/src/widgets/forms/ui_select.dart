@@ -2,11 +2,11 @@ import 'package:flutter/material.dart'
     show PopupMenuItem, RelativeRect, RoundedRectangleBorder, showMenu;
 import 'package:flutter/widgets.dart';
 
-import '../../theme/ui_theme.dart';
-import '../../tokens/ui_typography.dart';
-import '../icons/ui_icon.dart';
-import '../icons/ui_icon_kind.dart';
-import 'ui_select_entry.dart';
+import 'package:ui_kit/src/theme/ui_theme.dart';
+import 'package:ui_kit/src/tokens/ui_typography.dart';
+import 'package:ui_kit/src/widgets/icons/ui_icon.dart';
+import 'package:ui_kit/src/widgets/icons/ui_icon_kind.dart';
+import 'package:ui_kit/src/widgets/forms/ui_select_entry.dart';
 
 final class UiSelectOption {
   const UiSelectOption({

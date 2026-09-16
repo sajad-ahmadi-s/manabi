@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../features/settings/models/app_color_scheme.dart';
+import 'package:azmoon_saz/features/settings/models/app_color_scheme.dart';
 
 final class AppColorTokens {
   const AppColorTokens._({

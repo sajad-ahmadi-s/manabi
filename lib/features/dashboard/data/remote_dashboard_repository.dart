@@ -1,12 +1,12 @@
 import 'package:dio/dio.dart';
 
-import '../../../core/network/api_failure.dart';
-import '../../../core/network/api_models.dart';
-import '../../../core/network/azmoon_saz_api.dart';
-import '../models/dashboard_data.dart';
-import '../models/dashboard_exam.dart';
-import '../models/dashboard_summary.dart';
-import 'dashboard_repository.dart';
+import 'package:azmoon_saz/core/network/api_failure.dart';
+import 'package:azmoon_saz/core/network/api_models.dart';
+import 'package:azmoon_saz/core/network/azmoon_saz_api.dart';
+import 'package:azmoon_saz/features/dashboard/models/dashboard_data.dart';
+import 'package:azmoon_saz/features/dashboard/models/dashboard_exam.dart';
+import 'package:azmoon_saz/features/dashboard/models/dashboard_summary.dart';
+import 'package:azmoon_saz/features/dashboard/data/dashboard_repository.dart';
 
 /// Reads the organizer dashboard from the server with a single API request.
 final class RemoteDashboardRepository implements DashboardRepository {

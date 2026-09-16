@@ -1,9 +1,9 @@
 import 'package:dart_mappable/dart_mappable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../data/authentication_repository.dart';
-import '../models/account_role.dart';
-import '../models/auth_session.dart';
+import 'package:azmoon_saz/features/authentication/data/authentication_repository.dart';
+import 'package:azmoon_saz/features/authentication/models/account_role.dart';
+import 'package:azmoon_saz/features/authentication/models/auth_session.dart';
 
 part 'authentication_state.dart';
 part 'authentication_cubit.mapper.dart';

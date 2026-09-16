@@ -1,9 +1,9 @@
 import 'package:dart_mappable/dart_mappable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../data/results_repository.dart';
-import '../models/organizer_exam_results.dart';
-import '../models/student_exam_result.dart';
+import 'package:azmoon_saz/features/results/data/results_repository.dart';
+import 'package:azmoon_saz/features/results/models/organizer_exam_results.dart';
+import 'package:azmoon_saz/features/results/models/student_exam_result.dart';
 
 part 'results_state.dart';
 part 'results_cubit.mapper.dart';

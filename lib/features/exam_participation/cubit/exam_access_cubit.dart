@@ -1,9 +1,9 @@
 import 'package:dart_mappable/dart_mappable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../data/attempt_repository.dart';
-import '../logic/normalize_exam_code.dart';
-import '../models/participant_exam.dart';
+import 'package:azmoon_saz/features/exam_participation/data/attempt_repository.dart';
+import 'package:azmoon_saz/features/exam_participation/logic/normalize_exam_code.dart';
+import 'package:azmoon_saz/features/exam_participation/models/participant_exam.dart';
 
 part 'exam_access_state.dart';
 part 'exam_access_cubit.mapper.dart';

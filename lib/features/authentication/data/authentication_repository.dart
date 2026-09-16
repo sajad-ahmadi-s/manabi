@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../models/account_role.dart';
-import '../models/auth_session.dart';
+import 'package:azmoon_saz/features/authentication/models/account_role.dart';
+import 'package:azmoon_saz/features/authentication/models/auth_session.dart';
 
 sealed class AuthenticationFailure implements Exception {
   const AuthenticationFailure(this.message);

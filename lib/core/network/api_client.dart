@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 
-import 'api_configuration.dart';
-import 'api_credentials_store.dart';
-import 'api_models.dart';
-import 'azmoon_saz_network_log_interceptor.dart';
-import 'azmoon_saz_api.dart';
+import 'package:azmoon_saz/core/network/api_configuration.dart';
+import 'package:azmoon_saz/core/network/api_credentials_store.dart';
+import 'package:azmoon_saz/core/network/api_models.dart';
+import 'package:azmoon_saz/core/network/azmoon_saz_network_log_interceptor.dart';
+import 'package:azmoon_saz/core/network/azmoon_saz_api.dart';
 
 /// Builds the authenticated API client used by every remote repository.
 final class ApiClient {

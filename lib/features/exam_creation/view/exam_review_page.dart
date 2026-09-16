@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import '../../../app/l10n/app_localizations.dart';
-import '../../../app/widgets/app_back_button.dart';
-import '../../exam_participation/view/exam_participation_page.dart';
-import '../../descriptive_participation/view/descriptive_participation_page.dart';
-import '../cubit/exam_creation_cubit.dart';
-import '../data/exam_repository.dart';
-import '../../results/view/exam_results_page.dart';
-import '../models/exam_creation_type.dart';
+import 'package:azmoon_saz/app/l10n/app_localizations.dart';
+import 'package:azmoon_saz/app/widgets/app_back_button.dart';
+import 'package:azmoon_saz/features/exam_participation/view/exam_participation_page.dart';
+import 'package:azmoon_saz/features/descriptive_participation/view/descriptive_participation_page.dart';
+import 'package:azmoon_saz/features/exam_creation/cubit/exam_creation_cubit.dart';
+import 'package:azmoon_saz/features/exam_creation/data/exam_repository.dart';
+import 'package:azmoon_saz/features/results/view/exam_results_page.dart';
+import 'package:azmoon_saz/features/exam_creation/models/exam_creation_type.dart';
 
 final class ExamReviewPage extends StatelessWidget {
   const ExamReviewPage({

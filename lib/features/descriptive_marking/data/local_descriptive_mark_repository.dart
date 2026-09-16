@@ -2,8 +2,8 @@ import 'package:dart_mappable/dart_mappable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:typed_data';
 
-import '../../../core/network/api_models.dart';
-import 'descriptive_mark_repository.dart';
+import 'package:azmoon_saz/core/network/api_models.dart';
+import 'package:azmoon_saz/features/descriptive_marking/data/descriptive_mark_repository.dart';
 
 part 'local_descriptive_mark_repository.mapper.dart';
 

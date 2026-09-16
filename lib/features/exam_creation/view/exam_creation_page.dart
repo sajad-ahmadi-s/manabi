@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import '../../../app/l10n/app_localizations.dart';
-import '../../../app/widgets/app_back_button.dart';
-import '../../authentication/cubit/authentication_cubit.dart';
-import '../../authentication/models/account_role.dart';
-import '../../authentication/view/access_denied_page.dart';
-import '../cubit/exam_creation_cubit.dart';
-import '../data/exam_repository.dart';
-import '../models/exam_creation_type.dart';
-import 'exam_content_page.dart';
-import 'exam_review_page.dart';
-import 'exam_schedule_page.dart';
+import 'package:azmoon_saz/app/l10n/app_localizations.dart';
+import 'package:azmoon_saz/app/widgets/app_back_button.dart';
+import 'package:azmoon_saz/features/authentication/cubit/authentication_cubit.dart';
+import 'package:azmoon_saz/features/authentication/models/account_role.dart';
+import 'package:azmoon_saz/features/authentication/view/access_denied_page.dart';
+import 'package:azmoon_saz/features/exam_creation/cubit/exam_creation_cubit.dart';
+import 'package:azmoon_saz/features/exam_creation/data/exam_repository.dart';
+import 'package:azmoon_saz/features/exam_creation/models/exam_creation_type.dart';
+import 'package:azmoon_saz/features/exam_creation/view/exam_content_page.dart';
+import 'package:azmoon_saz/features/exam_creation/view/exam_review_page.dart';
+import 'package:azmoon_saz/features/exam_creation/view/exam_schedule_page.dart';
 
 final class ExamCreationPage extends StatelessWidget {
   const ExamCreationPage({super.key});
