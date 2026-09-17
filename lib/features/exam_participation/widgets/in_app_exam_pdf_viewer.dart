@@ -29,6 +29,7 @@ final class _InAppExamPdfViewerState extends State<InAppExamPdfViewer> {
 
   final _sheetController = DraggableScrollableController();
   bool _expanded = true;
+  bool _toggleQueued = false;
 
   @override
   void dispose() {
@@ -37,6 +38,15 @@ final class _InAppExamPdfViewerState extends State<InAppExamPdfViewer> {
   }
 
   void _toggleSize() {
+    if (!_sheetController.isAttached) {
+      if (_toggleQueued) return;
+      _toggleQueued = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _toggleQueued = false;
+        if (mounted) _toggleSize();
+      });
+      return;
+    }
     final target = _expanded ? _collapsedSize : _expandedSize;
     _sheetController.animateTo(
       target,
