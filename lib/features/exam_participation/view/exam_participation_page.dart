@@ -18,7 +18,7 @@ import 'package:azmoon_saz/features/authentication/models/account_role.dart';
 import 'package:azmoon_saz/features/exam_participation/data/attempt_repository.dart';
 import 'package:azmoon_saz/features/exam_participation/data/local_attempt_repository.dart';
 import 'package:azmoon_saz/features/exam_participation/models/attempt_record.dart';
-import 'package:azmoon_saz/features/exam_creation/data/pdf_opener.dart';
+import 'package:azmoon_saz/features/exam_participation/widgets/in_app_exam_pdf_viewer.dart';
 import 'package:azmoon_saz/features/results/data/local_results_repository.dart';
 import 'package:azmoon_saz/features/results/view/exam_results_page.dart';
 
@@ -62,6 +62,7 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
   bool _locked = false;
   bool _saving = false;
   bool _accessDenied = false;
+  Uint8List? _bookletData;
   AttemptFailure? _loadFailure;
 
   @override
@@ -157,7 +158,7 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
             selectedAnswer: _answers[_question],
             onAnswerSelected: _saving ? null : _saveAnswer,
           );
-          return Center(
+          final page = Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1180),
               child: ListView(
@@ -207,6 +208,19 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
                 ],
               ),
             ),
+          );
+          final booklet = _bookletData;
+          return Stack(
+            children: [
+              page,
+              if (booklet != null)
+                Positioned.fill(
+                  child: InAppExamPdfViewer(
+                    bytes: booklet,
+                    title: text.questionBooklet,
+                  ),
+                ),
+            ],
           );
         },
       ),
@@ -399,12 +413,7 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
     try {
       final bytes = await _bookletBytes();
       if (bytes == null || !mounted) return;
-      final opened = await openPdfBytes(bytes, fileName: 'exam-booklet.pdf');
-      if (!opened && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.openBooklet)),
-        );
-      }
+      setState(() => _bookletData = bytes);
     } on AttemptFailure catch (error) {
       if (mounted) _showAttemptMessage(context, error);
     } on FileStorageFailure {
