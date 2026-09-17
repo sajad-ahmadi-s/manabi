@@ -63,6 +63,8 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
   bool _saving = false;
   bool _accessDenied = false;
   Uint8List? _bookletData;
+  bool _bookletVisible = false;
+  bool _bookletLoading = false;
   AttemptFailure? _loadFailure;
 
   @override
@@ -113,7 +115,7 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
           leading: const AppBackButton(),
           backgroundColor: theme.colors.cream0,
           surfaceTintColor: const Color(0x00000000),
-          title: UiText.h2(widget.title ?? text.demoExamName),
+          title: UiText.body(widget.title ?? text.demoExamName),
         ),
         body: _AttemptLoadError(
           message: _messageFor(text, failure),
@@ -135,7 +137,7 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
         leading: const AppBackButton(),
         backgroundColor: theme.colors.cream0,
         surfaceTintColor: const Color(0x00000000),
-        title: UiText.h2(widget.title ?? text.demoExamName),
+        title: UiText.body(widget.title ?? text.demoExamName),
         actions: [
           if (_saving)
             const Padding(
@@ -169,7 +171,7 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
                   wide ? 32 : 20,
                   (wide ? 32 : 20) +
                       MediaQuery.viewPaddingOf(context).bottom +
-                      (booklet == null ? 0 : 104),
+                      (_bookletVisible ? 104 : 0),
                 ),
                 children: [
                   if (wide)
@@ -215,12 +217,13 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
           return Stack(
             children: [
               page,
-              if (booklet != null)
+              if (_bookletVisible)
                 Positioned.fill(
                   child: InAppExamPdfViewer(
                     bytes: booklet,
                     title: text.questionBooklet,
-                    onClose: () => setState(() => _bookletData = null),
+                    loading: _bookletLoading,
+                    onClose: () => setState(() => _bookletVisible = false),
                   ),
                 ),
             ],
@@ -259,6 +262,7 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
         final remaining = attempt.deadlineAt.difference(DateTime.now().toUtc());
         _remaining = remaining.isNegative ? Duration.zero : remaining;
       });
+      unawaited(_preloadBooklet());
       if (!_locked) _startTimer();
     } on AttemptFailure catch (error) {
       if (mounted) setState(() => _loadFailure = error);
@@ -413,10 +417,18 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
   }
 
   Future<void> _openBooklet() async {
+    if (!mounted) return;
+    setState(() => _bookletVisible = true);
+    if (_bookletData != null || _bookletLoading) return;
+    await _preloadBooklet();
+  }
+
+  Future<void> _preloadBooklet() async {
+    if (_bookletData != null || _bookletLoading) return;
+    if (mounted) setState(() => _bookletLoading = true);
     try {
       final bytes = await _bookletBytes();
-      if (bytes == null || !mounted) return;
-      setState(() => _bookletData = bytes);
+      if (bytes != null && mounted) setState(() => _bookletData = bytes);
     } on AttemptFailure catch (error) {
       if (mounted) _showAttemptMessage(context, error);
     } on FileStorageFailure {
@@ -431,6 +443,8 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
       if (mounted) {
         _showAttemptMessage(context, const AttemptRemoteFailure());
       }
+    } finally {
+      if (mounted) setState(() => _bookletLoading = false);
     }
   }
 
@@ -589,12 +603,12 @@ final class _AttemptContent extends StatelessWidget {
           children: [
             Text(
               '${text.question} $question',
-              style: Theme.of(context).textTheme.titleMedium,
+              style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(height: 16),
             Text(
               text.demoQuestion,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 24),
             Column(

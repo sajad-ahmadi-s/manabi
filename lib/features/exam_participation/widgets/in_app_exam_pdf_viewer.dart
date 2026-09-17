@@ -11,15 +11,17 @@ import 'package:ui_kit/ui_kit.dart';
 /// activity.
 final class InAppExamPdfViewer extends StatefulWidget {
   const InAppExamPdfViewer({
-    required this.bytes,
     required this.title,
     required this.onClose,
+    this.bytes,
+    this.loading = false,
     super.key,
   });
 
-  final Uint8List bytes;
+  final Uint8List? bytes;
   final String title;
   final VoidCallback onClose;
+  final bool loading;
 
   @override
   State<InAppExamPdfViewer> createState() => _InAppExamPdfViewerState();
@@ -94,16 +96,22 @@ final class _InAppExamPdfViewerState extends State<InAppExamPdfViewer> {
               ),
               if (_expanded)
                 Expanded(
-                  child: PdfViewer.data(
-                    widget.bytes,
-                    sourceName: 'exam-booklet.pdf',
-                    params: const PdfViewerParams(
-                      scrollPhysics: ClampingScrollPhysics(),
-                      textSelectionParams: PdfTextSelectionParams(
-                        enabled: false,
-                      ),
-                    ),
-                  ),
+                  child: widget.bytes == null
+                      ? Center(
+                          child: widget.loading
+                              ? const CircularProgressIndicator()
+                              : const Text('Unable to load booklet'),
+                        )
+                      : PdfViewer.data(
+                          widget.bytes!,
+                          sourceName: 'exam-booklet.pdf',
+                          params: const PdfViewerParams(
+                            scrollPhysics: ClampingScrollPhysics(),
+                            textSelectionParams: PdfTextSelectionParams(
+                              enabled: false,
+                            ),
+                          ),
+                        ),
                 ),
             ],
           ),
