@@ -615,6 +615,7 @@ final class _ExamCard extends StatelessWidget {
                       builder: (_) => ExamParticipationPage(
                         examId: exam.id,
                         examOwnerId: exam.ownerId,
+                        title: exam.title,
                         bookletFileId: bookletFileId,
                         questionCount: exam.questionCount,
                         durationMinutes: exam.durationMinutes,
@@ -642,6 +643,7 @@ final class _ExamCard extends StatelessWidget {
                       builder: (_) => ExamParticipationPage(
                         examId: exam.id,
                         examOwnerId: exam.ownerId,
+                        title: exam.title,
                         bookletFileId: bookletFileId,
                         questionCount: exam.questionCount,
                         durationMinutes: exam.durationMinutes,

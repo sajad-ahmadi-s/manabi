@@ -115,7 +115,7 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
           leading: const AppBackButton(),
           backgroundColor: theme.colors.cream0,
           surfaceTintColor: const Color(0x00000000),
-          title: UiText.body(widget.title ?? text.demoExamName),
+          title: _ExamAppBarTitle(widget.title ?? text.demoExamName),
         ),
         body: _AttemptLoadError(
           message: _messageFor(text, failure),
@@ -137,7 +137,7 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
         leading: const AppBackButton(),
         backgroundColor: theme.colors.cream0,
         surfaceTintColor: const Color(0x00000000),
-        title: UiText.body(widget.title ?? text.demoExamName),
+        title: _ExamAppBarTitle(widget.title ?? text.demoExamName),
         actions: [
           if (_saving)
             const Padding(
@@ -478,6 +478,30 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
         AttemptRemoteFailure() => text.networkUnavailable,
         _ => text.attemptDeadlinePassed,
       };
+}
+
+final class _ExamAppBarTitle extends StatelessWidget {
+  const _ExamAppBarTitle(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = UiTheme.of(context);
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    return Text(
+      title,
+      style: TextStyle(
+        color: theme.colors.ink0,
+        fontFamily: isRtl
+            ? UiTypography.rtlFontFamily
+            : UiTypography.interTightFontFamily,
+        package: UiTypography.fontPackage,
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+      ),
+    );
+  }
 }
 
 final class _AttemptLoadError extends StatelessWidget {

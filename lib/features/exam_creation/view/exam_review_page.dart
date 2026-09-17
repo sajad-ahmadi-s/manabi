@@ -83,6 +83,7 @@ final class ExamReviewPage extends StatelessWidget {
                   MaterialPageRoute<void>(
                     builder: (_) => ExamParticipationPage(
                       examId: examId,
+                      title: title,
                       questionCount: questionCount,
                       durationMinutes: durationMinutes,
                       isPreview: true,
