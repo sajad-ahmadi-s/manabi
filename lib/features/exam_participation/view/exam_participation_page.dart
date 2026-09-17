@@ -153,6 +153,7 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
       body: LayoutBuilder(
         builder: (context, constraints) {
           final wide = constraints.maxWidth >= 840;
+          final booklet = _bookletData;
           final content = _AttemptContent(
             question: _question,
             selectedAnswer: _answers[_question],
@@ -166,7 +167,9 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
                   wide ? 32 : 20,
                   wide ? 32 : 20,
                   wide ? 32 : 20,
-                  (wide ? 32 : 20) + MediaQuery.viewPaddingOf(context).bottom,
+                  (wide ? 32 : 20) +
+                      MediaQuery.viewPaddingOf(context).bottom +
+                      (booklet == null ? 0 : 104),
                 ),
                 children: [
                   if (wide)
@@ -209,7 +212,6 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
               ),
             ),
           );
-          final booklet = _bookletData;
           return Stack(
             children: [
               page,
@@ -218,6 +220,7 @@ final class _ExamParticipationPageState extends State<ExamParticipationPage>
                   child: InAppExamPdfViewer(
                     bytes: booklet,
                     title: text.questionBooklet,
+                    onClose: () => setState(() => _bookletData = null),
                   ),
                 ),
             ],

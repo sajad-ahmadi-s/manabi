@@ -13,11 +13,13 @@ final class InAppExamPdfViewer extends StatefulWidget {
   const InAppExamPdfViewer({
     required this.bytes,
     required this.title,
+    required this.onClose,
     super.key,
   });
 
   final Uint8List bytes;
   final String title;
+  final VoidCallback onClose;
 
   @override
   State<InAppExamPdfViewer> createState() => _InAppExamPdfViewerState();
@@ -44,7 +46,6 @@ final class _InAppExamPdfViewerState extends State<InAppExamPdfViewer> {
           height: _expanded ? constraints.maxHeight : 88,
           decoration: BoxDecoration(
             color: theme.colors.cream0,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             boxShadow: [
               BoxShadow(
                 color: theme.colors.ink0.withValues(alpha: 0.18),
@@ -53,52 +54,58 @@ final class _InAppExamPdfViewerState extends State<InAppExamPdfViewer> {
               ),
             ],
           ),
-          child: ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 12, 4),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          widget.title,
-                          style: textTheme.titleMedium?.copyWith(
-                            color: theme.colors.ink0,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: _expanded
-                            ? 'Minimize booklet'
-                            : 'Expand booklet',
-                        onPressed: _toggleSize,
-                        icon: UiIcon(
-                          kind: _expanded ? UiIconKind.down : UiIconKind.up,
-                          size: 22,
-                          color: theme.colors.ink1,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (_expanded)
-                  Expanded(
-                    child: PdfViewer.data(
-                      widget.bytes,
-                      sourceName: 'exam-booklet.pdf',
-                      params: const PdfViewerParams(
-                        scrollPhysics: ClampingScrollPhysics(),
-                        textSelectionParams: PdfTextSelectionParams(
-                          enabled: false,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        widget.title,
+                        style: textTheme.titleMedium?.copyWith(
+                          color: theme.colors.ink0,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
+                    IconButton(
+                      tooltip: _expanded
+                          ? 'Minimize booklet'
+                          : 'Expand booklet',
+                      onPressed: _toggleSize,
+                      icon: UiIcon(
+                        kind: _expanded ? UiIconKind.down : UiIconKind.up,
+                        size: 22,
+                        color: theme.colors.ink1,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Close booklet',
+                      onPressed: widget.onClose,
+                      icon: UiIcon(
+                        kind: UiIconKind.x,
+                        size: 22,
+                        color: theme.colors.ink1,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (_expanded)
+                Expanded(
+                  child: PdfViewer.data(
+                    widget.bytes,
+                    sourceName: 'exam-booklet.pdf',
+                    params: const PdfViewerParams(
+                      scrollPhysics: ClampingScrollPhysics(),
+                      textSelectionParams: PdfTextSelectionParams(
+                        enabled: false,
+                      ),
+                    ),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       ),
