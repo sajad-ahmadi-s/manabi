@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -47,6 +49,45 @@ final class AppBootstrap extends StatefulWidget {
 
 final class _AppBootstrapState extends State<AppBootstrap> {
   late final Future<void> _ready = _prepare();
+  StreamSubscription<ConnectivityState>? _connectivitySubscription;
+  ConnectivityStatus? _previousConnectivityStatus;
+  bool _appStarted = false;
+  bool _startQueued = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _connectivitySubscription = widget.connectivityCubit.stream.listen(
+      _handleConnectivity,
+    );
+  }
+
+  void _handleConnectivity(ConnectivityState state) {
+    final previous = _previousConnectivityStatus;
+    _previousConnectivityStatus = state.status;
+    if (previous == ConnectivityStatus.disconnected &&
+        state.status == ConnectivityStatus.connected) {
+      widget.authenticationCubit.restoreSession();
+    }
+  }
+
+  void _queueAppStart() {
+    if (_appStarted || _startQueued) return;
+    _startQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() {
+        _appStarted = true;
+        _startQueued = false;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _connectivitySubscription?.cancel();
+    super.dispose();
+  }
 
   Future<void> _prepare() async {
     try {
@@ -66,79 +107,91 @@ final class _AppBootstrapState extends State<AppBootstrap> {
       builder: (context, settings) =>
           BlocBuilder<ConnectivityCubit, ConnectivityState>(
             bloc: widget.connectivityCubit,
-            builder: (context, connectivity) {
-              if (widget.remoteMode &&
-                  connectivity.status != ConnectivityStatus.connected) {
-                return _SplashMaterialApp(
-                  colorScheme: settings.colorScheme,
-                  themeMode: settings.themeMode,
-                  offline: connectivity.isDisconnected,
-                  onRetry: _retry,
-                );
-              }
-              return FutureBuilder<void>(
-                future: _ready,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState != ConnectionState.done) {
-                    return _SplashMaterialApp(
-                      colorScheme: settings.colorScheme,
-                      themeMode: settings.themeMode,
-                      onRetry: _retry,
-                    );
-                  }
-                  return MultiRepositoryProvider(
-                    providers: [
-                      RepositoryProvider<ExamRepository>.value(
-                        value: widget.dependencies.examRepository,
-                      ),
-                      RepositoryProvider<AnswerKeyRepository>.value(
-                        value: widget.dependencies.answerKeyRepository,
-                      ),
-                      RepositoryProvider<FileStorageRepository>.value(
-                        value: widget.dependencies.fileStorageRepository,
-                      ),
-                      RepositoryProvider<AttemptRepository>.value(
-                        value: widget.dependencies.attemptRepository,
-                      ),
-                      RepositoryProvider<ResultsRepository>.value(
-                        value: widget.dependencies.resultsRepository,
-                      ),
-                      RepositoryProvider<DescriptiveRepository>.value(
-                        value: widget.dependencies.descriptiveRepository,
-                      ),
-                      RepositoryProvider<DescriptiveMarkRepository>.value(
-                        value: widget.dependencies.descriptiveMarkRepository,
-                      ),
-                      RepositoryProvider<SubscriptionRepository>.value(
-                        value: widget.dependencies.subscriptionRepository,
-                      ),
-                    ],
-                    child: BlocProvider.value(
-                      value: widget.settingsCubit,
-                      child: BlocProvider.value(
-                        value: widget.connectivityCubit,
-                        child: BlocProvider.value(
-                          value: widget.authenticationCubit,
-                          child: AzmoonSazApp(
-                            authenticationCubit: widget.authenticationCubit,
-                            dependencies: widget.dependencies,
-                            connectivityCubit: widget.connectivityCubit,
+            builder: (context, connectivity) =>
+                BlocBuilder<AuthenticationCubit, AuthenticationState>(
+                  bloc: widget.authenticationCubit,
+                  builder: (context, authentication) {
+                    if (widget.remoteMode &&
+                        !_appStarted &&
+                        connectivity.status != ConnectivityStatus.connected) {
+                      return _SplashMaterialApp(
+                        colorScheme: settings.colorScheme,
+                        themeMode: settings.themeMode,
+                        offline: connectivity.isDisconnected,
+                        onRetry: _retry,
+                      );
+                    }
+                    return FutureBuilder<void>(
+                      future: _ready,
+                      builder: (context, snapshot) {
+                        final isRestoring =
+                            authentication.status ==
+                                AuthenticationStatus.restoring ||
+                            authentication.status ==
+                                AuthenticationStatus.loading;
+                        if (snapshot.connectionState != ConnectionState.done ||
+                            (!_appStarted && isRestoring)) {
+                          return _SplashMaterialApp(
+                            colorScheme: settings.colorScheme,
+                            themeMode: settings.themeMode,
+                            onRetry: _retry,
+                          );
+                        }
+                        if (!_appStarted) _queueAppStart();
+                        return MultiRepositoryProvider(
+                          providers: [
+                            RepositoryProvider<ExamRepository>.value(
+                              value: widget.dependencies.examRepository,
+                            ),
+                            RepositoryProvider<AnswerKeyRepository>.value(
+                              value: widget.dependencies.answerKeyRepository,
+                            ),
+                            RepositoryProvider<FileStorageRepository>.value(
+                              value: widget.dependencies.fileStorageRepository,
+                            ),
+                            RepositoryProvider<AttemptRepository>.value(
+                              value: widget.dependencies.attemptRepository,
+                            ),
+                            RepositoryProvider<ResultsRepository>.value(
+                              value: widget.dependencies.resultsRepository,
+                            ),
+                            RepositoryProvider<DescriptiveRepository>.value(
+                              value: widget.dependencies.descriptiveRepository,
+                            ),
+                            RepositoryProvider<DescriptiveMarkRepository>.value(
+                              value:
+                                  widget.dependencies.descriptiveMarkRepository,
+                            ),
+                            RepositoryProvider<SubscriptionRepository>.value(
+                              value: widget.dependencies.subscriptionRepository,
+                            ),
+                          ],
+                          child: BlocProvider.value(
+                            value: widget.settingsCubit,
+                            child: BlocProvider.value(
+                              value: widget.connectivityCubit,
+                              child: BlocProvider.value(
+                                value: widget.authenticationCubit,
+                                child: AzmoonSazApp(
+                                  authenticationCubit:
+                                      widget.authenticationCubit,
+                                  dependencies: widget.dependencies,
+                                  connectivityCubit: widget.connectivityCubit,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              );
-            },
+                        );
+                      },
+                    );
+                  },
+                ),
           ),
     );
   }
 
   Future<void> _retry() async {
-    if (await widget.connectivityCubit.check()) {
-      await widget.authenticationCubit.restoreSession();
-    }
+    await widget.connectivityCubit.check();
   }
 }
 
