@@ -67,7 +67,7 @@ final class _DescriptiveParticipationPageState
         leading: const AppBackButton(),
         backgroundColor: theme.colors.cream0,
         surfaceTintColor: const Color(0x00000000),
-        title: UiText.h2(widget.title ?? text.descriptiveExam),
+        title: Text(widget.title ?? text.descriptiveExam),
         actions: [
           _TimeBadge(label: text.demoTimer),
           const SizedBox(width: 16),

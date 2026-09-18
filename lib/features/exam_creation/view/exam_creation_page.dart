@@ -45,7 +45,7 @@ final class _ExamCreationView extends StatelessWidget {
         surfaceTintColor: const Color(0x00000000),
         automaticallyImplyLeading: false,
         leading: const AppBackButton(),
-        title: UiText.h2(text.createExam),
+        title: Text(text.createExam),
       ),
       body: LayoutBuilder(
         builder: (context, constraints) => Center(

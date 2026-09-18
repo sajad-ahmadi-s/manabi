@@ -35,6 +35,12 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
         shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
+        titleTextStyle: TextStyle(
+          fontFamily: AppTypographyTokens.fontFamily,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
+          color: scheme.onSurface,
+        ),
       ),
       textTheme: ThemeData(brightness: brightness).textTheme.apply(
         fontFamily: AppTypographyTokens.fontFamily,

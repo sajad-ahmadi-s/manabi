@@ -10,16 +10,24 @@ import 'package:azmoon_saz/features/authentication/cubit/authentication_cubit.da
 import 'package:azmoon_saz/core/connectivity/connectivity_cubit.dart';
 import 'package:azmoon_saz/core/connectivity/connectivity_monitor.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final preferences = SharedPreferencesAsync();
+  final settingsRepository = SharedPreferencesSettingsRepository(preferences);
+  final settingsSnapshot = await settingsRepository.read();
   final apiConfiguration = ApiConfiguration.fromEnvironment();
   final dependencies = AppDependencies.create(
     preferences: preferences,
     apiConfiguration: apiConfiguration,
   );
   final settingsCubit = SettingsCubit(
-    SharedPreferencesSettingsRepository(preferences),
+    settingsRepository,
+    initialState: SettingsState(
+      status: SettingsStatus.success,
+      locale: settingsSnapshot.locale,
+      themeMode: settingsSnapshot.themeMode,
+      colorScheme: settingsSnapshot.colorScheme,
+    ),
   );
   final authenticationCubit = AuthenticationCubit(
     dependencies.authenticationRepository,

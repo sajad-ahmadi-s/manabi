@@ -66,7 +66,7 @@ final class _DescriptiveMarkingPageState extends State<DescriptiveMarkingPage> {
         leading: const AppBackButton(),
         backgroundColor: theme.colors.cream0,
         surfaceTintColor: const Color(0x00000000),
-        title: UiText.h2(text.descriptiveMarking),
+        title: Text(text.descriptiveMarking),
       ),
       body: Center(
         child: ConstrainedBox(

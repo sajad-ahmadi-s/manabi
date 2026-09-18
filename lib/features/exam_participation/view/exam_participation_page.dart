@@ -497,7 +497,7 @@ final class _ExamAppBarTitle extends StatelessWidget {
             ? UiTypography.rtlFontFamily
             : UiTypography.interTightFontFamily,
         package: UiTypography.fontPackage,
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: FontWeight.w700,
       ),
     );

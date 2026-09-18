@@ -24,7 +24,7 @@ final class SettingsPage extends StatelessWidget {
         surfaceTintColor: const Color(0x00000000),
         automaticallyImplyLeading: false,
         leading: const AppBackButton(),
-        title: UiText.h2(text.appTitle),
+        title: Text(text.appTitle),
       ),
       body: SafeArea(
         child: LayoutBuilder(
@@ -146,22 +146,30 @@ final class _ColorSchemeSelector extends StatelessWidget {
           UiSelectOption(
             value: AppColorScheme.paper.name,
             label: text.paperScheme,
-            leading: const AppColorSchemePreview(colorScheme: AppColorScheme.paper),
+            leading: const AppColorSchemePreview(
+              colorScheme: AppColorScheme.paper,
+            ),
           ),
           UiSelectOption(
             value: AppColorScheme.sand.name,
             label: text.sandScheme,
-            leading: const AppColorSchemePreview(colorScheme: AppColorScheme.sand),
+            leading: const AppColorSchemePreview(
+              colorScheme: AppColorScheme.sand,
+            ),
           ),
           UiSelectOption(
             value: AppColorScheme.mist.name,
             label: text.mistScheme,
-            leading: const AppColorSchemePreview(colorScheme: AppColorScheme.mist),
+            leading: const AppColorSchemePreview(
+              colorScheme: AppColorScheme.mist,
+            ),
           ),
           UiSelectOption(
             value: AppColorScheme.sage.name,
             label: text.sageScheme,
-            leading: const AppColorSchemePreview(colorScheme: AppColorScheme.sage),
+            leading: const AppColorSchemePreview(
+              colorScheme: AppColorScheme.sage,
+            ),
           ),
           UiSelectOption(
             value: AppColorScheme.lavender.name,
@@ -173,7 +181,9 @@ final class _ColorSchemeSelector extends StatelessWidget {
           UiSelectOption(
             value: AppColorScheme.rose.name,
             label: text.roseScheme,
-            leading: const AppColorSchemePreview(colorScheme: AppColorScheme.rose),
+            leading: const AppColorSchemePreview(
+              colorScheme: AppColorScheme.rose,
+            ),
           ),
           UiSelectOption(
             value: AppColorScheme.porcelain.name,

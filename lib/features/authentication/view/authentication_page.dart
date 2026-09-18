@@ -24,7 +24,7 @@ final class AuthenticationPage extends StatelessWidget {
               leading: const AppBackButton(),
               backgroundColor: UiTheme.of(context).colors.cream0,
               surfaceTintColor: const Color(0x00000000),
-              title: UiText.h2(text.accountTitle),
+              title: Text(text.accountTitle),
             ),
             body: SafeArea(
               child: LayoutBuilder(
@@ -127,7 +127,7 @@ final class _SignedInAccountPage extends StatelessWidget {
         leading: const AppBackButton(),
         backgroundColor: UiTheme.of(context).colors.cream0,
         surfaceTintColor: const Color(0x00000000),
-        title: UiText.h2(text.accountTitle),
+        title: Text(text.accountTitle),
       ),
       body: Center(
         child: ConstrainedBox(
@@ -262,45 +262,62 @@ final class _ChangePasswordActionState extends State<_ChangePasswordAction> {
       onPressed: () async {
         final changed = await showDialog<bool>(
           context: context,
-          builder: (context) => AlertDialog(
-            title: Text(text.changePassword),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                UiTextEntry(
-                  label: text.currentPassword,
-                  controller: _current,
-                  obscureText: true,
+          builder: (dialogContext) {
+            var obscureCurrent = true;
+            var obscureNext = true;
+            return StatefulBuilder(
+              builder: (context, setDialogState) => AlertDialog(
+                title: Text(text.changePassword),
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    UiTextEntry(
+                      label: text.currentPassword,
+                      controller: _current,
+                      obscureText: obscureCurrent,
+                      suffix: _PasswordVisibilityToggle(
+                        obscureText: obscureCurrent,
+                        onToggle: () => setDialogState(
+                          () => obscureCurrent = !obscureCurrent,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    UiTextEntry(
+                      label: text.newPassword,
+                      controller: _next,
+                      obscureText: obscureNext,
+                      suffix: _PasswordVisibilityToggle(
+                        obscureText: obscureNext,
+                        onToggle: () =>
+                            setDialogState(() => obscureNext = !obscureNext),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 12),
-                UiTextEntry(
-                  label: text.newPassword,
-                  controller: _next,
-                  obscureText: true,
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(text.cancel),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(text.cancel),
+                  ),
+                  FilledButton(
+                    onPressed: () async {
+                      final result = await dialogContext
+                          .read<AuthenticationCubit>()
+                          .changePassword(
+                            currentPassword: _current.text,
+                            newPassword: _next.text,
+                          );
+                      if (dialogContext.mounted) {
+                        Navigator.of(dialogContext).pop(result == null);
+                      }
+                    },
+                    child: Text(text.changePassword),
+                  ),
+                ],
               ),
-              FilledButton(
-                onPressed: () async {
-                  final result = await context
-                      .read<AuthenticationCubit>()
-                      .changePassword(
-                        currentPassword: _current.text,
-                        newPassword: _next.text,
-                      );
-                  if (context.mounted) {
-                    Navigator.of(context).pop(result == null);
-                  }
-                },
-                child: Text(text.changePassword),
-              ),
-            ],
-          ),
+            );
+          },
         );
         if (!context.mounted) return;
         if (changed == true) {
@@ -314,6 +331,36 @@ final class _ChangePasswordActionState extends State<_ChangePasswordAction> {
           ).showSnackBar(SnackBar(content: Text(text.invalidCredentials)));
         }
       },
+    );
+  }
+}
+
+final class _PasswordVisibilityToggle extends StatelessWidget {
+  const _PasswordVisibilityToggle({
+    required this.obscureText,
+    required this.onToggle,
+  });
+
+  final bool obscureText;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context)!;
+    return Semantics(
+      button: true,
+      label: obscureText ? text.showPassword : text.hidePassword,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onToggle,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: UiIcon(
+            kind: obscureText ? UiIconKind.eye : UiIconKind.eyeOff,
+            size: 18,
+          ),
+        ),
+      ),
     );
   }
 }

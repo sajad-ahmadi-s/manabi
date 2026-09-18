@@ -51,7 +51,7 @@ final class _SubscriptionPageState extends State<SubscriptionPage> {
         leading: const AppBackButton(),
         backgroundColor: theme.colors.cream0,
         surfaceTintColor: const Color(0x00000000),
-        title: UiText.h2(text.subscription),
+        title: Text(text.subscription),
       ),
       body: quota == null
           ? const Center(child: UiProgressRing(value: 0, size: 48))
@@ -126,7 +126,9 @@ final class _SubscriptionPageState extends State<SubscriptionPage> {
     } on SubscriptionRemoteFailure {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.networkUnavailable)),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.networkUnavailable),
+          ),
         );
       }
       return;

@@ -10,7 +10,10 @@ part 'settings_state.dart';
 part 'settings_cubit.mapper.dart';
 
 final class SettingsCubit extends Cubit<SettingsState> {
-  SettingsCubit(this._repository) : super(const SettingsState());
+  SettingsCubit(
+    this._repository, {
+    SettingsState initialState = const SettingsState(),
+  }) : super(initialState);
 
   final SettingsRepository _repository;
 

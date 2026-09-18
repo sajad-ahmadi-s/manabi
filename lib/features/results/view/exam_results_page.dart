@@ -205,7 +205,7 @@ final class _ResultsScaffold extends StatelessWidget {
         leading: const AppBackButton(),
         backgroundColor: theme.colors.cream0,
         surfaceTintColor: const Color(0x00000000),
-        title: UiText.h2(text.results),
+        title: Text(text.results),
       ),
       body: Center(
         child: ConstrainedBox(
@@ -278,7 +278,7 @@ final class _ResultsLoadingPage extends StatelessWidget {
       leading: const AppBackButton(),
       backgroundColor: UiTheme.of(context).colors.cream0,
       surfaceTintColor: const Color(0x00000000),
-      title: UiText.h2(AppLocalizations.of(context)!.results),
+      title: Text(AppLocalizations.of(context)!.results),
     ),
     body: const Center(child: UiProgressRing(value: 0, size: 48)),
   );
@@ -298,7 +298,7 @@ final class _ResultsErrorPage extends StatelessWidget {
       leading: const AppBackButton(),
       backgroundColor: UiTheme.of(context).colors.cream0,
       surfaceTintColor: const Color(0x00000000),
-      title: UiText.h2(AppLocalizations.of(context)!.results),
+      title: Text(AppLocalizations.of(context)!.results),
     ),
     body: Center(
       child: Padding(
