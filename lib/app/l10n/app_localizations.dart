@@ -1609,6 +1609,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PDF'**
   String get exportPdf;
+
+  /// No description provided for @offlineSplashTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get offlineSplashTitle;
+
+  /// No description provided for @offlineSplashDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection to continue.'**
+  String get offlineSplashDescription;
+
+  /// No description provided for @offlineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline.'**
+  String get offlineBanner;
+
+  /// No description provided for @offlineRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get offlineRetry;
 }
 
 class _AppLocalizationsDelegate

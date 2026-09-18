@@ -1,15 +1,17 @@
 import 'dart:async';
-
+import 'dart:developer' as developer;
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:azmoon_saz/core/network/api_configuration.dart';
 import 'package:azmoon_saz/core/network/api_credentials_store.dart';
 import 'package:azmoon_saz/core/network/api_models.dart';
-import 'package:azmoon_saz/core/network/azmoon_saz_network_log_interceptor.dart';
 import 'package:azmoon_saz/core/network/azmoon_saz_api.dart';
 
 /// Builds the authenticated API client used by every remote repository.
 final class ApiClient {
+  static const refreshUnavailableExtraKey = 'azmoon_saz.refresh_unavailable';
+
   ApiClient({
     required ApiConfiguration configuration,
     required ApiCredentialsStore credentialsStore,
@@ -38,10 +40,21 @@ final class ApiClient {
         refresher: refresher,
       ),
     );
-    _dio.interceptors.add(const AzmoonSazNetworkLogInterceptor());
-    refreshDio.interceptors.add(const AzmoonSazNetworkLogInterceptor());
+    if (!kReleaseMode) {
+      _dio.interceptors.add(_dioLogger());
+      refreshDio.interceptors.add(_dioLogger());
+    }
     api = AzmoonSazApi(_dio);
   }
+
+  LogInterceptor _dioLogger() => LogInterceptor(
+    requestHeader: true,
+    requestBody: true,
+    responseHeader: true,
+    responseBody: true,
+    logPrint: (message) =>
+        developer.log(message.toString(), name: 'AzmoonSaz.Network'),
+  );
 
   late final Dio _dio;
   final ApiCredentialsStore _credentialsStore;
@@ -114,8 +127,11 @@ final class _TokenRefresher {
         ),
       );
       return session.accessToken;
-    } on DioException {
-      await credentialsStore.clear();
+    } on DioException catch (error) {
+      if (error.response?.statusCode == 400 ||
+          error.response?.statusCode == 401) {
+        await credentialsStore.clear();
+      }
       return null;
     }
   }
@@ -172,6 +188,9 @@ final class _AuthenticationInterceptor extends QueuedInterceptor {
         ? credentials?.accessToken
         : await refresher.refresh();
     if (accessToken == null) {
+      if (credentials != null && await credentialsStore.read() != null) {
+        options.extra[ApiClient.refreshUnavailableExtraKey] = true;
+      }
       handler.next(error);
       return;
     }

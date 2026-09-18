@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import 'package:azmoon_saz/features/settings/cubit/settings_cubit.dart';
+import 'package:azmoon_saz/core/connectivity/connectivity_cubit.dart';
 import 'package:azmoon_saz/features/authentication/cubit/authentication_cubit.dart';
 import 'package:azmoon_saz/features/authentication/models/account_role.dart';
 import 'package:azmoon_saz/features/authentication/view/authentication_page.dart';
@@ -20,10 +21,16 @@ import 'package:azmoon_saz/app/theme/no_overscroll_scroll_behavior.dart';
 import 'package:azmoon_saz/app/theme/tokens/app_color_tokens.dart';
 
 final class AzmoonSazApp extends StatelessWidget {
-  const AzmoonSazApp({super.key, this.authenticationCubit, this.dependencies});
+  const AzmoonSazApp({
+    super.key,
+    this.authenticationCubit,
+    this.dependencies,
+    this.connectivityCubit,
+  });
 
   final AuthenticationCubit? authenticationCubit;
   final AppDependencies? dependencies;
+  final ConnectivityCubit? connectivityCubit;
 
   @override
   Widget build(BuildContext context) {
@@ -94,10 +101,67 @@ final class AzmoonSazApp extends StatelessWidget {
               AppThemeMode.light => ThemeMode.light,
               AppThemeMode.dark => ThemeMode.dark,
             },
-            home: home,
+            home: connectivityCubit == null
+                ? home
+                : _ConnectivityAwareHome(child: home),
           ),
         );
       },
+    );
+  }
+}
+
+final class _ConnectivityAwareHome extends StatelessWidget {
+  const _ConnectivityAwareHome({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<ConnectivityCubit, ConnectivityState>(
+      builder: (context, connectivity) {
+        return Column(
+          children: [
+            if (connectivity.isDisconnected) const _OfflineBanner(),
+            Expanded(child: child),
+          ],
+        );
+      },
+    );
+  }
+}
+
+final class _OfflineBanner extends StatelessWidget {
+  const _OfflineBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.errorContainer,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
+          child: Row(
+            children: [
+              Icon(Icons.wifi_off_rounded, color: scheme.onErrorContainer),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  text.offlineBanner,
+                  style: TextStyle(color: scheme.onErrorContainer),
+                ),
+              ),
+              TextButton(
+                onPressed: () => context.read<ConnectivityCubit>().check(),
+                child: Text(text.offlineRetry),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

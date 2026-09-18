@@ -253,4 +253,8 @@
   ,"exportCsv": "CSV"
   ,"exportExcel": "اکسل"
   ,"exportPdf": "PDF"
+  ,"offlineSplashTitle": "اتصال اینترنت برقرار نیست"
+  ,"offlineSplashDescription": "برای ادامه، اتصال اینترنت خود را بررسی کنید."
+  ,"offlineBanner": "اتصال اینترنت قطع است."
+  ,"offlineRetry": "تلاش دوباره"
 }

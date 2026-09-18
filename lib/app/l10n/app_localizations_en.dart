@@ -828,4 +828,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportPdf => 'PDF';
+
+  @override
+  String get offlineSplashTitle => 'No internet connection';
+
+  @override
+  String get offlineSplashDescription => 'Check your connection to continue.';
+
+  @override
+  String get offlineBanner => 'You are offline.';
+
+  @override
+  String get offlineRetry => 'Retry';
 }

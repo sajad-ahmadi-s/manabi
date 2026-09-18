@@ -828,4 +828,17 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get exportPdf => 'PDF';
+
+  @override
+  String get offlineSplashTitle => 'اتصال اینترنت برقرار نیست';
+
+  @override
+  String get offlineSplashDescription =>
+      'برای ادامه، اتصال اینترنت خود را بررسی کنید.';
+
+  @override
+  String get offlineBanner => 'اتصال اینترنت قطع است.';
+
+  @override
+  String get offlineRetry => 'تلاش دوباره';
 }

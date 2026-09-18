@@ -12,8 +12,10 @@ final class AuthenticationCubit extends Cubit<AuthenticationState> {
   AuthenticationCubit(this._repository) : super(const AuthenticationState());
 
   final AuthenticationRepository _repository;
+  int _restoreRequest = 0;
 
   Future<void> restoreSession() async {
+    final request = ++_restoreRequest;
     emit(
       state.copyWith(
         status: AuthenticationStatus.restoring,
@@ -22,10 +24,12 @@ final class AuthenticationCubit extends Cubit<AuthenticationState> {
     );
     try {
       final session = await _repository.restoreSession();
+      if (request != _restoreRequest) return;
       emit(
         state.copyWith(status: AuthenticationStatus.success, session: session),
       );
     } on AuthenticationFailure catch (error) {
+      if (request != _restoreRequest) return;
       emit(
         state.copyWith(
           status: AuthenticationStatus.error,

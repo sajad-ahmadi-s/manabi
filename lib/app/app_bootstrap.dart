@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:azmoon_saz/features/settings/cubit/settings_cubit.dart';
+import 'package:azmoon_saz/core/connectivity/connectivity_cubit.dart';
 import 'package:azmoon_saz/features/authentication/cubit/authentication_cubit.dart';
 import 'package:azmoon_saz/features/exam_creation/data/exam_repository.dart';
 import 'package:azmoon_saz/features/exam_creation/data/local_answer_key_repository.dart';
@@ -26,6 +27,8 @@ final class AppBootstrap extends StatefulWidget {
     required this.settingsReady,
     required this.authenticationCubit,
     required this.authenticationReady,
+    required this.connectivityCubit,
+    required this.remoteMode,
     required this.dependencies,
     super.key,
   });
@@ -34,6 +37,8 @@ final class AppBootstrap extends StatefulWidget {
   final Future<void> settingsReady;
   final AuthenticationCubit authenticationCubit;
   final Future<void> authenticationReady;
+  final ConnectivityCubit connectivityCubit;
+  final bool remoteMode;
   final AppDependencies dependencies;
 
   @override
@@ -58,56 +63,82 @@ final class _AppBootstrapState extends State<AppBootstrap> {
   Widget build(BuildContext context) {
     return BlocBuilder<SettingsCubit, SettingsState>(
       bloc: widget.settingsCubit,
-      builder: (context, settings) => FutureBuilder<void>(
-        future: _ready,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return _SplashMaterialApp(
-              colorScheme: settings.colorScheme,
-              themeMode: settings.themeMode,
-            );
-          }
-          return MultiRepositoryProvider(
-            providers: [
-              RepositoryProvider<ExamRepository>.value(
-                value: widget.dependencies.examRepository,
-              ),
-              RepositoryProvider<AnswerKeyRepository>.value(
-                value: widget.dependencies.answerKeyRepository,
-              ),
-              RepositoryProvider<FileStorageRepository>.value(
-                value: widget.dependencies.fileStorageRepository,
-              ),
-              RepositoryProvider<AttemptRepository>.value(
-                value: widget.dependencies.attemptRepository,
-              ),
-              RepositoryProvider<ResultsRepository>.value(
-                value: widget.dependencies.resultsRepository,
-              ),
-              RepositoryProvider<DescriptiveRepository>.value(
-                value: widget.dependencies.descriptiveRepository,
-              ),
-              RepositoryProvider<DescriptiveMarkRepository>.value(
-                value: widget.dependencies.descriptiveMarkRepository,
-              ),
-              RepositoryProvider<SubscriptionRepository>.value(
-                value: widget.dependencies.subscriptionRepository,
-              ),
-            ],
-            child: BlocProvider.value(
-              value: widget.settingsCubit,
-              child: BlocProvider.value(
-                value: widget.authenticationCubit,
-                child: AzmoonSazApp(
-                  authenticationCubit: widget.authenticationCubit,
-                  dependencies: widget.dependencies,
-                ),
-              ),
-            ),
-          );
-        },
-      ),
+      builder: (context, settings) =>
+          BlocBuilder<ConnectivityCubit, ConnectivityState>(
+            bloc: widget.connectivityCubit,
+            builder: (context, connectivity) {
+              if (widget.remoteMode &&
+                  connectivity.status != ConnectivityStatus.connected) {
+                return _SplashMaterialApp(
+                  colorScheme: settings.colorScheme,
+                  themeMode: settings.themeMode,
+                  offline: connectivity.isDisconnected,
+                  onRetry: _retry,
+                );
+              }
+              return FutureBuilder<void>(
+                future: _ready,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return _SplashMaterialApp(
+                      colorScheme: settings.colorScheme,
+                      themeMode: settings.themeMode,
+                      onRetry: _retry,
+                    );
+                  }
+                  return MultiRepositoryProvider(
+                    providers: [
+                      RepositoryProvider<ExamRepository>.value(
+                        value: widget.dependencies.examRepository,
+                      ),
+                      RepositoryProvider<AnswerKeyRepository>.value(
+                        value: widget.dependencies.answerKeyRepository,
+                      ),
+                      RepositoryProvider<FileStorageRepository>.value(
+                        value: widget.dependencies.fileStorageRepository,
+                      ),
+                      RepositoryProvider<AttemptRepository>.value(
+                        value: widget.dependencies.attemptRepository,
+                      ),
+                      RepositoryProvider<ResultsRepository>.value(
+                        value: widget.dependencies.resultsRepository,
+                      ),
+                      RepositoryProvider<DescriptiveRepository>.value(
+                        value: widget.dependencies.descriptiveRepository,
+                      ),
+                      RepositoryProvider<DescriptiveMarkRepository>.value(
+                        value: widget.dependencies.descriptiveMarkRepository,
+                      ),
+                      RepositoryProvider<SubscriptionRepository>.value(
+                        value: widget.dependencies.subscriptionRepository,
+                      ),
+                    ],
+                    child: BlocProvider.value(
+                      value: widget.settingsCubit,
+                      child: BlocProvider.value(
+                        value: widget.connectivityCubit,
+                        child: BlocProvider.value(
+                          value: widget.authenticationCubit,
+                          child: AzmoonSazApp(
+                            authenticationCubit: widget.authenticationCubit,
+                            dependencies: widget.dependencies,
+                            connectivityCubit: widget.connectivityCubit,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          ),
     );
+  }
+
+  Future<void> _retry() async {
+    if (await widget.connectivityCubit.check()) {
+      await widget.authenticationCubit.restoreSession();
+    }
   }
 }
 
@@ -115,10 +146,14 @@ final class _SplashMaterialApp extends StatelessWidget {
   const _SplashMaterialApp({
     required this.colorScheme,
     required this.themeMode,
+    required this.onRetry,
+    this.offline = false,
   });
 
   final AppColorScheme colorScheme;
   final AppThemeMode themeMode;
+  final Future<void> Function() onRetry;
+  final bool offline;
 
   @override
   Widget build(BuildContext context) {
@@ -135,13 +170,16 @@ final class _SplashMaterialApp extends StatelessWidget {
         AppThemeMode.light => ThemeMode.light,
         AppThemeMode.dark => ThemeMode.dark,
       },
-      home: const _SplashPage(),
+      home: _SplashPage(offline: offline, onRetry: onRetry),
     );
   }
 }
 
 final class _SplashPage extends StatelessWidget {
-  const _SplashPage();
+  const _SplashPage({required this.offline, required this.onRetry});
+
+  final bool offline;
+  final Future<void> Function() onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -168,11 +206,30 @@ final class _SplashPage extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
               const SizedBox(height: 32),
-              const SizedBox(
-                width: 28,
-                height: 28,
-                child: CircularProgressIndicator(strokeWidth: 3),
-              ),
+              if (offline) ...[
+                Text(
+                  text.offlineSplashTitle,
+                  style: Theme.of(context).textTheme.titleMedium,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  text.offlineSplashDescription,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 20),
+                FilledButton.icon(
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh),
+                  label: Text(text.offlineRetry),
+                ),
+              ] else
+                const SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: CircularProgressIndicator(strokeWidth: 3),
+                ),
             ],
           ),
         ),

@@ -24,6 +24,10 @@ final class RemoteAuthenticationRepository implements AuthenticationRepository {
     } on DioException catch (error) {
       final failure = ApiFailure.fromDio(error);
       if (failure.statusCode == 401) {
+        if (error.requestOptions.extra[ApiClient.refreshUnavailableExtraKey] ==
+            true) {
+          throw const AuthenticationRemoteFailure();
+        }
         await _client.clearCredentials();
         throw const SessionNotFoundFailure();
       }

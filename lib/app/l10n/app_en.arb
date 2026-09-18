@@ -253,4 +253,8 @@
   ,"exportCsv": "CSV"
   ,"exportExcel": "Excel"
   ,"exportPdf": "PDF"
+  ,"offlineSplashTitle": "No internet connection"
+  ,"offlineSplashDescription": "Check your connection to continue."
+  ,"offlineBanner": "You are offline."
+  ,"offlineRetry": "Retry"
 }
