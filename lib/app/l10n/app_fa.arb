@@ -227,6 +227,8 @@
   ,"descriptiveSubmitted": "پاسخ‌های تشریحی شما ارسال شد."
   ,"previewDescriptive": "پیش‌نمایش آزمون تشریحی"
   ,"studentDashboardGreeting": "آماده شرکت در آزمون هستید؟"
+  ,"studentDashboardGreetingNamed": "سلام، {name}"
+  ,"@studentDashboardGreetingNamed": {"placeholders": {"name": {}}}
   ,"studentDashboardDescription": "کد آزمون را که برگزارکننده برایتان ارسال کرده وارد کنید تا آزمون را شروع یا ادامه دهید."
   ,"studentAttempts": "آزمون‌های من"
   ,"studentAttemptInProgress": "در حال برگزاری"

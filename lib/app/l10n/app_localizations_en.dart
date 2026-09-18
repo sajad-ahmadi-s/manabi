@@ -750,6 +750,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentDashboardGreeting => 'Ready to take an exam?';
 
   @override
+  String studentDashboardGreetingNamed(Object name) {
+    return 'Hello, $name';
+  }
+
+  @override
   String get studentDashboardDescription =>
       'Enter the exam code shared by your organizer to start or resume your attempt.';
 

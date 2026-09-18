@@ -1460,6 +1460,12 @@ abstract class AppLocalizations {
   /// **'Ready to take an exam?'**
   String get studentDashboardGreeting;
 
+  /// No description provided for @studentDashboardGreetingNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String studentDashboardGreetingNamed(Object name);
+
   /// No description provided for @studentDashboardDescription.
   ///
   /// In en, this message translates to:

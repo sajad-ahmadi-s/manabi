@@ -88,6 +88,14 @@ final class AuthenticationCubit extends Cubit<AuthenticationState> {
   }) async {
     try {
       await _repository.updateProfile(displayName: displayName);
+      final session = state.session;
+      if (session != null) {
+        emit(
+          state.copyWith(
+            session: session.copyWith(displayName: displayName.trim()),
+          ),
+        );
+      }
       return null;
     } on AuthenticationFailure catch (error) {
       return error;

@@ -185,6 +185,7 @@ final class RemoteAuthenticationRepository implements AuthenticationRepository {
       AuthSession(
         userId: account.id,
         email: account.email,
+        displayName: account.displayName,
         role: switch (account.role) {
           ApiAccountRole.organizer => AccountRole.organizer,
           ApiAccountRole.student => AccountRole.student,

@@ -750,6 +750,11 @@ class AppLocalizationsFa extends AppLocalizations {
   String get studentDashboardGreeting => 'آماده شرکت در آزمون هستید؟';
 
   @override
+  String studentDashboardGreetingNamed(Object name) {
+    return 'سلام، $name';
+  }
+
+  @override
   String get studentDashboardDescription =>
       'کد آزمون را که برگزارکننده برایتان ارسال کرده وارد کنید تا آزمون را شروع یا ادامه دهید.';
 

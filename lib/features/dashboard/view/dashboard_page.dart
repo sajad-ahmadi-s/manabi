@@ -30,11 +30,13 @@ final class DashboardPage extends StatelessWidget {
     this.canManageExams = true,
     this.isRemoteStudentMode = false,
     this.examRepository,
+    this.studentDisplayName,
   });
 
   final bool canManageExams;
   final bool isRemoteStudentMode;
   final ExamRepository? examRepository;
+  final String? studentDisplayName;
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +89,7 @@ final class DashboardPage extends StatelessWidget {
         ],
       ),
       body: isRemoteStudentMode
-          ? const _RemoteStudentDashboard()
+          ? _RemoteStudentDashboard(displayName: studentDisplayName)
           : BlocBuilder<DashboardCubit, DashboardState>(
               builder: (context, state) => switch (state.status) {
                 DashboardStatus.initial ||
@@ -107,7 +109,9 @@ final class DashboardPage extends StatelessWidget {
 }
 
 final class _RemoteStudentDashboard extends StatelessWidget {
-  const _RemoteStudentDashboard();
+  const _RemoteStudentDashboard({this.displayName});
+
+  final String? displayName;
 
   @override
   Widget build(BuildContext context) {
@@ -118,20 +122,25 @@ final class _RemoteStudentDashboard extends StatelessWidget {
         DashboardStatus.error => _DashboardError(
           onRetry: context.read<DashboardCubit>().load,
         ),
-        DashboardStatus.success => _StudentDashboardContent(state: state),
+        DashboardStatus.success => _StudentDashboardContent(
+          state: state,
+          displayName: displayName,
+        ),
       },
     );
   }
 }
 
 final class _StudentDashboardContent extends StatelessWidget {
-  const _StudentDashboardContent({required this.state});
+  const _StudentDashboardContent({required this.state, this.displayName});
 
   final DashboardState state;
+  final String? displayName;
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
+    final name = displayName?.trim();
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= 760;
@@ -156,6 +165,8 @@ final class _StudentDashboardContent extends StatelessWidget {
                       child: AppIcon(kind: AppIconKind.clipboard, size: 30),
                     ),
                     const SizedBox(height: 20),
+                    if (name != null && name.isNotEmpty)
+                      UiText.h2(text.studentDashboardGreetingNamed(name)),
                     UiText.h2(text.studentDashboardGreeting),
                     const SizedBox(height: 8),
                     UiText.body(text.studentDashboardDescription),

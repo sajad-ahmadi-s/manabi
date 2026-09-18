@@ -176,6 +176,7 @@ final class LocalAuthenticationRepository implements AuthenticationRepository {
     final user = <String, String>{
       'id': 'local-${DateTime.now().microsecondsSinceEpoch}',
       'email': normalizedEmail,
+      'displayName': normalizedEmail.split('@').first,
       'passwordHash': _hash(password),
       'role': role.name,
       'sessionToken': _newToken(),
@@ -216,6 +217,7 @@ final class LocalAuthenticationRepository implements AuthenticationRepository {
       users.add({
         'id': 'local-seed-${normalizedEmail.replaceAll('@', '-at-')}',
         'email': normalizedEmail,
+        'displayName': normalizedEmail.split('@').first,
         'passwordHash': _hash(_seedPassword),
         'role': role.name,
         'sessionToken': _newToken(),
@@ -229,6 +231,7 @@ final class LocalAuthenticationRepository implements AuthenticationRepository {
   AuthSession _sessionFromUser(Map<String, String> user) => AuthSession(
     userId: user['id']!,
     email: user['email']!,
+    displayName: user['displayName'] ?? user['email']!.split('@').first,
     role: AccountRole.values.byName(user['role']!),
     sessionToken: user['sessionToken']!,
   );

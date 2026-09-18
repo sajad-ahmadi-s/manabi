@@ -227,6 +227,8 @@
   ,"descriptiveSubmitted": "Your descriptive answers were submitted."
   ,"previewDescriptive": "Preview descriptive exam"
   ,"studentDashboardGreeting": "Ready to take an exam?"
+  ,"studentDashboardGreetingNamed": "Hello, {name}"
+  ,"@studentDashboardGreetingNamed": {"placeholders": {"name": {}}}
   ,"studentDashboardDescription": "Enter the exam code shared by your organizer to start or resume your attempt."
   ,"studentAttempts": "My attempts"
   ,"studentAttemptInProgress": "In progress"

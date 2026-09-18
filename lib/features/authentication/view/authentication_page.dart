@@ -150,6 +150,7 @@ final class _SignedInAccountPage extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             UiText.body(session.email),
+                            UiText.body(session.displayName),
                             UiText.small(role, color: const Color(0xFF5D6470)),
                           ],
                         ),
@@ -377,100 +378,108 @@ final class _AuthFormState extends State<_AuthForm> {
   }
 
   @override
-  Widget build(
-    BuildContext context,
-  ) => BlocBuilder<AuthenticationCubit, AuthenticationState>(
-    builder: (context, state) => Padding(
-      padding: const EdgeInsets.only(top: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          UiTextEntry(
-            label: widget.emailLabel,
-            placeholder: widget.emailLabel,
-            keyboardType: TextInputType.emailAddress,
-            controller: _emailController,
-            leadingIcon: UiIconKind.mail,
-            textInputAction: TextInputAction.next,
-          ),
-          const SizedBox(height: 16),
-          UiTextEntry(
-            label: widget.passwordLabel,
-            placeholder: widget.passwordLabel,
-            obscureText: _obscurePassword,
-            controller: _passwordController,
-            leadingIcon: UiIconKind.lock,
-            suffix: Semantics(
-              button: true,
-              label: _obscurePassword
-                  ? AppLocalizations.of(context)!.showPassword
-                  : AppLocalizations.of(context)!.hidePassword,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () =>
-                    setState(() => _obscurePassword = !_obscurePassword),
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: UiIcon(
-                    kind: _obscurePassword ? UiIconKind.eye : UiIconKind.eyeOff,
-                    size: 18,
+  Widget build(BuildContext context) =>
+      BlocBuilder<AuthenticationCubit, AuthenticationState>(
+        builder: (context, state) => Padding(
+          padding: const EdgeInsets.only(top: 24, bottom: 16),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                UiTextEntry(
+                  label: widget.emailLabel,
+                  placeholder: widget.emailLabel,
+                  keyboardType: TextInputType.emailAddress,
+                  controller: _emailController,
+                  leadingIcon: UiIconKind.mail,
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: 16),
+                UiTextEntry(
+                  label: widget.passwordLabel,
+                  placeholder: widget.passwordLabel,
+                  obscureText: _obscurePassword,
+                  controller: _passwordController,
+                  leadingIcon: UiIconKind.lock,
+                  suffix: Semantics(
+                    button: true,
+                    label: _obscurePassword
+                        ? AppLocalizations.of(context)!.showPassword
+                        : AppLocalizations.of(context)!.hidePassword,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () =>
+                          setState(() => _obscurePassword = !_obscurePassword),
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: UiIcon(
+                          kind: _obscurePassword
+                              ? UiIconKind.eye
+                              : UiIconKind.eyeOff,
+                          size: 18,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          if (widget.onForgotPassword != null)
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton(
-                onPressed: widget.onForgotPassword,
-                child: Text(AppLocalizations.of(context)!.forgotPassword),
-              ),
-            ),
-          if (widget.showRoleSelector) ...[
-            UiSelect(
-              label: AppLocalizations.of(context)!.accountRole,
-              value: _role.name,
-              options: [
-                UiSelectOption(
-                  value: AccountRole.organizer.name,
-                  label: AppLocalizations.of(context)!.organizer,
-                ),
-                UiSelectOption(
-                  value: AccountRole.student.name,
-                  label: AppLocalizations.of(context)!.student,
+                const SizedBox(height: 12),
+                if (widget.onForgotPassword != null)
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton(
+                      onPressed: widget.onForgotPassword,
+                      child: Text(AppLocalizations.of(context)!.forgotPassword),
+                    ),
+                  ),
+                if (widget.showRoleSelector) ...[
+                  UiSelect(
+                    label: AppLocalizations.of(context)!.accountRole,
+                    value: _role.name,
+                    options: [
+                      UiSelectOption(
+                        value: AccountRole.organizer.name,
+                        label: AppLocalizations.of(context)!.organizer,
+                      ),
+                      UiSelectOption(
+                        value: AccountRole.student.name,
+                        label: AppLocalizations.of(context)!.student,
+                      ),
+                    ],
+                    onChanged: (value) => setState(
+                      () => _role = AccountRole.values.byName(value),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (state.errorMessage != null)
+                  UiInlineMessage(
+                    title: AppLocalizations.of(context)!.account,
+                    message: _errorMessage(context, state.errorMessage!),
+                    tone: UiFeedbackTone.danger,
+                  )
+                else
+                  UiText.small(
+                    widget.helper,
+                    color: UiTheme.of(context).colors.ink2,
+                  ),
+                const SizedBox(height: 24),
+                ClipRect(
+                  child: UiAction.primary(
+                    label: widget.buttonLabel,
+                    isLoading: state.status == AuthenticationStatus.loading,
+                    onPressed: () => widget.onSubmit(
+                      _emailController.text,
+                      _passwordController.text,
+                      _role,
+                    ),
+                  ),
                 ),
               ],
-              onChanged: (value) =>
-                  setState(() => _role = AccountRole.values.byName(value)),
-            ),
-            const SizedBox(height: 12),
-          ],
-          if (state.errorMessage != null)
-            UiInlineMessage(
-              title: AppLocalizations.of(context)!.account,
-              message: _errorMessage(context, state.errorMessage!),
-              tone: UiFeedbackTone.danger,
-            )
-          else
-            UiText.small(widget.helper, color: UiTheme.of(context).colors.ink2),
-          const Spacer(),
-          ClipRect(
-            child: UiAction.primary(
-              label: widget.buttonLabel,
-              isLoading: state.status == AuthenticationStatus.loading,
-              onPressed: () => widget.onSubmit(
-                _emailController.text,
-                _passwordController.text,
-                _role,
-              ),
             ),
           ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }
 
 Future<void> _showPasswordResetDialog(BuildContext context) async {
