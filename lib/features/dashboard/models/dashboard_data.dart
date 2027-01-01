@@ -1,6 +1,6 @@
-import 'package:azmoon_saz/features/dashboard/models/dashboard_exam.dart';
-import 'package:azmoon_saz/features/dashboard/models/dashboard_summary.dart';
-import 'package:azmoon_saz/features/dashboard/models/student_dashboard_attempt.dart';
+import 'package:manabi/features/dashboard/models/dashboard_exam.dart';
+import 'package:manabi/features/dashboard/models/dashboard_summary.dart';
+import 'package:manabi/features/dashboard/models/student_dashboard_attempt.dart';
 
 /// A consistent dashboard read assembled from one repository operation.
 final class DashboardData {

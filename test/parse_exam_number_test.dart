@@ -1,4 +1,4 @@
-import 'package:azmoon_saz/features/exam_creation/logic/parse_exam_number.dart';
+import 'package:manabi/features/exam_creation/logic/parse_exam_number.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -3,16 +3,42 @@ import 'dart:async';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 final class ApiCredentials {
-  const ApiCredentials({required this.accessToken, required this.refreshToken});
+  const ApiCredentials({
+    required this.accessToken,
+    this.refreshToken,
+    this.accountId,
+  });
 
   final String accessToken;
-  final String refreshToken;
+  final String? refreshToken;
+  final String? accountId;
 }
 
 abstract interface class ApiCredentialsStore {
   Future<ApiCredentials?> read();
   Future<void> write(ApiCredentials credentials);
   Future<void> clear();
+}
+
+/// The browser owns the HttpOnly refresh cookie. Access lasts for this page.
+final class BrowserApiCredentialsStore implements ApiCredentialsStore {
+  ApiCredentials? _current;
+
+  @override
+  Future<ApiCredentials?> read() async => _current;
+
+  @override
+  Future<void> write(ApiCredentials credentials) async {
+    _current = ApiCredentials(
+      accessToken: credentials.accessToken,
+      accountId: credentials.accountId,
+    );
+  }
+
+  @override
+  Future<void> clear() async {
+    _current = null;
+  }
 }
 
 /// Stores bearer and refresh tokens in the operating system's secure store.

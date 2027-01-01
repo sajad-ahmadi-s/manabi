@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:azmoon_saz/features/exam_participation/cubit/exam_access_cubit.dart';
-import 'package:azmoon_saz/features/exam_participation/data/attempt_repository.dart';
-import 'package:azmoon_saz/features/exam_participation/models/attempt_record.dart';
-import 'package:azmoon_saz/features/exam_participation/models/participant_exam.dart';
+import 'package:manabi/features/exam_participation/cubit/exam_access_cubit.dart';
+import 'package:manabi/features/exam_participation/data/attempt_repository.dart';
+import 'package:manabi/features/exam_participation/models/attempt_record.dart';
+import 'package:manabi/features/exam_participation/models/participant_exam.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -100,6 +100,8 @@ final class _AttemptRepositoryStub implements AttemptRepository {
   }) => throw UnimplementedError();
 
   @override
-  Future<AttemptRecord> submit({required String attemptId}) =>
-      throw UnimplementedError();
+  Future<AttemptRecord> submit({
+    required String attemptId,
+    int? expectedRevision,
+  }) => throw UnimplementedError();
 }

@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:azmoon_saz/features/exam_creation/models/stored_file.dart';
+import 'package:manabi/features/exam_creation/models/stored_file.dart';
 
 sealed class FileStorageFailure implements Exception {
   const FileStorageFailure(this.code);
@@ -42,6 +42,7 @@ abstract interface class FileStorageRepository {
     required String fileId,
   });
   Future<Uint8List?> readBytesForOwner({
+    String? examId,
     required String ownerId,
     required String fileId,
   });
@@ -59,29 +60,39 @@ final class LocalFileStorageRepository implements FileStorageRepository {
     required String ownerId,
     required String examId,
   }) async {
-    final result = await FilePicker.platform.pickFiles(
+    final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['pdf'],
-      withData: true,
     );
-    if (result == null || result.files.isEmpty) return null;
-    final file = result.files.single;
+    if (file == null) return null;
     if (!file.name.toLowerCase().endsWith('.pdf')) {
       throw const InvalidPdfFailure();
     }
-    if (file.size > _maxPdfBytes) throw const FileTooLargeFailure();
-    final bytes = file.bytes;
-    if (bytes == null ||
-        bytes.length < 5 ||
-        String.fromCharCodes(bytes.take(5)) != '%PDF-') {
+    if ((await file.length() ?? 0) > _maxPdfBytes) {
+      throw const FileTooLargeFailure();
+    }
+    final bytes = await file.readAsBytes().onError<Exception>(
+      (error, stackTrace) => throw const FileTransferFailure(),
+    );
+    return storeBooklet(ownerId: ownerId, name: file.name, bytes: bytes);
+  }
+
+  Future<StoredFile> storeBooklet({
+    required String ownerId,
+    required String name,
+    required Uint8List bytes,
+    String? id,
+  }) async {
+    if (bytes.length > _maxPdfBytes) throw const FileTooLargeFailure();
+    if (bytes.length < 5 || String.fromCharCodes(bytes.take(5)) != '%PDF-') {
       throw const InvalidPdfFailure();
     }
     final stored = StoredFile(
-      id: 'file-${DateTime.now().microsecondsSinceEpoch}',
+      id: id ?? 'file-${DateTime.now().microsecondsSinceEpoch}',
       ownerId: ownerId,
-      name: file.name,
+      name: name,
       mimeType: 'application/pdf',
-      sizeBytes: file.size,
+      sizeBytes: bytes.length,
     );
     final files = await _readFiles();
     final usedBytes = files.fold<int>(
@@ -118,6 +129,7 @@ final class LocalFileStorageRepository implements FileStorageRepository {
 
   @override
   Future<Uint8List?> readBytesForOwner({
+    String? examId,
     required String ownerId,
     required String fileId,
   }) async {

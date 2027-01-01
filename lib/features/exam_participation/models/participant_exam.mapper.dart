@@ -40,6 +40,18 @@ class ParticipantExamMapper extends ClassMapperBase<ParticipantExam> {
     'durationSeconds',
     _$durationSeconds,
   );
+  static String? _$examOwnerId(ParticipantExam v) => v.examOwnerId;
+  static const Field<ParticipantExam, String> _f$examOwnerId = Field(
+    'examOwnerId',
+    _$examOwnerId,
+    opt: true,
+  );
+  static String? _$bookletFileId(ParticipantExam v) => v.bookletFileId;
+  static const Field<ParticipantExam, String> _f$bookletFileId = Field(
+    'bookletFileId',
+    _$bookletFileId,
+    opt: true,
+  );
   static bool _$isDescriptive(ParticipantExam v) => v.isDescriptive;
   static const Field<ParticipantExam, bool> _f$isDescriptive = Field(
     'isDescriptive',
@@ -70,6 +82,8 @@ class ParticipantExamMapper extends ClassMapperBase<ParticipantExam> {
     #title: _f$title,
     #questionCount: _f$questionCount,
     #durationSeconds: _f$durationSeconds,
+    #examOwnerId: _f$examOwnerId,
+    #bookletFileId: _f$bookletFileId,
     #isDescriptive: _f$isDescriptive,
     #practiceEnabled: _f$practiceEnabled,
     #practiceAttemptLimit: _f$practiceAttemptLimit,
@@ -82,6 +96,8 @@ class ParticipantExamMapper extends ClassMapperBase<ParticipantExam> {
       title: data.dec(_f$title),
       questionCount: data.dec(_f$questionCount),
       durationSeconds: data.dec(_f$durationSeconds),
+      examOwnerId: data.dec(_f$examOwnerId),
+      bookletFileId: data.dec(_f$bookletFileId),
       isDescriptive: data.dec(_f$isDescriptive),
       practiceEnabled: data.dec(_f$practiceEnabled),
       practiceAttemptLimit: data.dec(_f$practiceAttemptLimit),
@@ -156,6 +172,8 @@ abstract class ParticipantExamCopyWith<$R, $In extends ParticipantExam, $Out>
     String? title,
     int? questionCount,
     int? durationSeconds,
+    String? examOwnerId,
+    String? bookletFileId,
     bool? isDescriptive,
     bool? practiceEnabled,
     int? practiceAttemptLimit,
@@ -180,6 +198,8 @@ class _ParticipantExamCopyWithImpl<$R, $Out>
     String? title,
     int? questionCount,
     int? durationSeconds,
+    Object? examOwnerId = $none,
+    Object? bookletFileId = $none,
     bool? isDescriptive,
     bool? practiceEnabled,
     int? practiceAttemptLimit,
@@ -190,6 +210,8 @@ class _ParticipantExamCopyWithImpl<$R, $Out>
       if (title != null) #title: title,
       if (questionCount != null) #questionCount: questionCount,
       if (durationSeconds != null) #durationSeconds: durationSeconds,
+      if (examOwnerId != $none) #examOwnerId: examOwnerId,
+      if (bookletFileId != $none) #bookletFileId: bookletFileId,
       if (isDescriptive != null) #isDescriptive: isDescriptive,
       if (practiceEnabled != null) #practiceEnabled: practiceEnabled,
       if (practiceAttemptLimit != null)
@@ -203,6 +225,8 @@ class _ParticipantExamCopyWithImpl<$R, $Out>
     title: data.get(#title, or: $value.title),
     questionCount: data.get(#questionCount, or: $value.questionCount),
     durationSeconds: data.get(#durationSeconds, or: $value.durationSeconds),
+    examOwnerId: data.get(#examOwnerId, or: $value.examOwnerId),
+    bookletFileId: data.get(#bookletFileId, or: $value.bookletFileId),
     isDescriptive: data.get(#isDescriptive, or: $value.isDescriptive),
     practiceEnabled: data.get(#practiceEnabled, or: $value.practiceEnabled),
     practiceAttemptLimit: data.get(

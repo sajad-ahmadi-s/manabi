@@ -1,5 +1,5 @@
 import 'package:ui_kit/ui_kit.dart';
-import 'package:flutter/material.dart' show CircularProgressIndicator;
+import 'package:material_ui/material_ui.dart' show CircularProgressIndicator;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -111,10 +111,7 @@ void main() {
   });
 
   testWidgets('UiProgressBar renders clamped progress fill', (tester) async {
-    await _pumpUiIndicator(
-      tester,
-      const UiProgressBar(value: 1.4, width: 200),
-    );
+    await _pumpUiIndicator(tester, const UiProgressBar(value: 1.4, width: 200));
 
     final fraction = tester.widget<FractionallySizedBox>(
       find.byType(FractionallySizedBox),

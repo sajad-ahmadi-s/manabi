@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:azmoon_saz/features/authentication/models/account_role.dart';
-import 'package:azmoon_saz/features/authentication/models/auth_session.dart';
+import 'package:manabi/features/authentication/models/account_role.dart';
+import 'package:manabi/features/authentication/models/auth_session.dart';
 
 sealed class AuthenticationFailure implements Exception {
   const AuthenticationFailure(this.message);
@@ -44,6 +44,7 @@ abstract interface class AuthenticationRepository {
     required String email,
     required String password,
     required AccountRole role,
+    String displayName = '',
   });
   Future<void> signOut();
   Future<void> changePassword({
@@ -167,6 +168,7 @@ final class LocalAuthenticationRepository implements AuthenticationRepository {
     required String email,
     required String password,
     required AccountRole role,
+    String displayName = '',
   }) async {
     final normalizedEmail = _normalizeEmail(email);
     final users = await _ensureSeedAccounts();
@@ -176,7 +178,9 @@ final class LocalAuthenticationRepository implements AuthenticationRepository {
     final user = <String, String>{
       'id': 'local-${DateTime.now().microsecondsSinceEpoch}',
       'email': normalizedEmail,
-      'displayName': normalizedEmail.split('@').first,
+      'displayName': displayName.trim().isEmpty
+          ? normalizedEmail.split('@').first
+          : displayName.trim(),
       'passwordHash': _hash(password),
       'role': role.name,
       'sessionToken': _newToken(),

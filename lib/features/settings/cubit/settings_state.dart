@@ -1,6 +1,6 @@
 part of 'settings_cubit.dart';
 
-enum SettingsStatus { initial, loading, success, error }
+enum SettingsStatus { initial, loading, saving, success, error }
 
 @MappableClass()
 final class SettingsState with SettingsStateMappable {

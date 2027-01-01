@@ -1,5 +1,6 @@
 import 'package:ui_kit/ui_kit.dart';
-import 'package:flutter/material.dart' show Material, MaterialApp, TextField;
+import 'package:material_ui/material_ui.dart'
+    show Material, MaterialApp, TextField;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -174,10 +175,7 @@ void main() {
   testWidgets('supports custom leading and trailing widgets', (tester) async {
     await _pumpSearchField(
       tester,
-      const UiSearchField(
-        leading: Text('Leading'),
-        trailing: Text('Trailing'),
-      ),
+      const UiSearchField(leading: Text('Leading'), trailing: Text('Trailing')),
     );
 
     expect(find.text('Leading'), findsOneWidget);

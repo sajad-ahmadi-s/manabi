@@ -1,18 +1,18 @@
 import 'dart:async';
 
-import 'package:azmoon_saz/app/app.dart';
-import 'package:azmoon_saz/app/widgets/app_action.dart';
-import 'package:azmoon_saz/features/authentication/cubit/authentication_cubit.dart';
-import 'package:azmoon_saz/features/authentication/data/authentication_repository.dart';
-import 'package:azmoon_saz/features/authentication/models/account_role.dart';
-import 'package:azmoon_saz/features/authentication/models/auth_session.dart';
-import 'package:azmoon_saz/features/authentication/view/authentication_page.dart';
-import 'package:azmoon_saz/features/settings/cubit/settings_cubit.dart';
-import 'package:azmoon_saz/features/settings/data/settings_repository.dart';
-import 'package:azmoon_saz/features/settings/models/app_color_scheme.dart';
-import 'package:azmoon_saz/features/settings/models/app_locale.dart';
-import 'package:azmoon_saz/features/settings/models/app_theme_mode.dart';
-import 'package:flutter/material.dart';
+import 'package:manabi/app/app.dart';
+import 'package:manabi/app/widgets/app_action.dart';
+import 'package:manabi/features/authentication/cubit/authentication_cubit.dart';
+import 'package:manabi/features/authentication/data/authentication_repository.dart';
+import 'package:manabi/features/authentication/models/account_role.dart';
+import 'package:manabi/features/authentication/models/auth_session.dart';
+import 'package:manabi/features/authentication/view/authentication_page.dart';
+import 'package:manabi/features/settings/cubit/settings_cubit.dart';
+import 'package:manabi/features/settings/data/settings_repository.dart';
+import 'package:manabi/features/settings/models/app_color_scheme.dart';
+import 'package:manabi/features/settings/models/app_locale.dart';
+import 'package:manabi/features/settings/models/app_theme_mode.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -88,6 +88,7 @@ final class _PendingAuthenticationRepository
     required String email,
     required String password,
     required AccountRole role,
+    String displayName = '',
   }) => _registration.future;
 
   @override

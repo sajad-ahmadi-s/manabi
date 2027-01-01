@@ -1,4 +1,4 @@
-import 'package:azmoon_saz/features/results/logic/score_multiple_choice.dart';
+import 'package:manabi/features/results/logic/score_multiple_choice.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

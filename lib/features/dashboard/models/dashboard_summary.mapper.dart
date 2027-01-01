@@ -2,7 +2,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 // ignore_for_file: type=lint
-// ignore_for_file: invalid_use_of_protected_member
 // ignore_for_file: unused_element, unnecessary_cast, override_on_non_overriding_member
 // ignore_for_file: strict_raw_type, inference_failure_on_untyped_parameter
 
@@ -32,7 +31,7 @@ class DashboardSummaryMapper extends ClassMapperBase<DashboardSummary> {
     'participantCount',
     _$participantCount,
   );
-  static int _$storageUsedPercent(DashboardSummary v) => v.storageUsedPercent;
+  static int? _$storageUsedPercent(DashboardSummary v) => v.storageUsedPercent;
   static const Field<DashboardSummary, int> _f$storageUsedPercent = Field(
     'storageUsedPercent',
     _$storageUsedPercent,
@@ -130,15 +129,17 @@ class _DashboardSummaryCopyWithImpl<$R, $Out>
   late final ClassMapperBase<DashboardSummary> $mapper =
       DashboardSummaryMapper.ensureInitialized();
   @override
-  $R call({int? examCount, int? participantCount, int? storageUsedPercent}) =>
-      $apply(
-        FieldCopyWithData({
-          if (examCount != null) #examCount: examCount,
-          if (participantCount != null) #participantCount: participantCount,
-          if (storageUsedPercent != null)
-            #storageUsedPercent: storageUsedPercent,
-        }),
-      );
+  $R call({
+    int? examCount,
+    int? participantCount,
+    Object? storageUsedPercent = $none,
+  }) => $apply(
+    FieldCopyWithData({
+      if (examCount != null) #examCount: examCount,
+      if (participantCount != null) #participantCount: participantCount,
+      if (storageUsedPercent != $none) #storageUsedPercent: storageUsedPercent,
+    }),
+  );
   @override
   DashboardSummary $make(CopyWithData data) => DashboardSummary(
     examCount: data.get(#examCount, or: $value.examCount),
@@ -154,4 +155,3 @@ class _DashboardSummaryCopyWithImpl<$R, $Out>
     Then<$Out2, $R2> t,
   ) => _DashboardSummaryCopyWithImpl<$R2, $Out2>($value, $cast, t);
 }
-

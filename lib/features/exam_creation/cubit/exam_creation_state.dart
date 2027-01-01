@@ -6,6 +6,17 @@ final class ExamCreationState with ExamCreationStateMappable {
     required this.id,
     required this.opensAt,
     required this.closesAt,
+    this.saving = false,
+    this.publishing = false,
+    this.loadingContent = false,
+    this.uploading = false,
+    this.keyChanged = false,
+    this.showErrors = false,
+    this.bookletName,
+    this.uploadError,
+    this.saveError,
+    this.keyError,
+    this.answers,
     this.title = '',
     this.type = ExamCreationType.multipleChoice,
     this.questionCount = 20,
@@ -18,6 +29,31 @@ final class ExamCreationState with ExamCreationStateMappable {
     this.practiceAttemptLimit = 0,
   });
 
+  final bool saving;
+  final bool publishing;
+  final bool loadingContent;
+  final bool uploading;
+  final bool keyChanged;
+  final bool showErrors;
+  final String? bookletName;
+  final String? uploadError;
+  final String? saveError;
+  final String? keyError;
+  final Map<int, int>? answers;
+  bool get validBasics =>
+      validTitle(title) &&
+      validCount(questionCount) &&
+      validDuration(durationMinutes) &&
+      (!practiceEnabled || practiceAttemptLimit > 0);
+  int? get answered =>
+      answers == null ? null : relevantAnswers(answers!, questionCount).length;
+  bool get removesAnswers =>
+      validBasics &&
+      answers != null &&
+      (type == ExamCreationType.descriptive
+          ? answers!.isNotEmpty
+          : answered != answers!.length);
+  bool get busy => saving || publishing || uploading || loadingContent;
   final String id;
   final String title;
   final ExamCreationType type;

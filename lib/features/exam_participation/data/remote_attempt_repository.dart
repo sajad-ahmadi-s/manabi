@@ -2,12 +2,12 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
-import 'package:azmoon_saz/core/network/api_failure.dart';
-import 'package:azmoon_saz/core/network/api_models.dart';
-import 'package:azmoon_saz/core/network/azmoon_saz_api.dart';
-import 'package:azmoon_saz/features/exam_participation/models/attempt_record.dart';
-import 'package:azmoon_saz/features/exam_participation/models/participant_exam.dart';
-import 'package:azmoon_saz/features/exam_participation/data/attempt_repository.dart';
+import 'package:manabi/core/network/api_failure.dart';
+import 'package:manabi/core/network/api_models.dart';
+import 'package:manabi/core/network/azmoon_saz_api.dart';
+import 'package:manabi/features/exam_participation/models/attempt_record.dart';
+import 'package:manabi/features/exam_participation/models/participant_exam.dart';
+import 'package:manabi/features/exam_participation/data/attempt_repository.dart';
 
 /// Persists student attempts through the server-authoritative API.
 final class RemoteAttemptRepository implements AttemptRepository {
@@ -75,9 +75,14 @@ final class RemoteAttemptRepository implements AttemptRepository {
   }
 
   @override
-  Future<AttemptRecord> submit({required String attemptId}) async {
+  Future<AttemptRecord> submit({
+    required String attemptId,
+    int? expectedRevision,
+  }) async {
     try {
-      return _attemptFromApi(await _api.submitAttempt(attemptId));
+      return _attemptFromApi(
+        await _api.submitAttempt(attemptId, expectedRevision),
+      );
     } on DioException catch (error) {
       throw _failure(ApiFailure.fromDio(error));
     } on Object {
@@ -103,6 +108,13 @@ final class RemoteAttemptRepository implements AttemptRepository {
     try {
       return Uint8List.fromList(await _api.downloadAttemptBooklet(attemptId));
     } on DioException catch (error) {
+      if (error.response?.statusCode == 404) {
+        throw const AttemptExamUnavailableFailure();
+      }
+      if (error.response?.statusCode == 403 ||
+          error.response?.statusCode == 401) {
+        throw const AttemptRejectedFailure();
+      }
       throw _failure(ApiFailure.fromDio(error));
     } on Object {
       throw const AttemptRemoteFailure();
@@ -124,6 +136,7 @@ final class RemoteAttemptRepository implements AttemptRepository {
     id: attempt.id,
     examId: attempt.examId,
     deadlineAt: attempt.deadlineAt.toUtc(),
+    serverTime: attempt.serverTime?.toUtc(),
     status: switch (attempt.status) {
       'in_progress' => AttemptStatus.inProgress,
       'submitted' => AttemptStatus.submitted,
@@ -136,9 +149,11 @@ final class RemoteAttemptRepository implements AttemptRepository {
   );
 
   AttemptFailure _failure(ApiFailure failure) => switch (failure.code) {
+    'participant_quota_exceeded' => const ParticipantQuotaFailure(),
     'exam_not_found' ||
     'exam_not_open' ||
     'unsupported_exam' => const AttemptExamUnavailableFailure(),
+    'invalid_answer' || 'invalid_request' => const AttemptRejectedFailure(),
     'attempt_closed' => const AttemptDeadlinePassedFailure(),
     'stale_revision' => const AttemptStaleRevisionFailure(),
     'attempt_not_found' => const AttemptExamUnavailableFailure(),

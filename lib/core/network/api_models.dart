@@ -70,9 +70,10 @@ final class ApiLoginRequest {
 
 @JsonSerializable(fieldRename: FieldRename.snake, createFactory: false)
 final class ApiRefreshRequest {
-  const ApiRefreshRequest({required this.refreshToken});
+  const ApiRefreshRequest({this.refreshToken});
 
-  final String refreshToken;
+  @JsonKey(includeIfNull: false)
+  final String? refreshToken;
 
   Map<String, dynamic> toJson() => _$ApiRefreshRequestToJson(this);
 }
@@ -376,6 +377,7 @@ final class ApiAttempt {
     required this.examId,
     required this.status,
     required this.deadlineAt,
+    this.serverTime,
     required this.answerRevision,
     required this.answers,
   });
@@ -387,6 +389,7 @@ final class ApiAttempt {
   final String examId;
   final String status;
   final DateTime deadlineAt;
+  final DateTime? serverTime;
   final int answerRevision;
   final Map<String, int> answers;
 }

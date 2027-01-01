@@ -1,13 +1,14 @@
 import 'package:dart_mappable/dart_mappable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'dart:typed_data';
 
-import 'package:azmoon_saz/shared/local_answer_key.dart';
-import 'package:azmoon_saz/features/results/logic/score_multiple_choice.dart';
-import 'package:azmoon_saz/features/results/models/organizer_exam_results.dart';
-import 'package:azmoon_saz/features/results/models/result_entry.dart';
-import 'package:azmoon_saz/features/results/models/student_exam_result.dart';
-import 'package:azmoon_saz/features/results/data/results_repository.dart';
+import 'package:manabi/shared/local_answer_key.dart';
+import 'package:manabi/features/results/logic/score_multiple_choice.dart';
+import 'package:manabi/features/results/models/organizer_exam_results.dart';
+import 'package:manabi/features/results/models/result_entry.dart';
+import 'package:manabi/features/results/models/student_exam_result.dart';
+import 'package:manabi/features/results/data/results_repository.dart';
 
 part 'local_results_repository.mapper.dart';
 
@@ -45,7 +46,18 @@ final class LocalExamResults with LocalExamResultsMappable {
   final List<LocalExamResult> results;
 }
 
-final class LocalResultsRepository implements ResultsRepository {
+abstract interface class ObjectiveResultRepository {
+  Future<void> ensureObjectiveResult({
+    required String ownerId,
+    required String examOwnerId,
+    required String examId,
+    required Map<int, int> answers,
+    required int questionCount,
+  });
+}
+
+final class LocalResultsRepository
+    implements ResultsRepository, ObjectiveResultRepository {
   LocalResultsRepository(this._preferences);
 
   static const _resultsKey = 'local_results.records';
@@ -60,6 +72,25 @@ final class LocalResultsRepository implements ResultsRepository {
     required String examId,
     String format = 'csv',
   }) => Future.error(const ResultsUnavailableFailure());
+
+  @override
+  Future<void> ensureObjectiveResult({
+    required String ownerId,
+    required String examOwnerId,
+    required String examId,
+    required Map<int, int> answers,
+    required int questionCount,
+  }) async {
+    // Reopening a submitted attempt must not reset an already released score.
+    if (await readForOwner(ownerId: ownerId, examId: examId) != null) return;
+    await saveObjectiveResult(
+      ownerId: ownerId,
+      examOwnerId: examOwnerId,
+      examId: examId,
+      answers: answers,
+      questionCount: questionCount,
+    );
+  }
 
   Future<LocalExamResult> saveObjectiveResult({
     required String ownerId,
@@ -85,6 +116,13 @@ final class LocalResultsRepository implements ResultsRepository {
       percentage: score.percentage,
       released: false,
     );
+    await saveResult(result);
+    return result;
+  }
+
+  Future<void> saveResult(LocalExamResult result) async {
+    final ownerId = result.ownerId;
+    final examId = result.examId;
     final results = await _readResults();
     final index = results.indexWhere(
       (value) => value.ownerId == ownerId && value.examId == examId,
@@ -98,7 +136,6 @@ final class LocalResultsRepository implements ResultsRepository {
       _resultsKey,
       LocalExamResults(results: results).toJson(),
     );
-    return result;
   }
 
   Future<LocalExamResult?> readForOwner({

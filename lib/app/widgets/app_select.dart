@@ -1,9 +1,10 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:manabi/app/widgets/app_action.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'package:azmoon_saz/app/l10n/app_localizations.dart';
-import 'package:azmoon_saz/app/theme/tokens/app_typography_tokens.dart';
-import 'package:azmoon_saz/app/widgets/app_pressable.dart';
+import 'package:manabi/app/l10n/app_localizations.dart';
+import 'package:manabi/app/theme/tokens/app_typography_tokens.dart';
+import 'package:manabi/app/widgets/app_pressable.dart';
 
 final class AppSelectOption<T> {
   const AppSelectOption({
@@ -83,7 +84,7 @@ final class AppSelect<T> extends StatelessWidget {
     final selected = await showCupertinoSheet<T>(
       context: context,
       showDragHandle: true,
-      builder: (context) => DefaultTextStyle(
+      scrollableBuilder: (context, controller) => DefaultTextStyle(
         style: const TextStyle(fontFamily: AppTypographyTokens.fontFamily),
         child: CupertinoPageScaffold(
           backgroundColor: sheetColor,
@@ -93,28 +94,31 @@ final class AppSelect<T> extends StatelessWidget {
             automaticBackgroundVisibility: false,
             enableBackgroundFilterBlur: false,
             middle: Text(label),
-            trailing: CupertinoButton(
-              padding: EdgeInsets.zero,
+            trailing: AppAction(
+              variant: AppActionVariant.quiet,
               onPressed: () => Navigator.pop(context),
-              child: Text(AppLocalizations.of(context)?.cancel ?? 'Cancel'),
+              label: AppLocalizations.of(context)?.cancel ?? 'Cancel',
             ),
           ),
           child: SafeArea(
-            child: CupertinoListSection.insetGrouped(
-              backgroundColor: sheetColor,
-              hasLeading: false,
-              children: options
-                  .map(
-                    (option) => CupertinoListTile(
-                      title: Text(option.label),
-                      leading: option.leading,
-                      trailing: option.value == value
-                          ? const Icon(Icons.check_rounded)
-                          : null,
-                      onTap: () => Navigator.pop(context, option.value),
-                    ),
-                  )
-                  .toList(),
+            child: SingleChildScrollView(
+              controller: controller,
+              child: CupertinoListSection.insetGrouped(
+                backgroundColor: sheetColor,
+                hasLeading: false,
+                children: options
+                    .map(
+                      (option) => CupertinoListTile(
+                        title: Text(option.label),
+                        leading: option.leading,
+                        trailing: option.value == value
+                            ? const Icon(Icons.check_rounded)
+                            : null,
+                        onTap: () => Navigator.pop(context, option.value),
+                      ),
+                    )
+                    .toList(),
+              ),
             ),
           ),
         ),

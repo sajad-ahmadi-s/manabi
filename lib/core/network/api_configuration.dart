@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// Compile-time configuration for the optional Azmoon Saz API connection.
+/// Compile-time configuration for the optional Manabi API connection.
 ///
 /// Leave `API_BASE_URL` undefined to retain the app's local-only workflow.
 /// A release build accepts HTTPS endpoints only.

@@ -1,11 +1,11 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dio/dio.dart';
 
-import 'package:azmoon_saz/core/network/api_failure.dart';
-import 'package:azmoon_saz/core/network/azmoon_saz_api.dart';
+import 'package:manabi/core/network/api_failure.dart';
+import 'package:manabi/core/network/azmoon_saz_api.dart';
 
-import 'package:azmoon_saz/features/subscription/models/quota_snapshot.dart';
-import 'package:azmoon_saz/features/subscription/models/subscription_plan.dart';
+import 'package:manabi/features/subscription/models/quota_snapshot.dart';
+import 'package:manabi/features/subscription/models/subscription_plan.dart';
 
 abstract interface class SubscriptionRepository {
   Future<QuotaSnapshot> readQuota({required String ownerId});
@@ -73,7 +73,18 @@ final class RemoteSubscriptionRepository implements SubscriptionRepository {
     try {
       final value = await _api.readSubscription();
       return QuotaSnapshot(
-        plan: SubscriptionPlan.annual,
+        period: (
+          status: switch (value.status) {
+            'active' => EntitlementStatus.active,
+            'expired' => EntitlementStatus.expired,
+            'cancelled' => EntitlementStatus.cancelled,
+            _ => throw const SubscriptionRemoteFailure('invalid_subscription'),
+          },
+          start: value.periodStartsAt,
+          end: value.periodEndsAt,
+          publications: value.publications,
+          publicationLimit: value.publicationLimit,
+        ),
         activeExams: value.activeExams,
         activeExamLimit: value.activeExamLimit,
         participants: value.mainParticipants,

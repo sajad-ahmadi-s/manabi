@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart' show InputDecoration, OutlineInputBorder;
+import 'package:material_ui/material_ui.dart'
+    show InputDecoration, OutlineInputBorder;
 import 'package:flutter/widgets.dart';
 
 import 'package:ui_kit/src/theme/ui_theme.dart';

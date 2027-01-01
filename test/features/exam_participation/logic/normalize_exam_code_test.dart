@@ -1,4 +1,4 @@
-import 'package:azmoon_saz/features/exam_participation/logic/normalize_exam_code.dart';
+import 'package:manabi/features/exam_participation/logic/normalize_exam_code.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

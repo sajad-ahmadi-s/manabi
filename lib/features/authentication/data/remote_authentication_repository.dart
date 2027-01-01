@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
 
-import 'package:azmoon_saz/core/network/api_client.dart';
-import 'package:azmoon_saz/core/network/api_failure.dart';
-import 'package:azmoon_saz/core/network/api_models.dart';
-import 'package:azmoon_saz/features/authentication/models/account_role.dart';
-import 'package:azmoon_saz/features/authentication/models/auth_session.dart';
-import 'package:azmoon_saz/features/authentication/data/authentication_repository.dart';
+import 'package:manabi/core/network/api_client.dart';
+import 'package:manabi/core/network/api_failure.dart';
+import 'package:manabi/core/network/api_models.dart';
+import 'package:manabi/features/authentication/models/account_role.dart';
+import 'package:manabi/features/authentication/models/auth_session.dart';
+import 'package:manabi/features/authentication/data/authentication_repository.dart';
 
 /// Uses the API as the source of truth for account and session lifecycle.
 final class RemoteAuthenticationRepository implements AuthenticationRepository {
@@ -15,8 +15,8 @@ final class RemoteAuthenticationRepository implements AuthenticationRepository {
 
   @override
   Future<AuthSession?> restoreSession() async {
-    if (await _client.credentials() == null) return null;
     try {
+      if (!await _client.restoreCredentials()) return null;
       final account = await _client.api.me();
       final accessToken = await _client.accessToken();
       if (accessToken == null) throw const SessionNotFoundFailure();
@@ -64,6 +64,7 @@ final class RemoteAuthenticationRepository implements AuthenticationRepository {
     required String email,
     required String password,
     required AccountRole role,
+    String displayName = '',
   }) async {
     final normalizedEmail = email.trim();
     try {
@@ -71,7 +72,9 @@ final class RemoteAuthenticationRepository implements AuthenticationRepository {
         ApiRegisterRequest(
           email: normalizedEmail,
           password: password,
-          displayName: _displayNameFromEmail(normalizedEmail),
+          displayName: displayName.trim().isEmpty
+              ? _displayNameFromEmail(normalizedEmail)
+              : displayName.trim(),
           role: switch (role) {
             AccountRole.organizer => ApiAccountRole.organizer,
             AccountRole.student => ApiAccountRole.student,
@@ -91,13 +94,8 @@ final class RemoteAuthenticationRepository implements AuthenticationRepository {
 
   @override
   Future<void> signOut() async {
-    final credentials = await _client.credentials();
     try {
-      if (credentials != null) {
-        await _client.api.logout(
-          ApiRefreshRequest(refreshToken: credentials.refreshToken),
-        );
-      }
+      await _client.logout();
     } on DioException catch (error) {
       throw _authenticationFailure(ApiFailure.fromDio(error));
     } finally {
@@ -119,7 +117,7 @@ final class RemoteAuthenticationRepository implements AuthenticationRepository {
       );
       await _client.clearCredentials();
     } on DioException catch (error) {
-      throw _authenticationFailure(ApiFailure.fromDio(error));
+      throw _accountFailure(error);
     } on AuthenticationFailure {
       rethrow;
     } on Object {
@@ -134,7 +132,7 @@ final class RemoteAuthenticationRepository implements AuthenticationRepository {
         ApiUpdateProfileRequest(displayName: displayName.trim()),
       );
     } on DioException catch (error) {
-      throw _authenticationFailure(ApiFailure.fromDio(error));
+      throw _accountFailure(error);
     } on Object {
       throw const AuthenticationRemoteFailure();
     }
@@ -146,7 +144,7 @@ final class RemoteAuthenticationRepository implements AuthenticationRepository {
       await _client.api.revokeAllSessions();
       await _client.clearCredentials();
     } on DioException catch (error) {
-      throw _authenticationFailure(ApiFailure.fromDio(error));
+      throw _accountFailure(error);
     } on Object {
       throw const AuthenticationRemoteFailure();
     }
@@ -198,10 +196,23 @@ final class RemoteAuthenticationRepository implements AuthenticationRepository {
     return separator > 0 ? email.substring(0, separator) : email;
   }
 
+  AuthenticationFailure _accountFailure(DioException error) {
+    if (error.requestOptions.extra[ApiClient.refreshUnavailableExtraKey] ==
+        true) {
+      return const AuthenticationRemoteFailure();
+    }
+    final failure = ApiFailure.fromDio(error);
+    if (failure.code == 'invalid_session') {
+      return const SessionNotFoundFailure();
+    }
+    return _authenticationFailure(failure);
+  }
+
   AuthenticationFailure _authenticationFailure(ApiFailure failure) =>
       switch (failure.code) {
         'email_already_used' => const AccountAlreadyExistsFailure(),
-        'invalid_session' => const InvalidCredentialsFailure(),
+        'invalid_session' ||
+        'invalid_credentials' => const InvalidCredentialsFailure(),
         'invalid_request' => const InvalidAccountDetailsFailure(),
         _ => const AuthenticationRemoteFailure(),
       };

@@ -11,7 +11,12 @@ include: package:flutter_lints/flutter.yaml
 
 analyzer:
   exclude:
-    - packages/ui_kit/example/**
+    # Retained for its pending edits. The app resolves ../ui_kit.
+    - packages/ui_kit/**
+    - build/**
+    - android/**
+    - web/**
+    - ios/**
 
 linter:
   # The lint rules applied to this project can be customized in the

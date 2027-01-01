@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:manabi/app/widgets/app_icon_button.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 /// The shared back affordance used by every pushed app page.
@@ -9,23 +10,12 @@ final class AppBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     final tooltip = MaterialLocalizations.of(context).backButtonTooltip;
-    return Semantics(
-      button: true,
-      label: tooltip,
-      child: UiPressable(
-        semanticLabel: tooltip,
-        onTap: () => Navigator.of(context).maybePop(),
-        child: SizedBox.square(
-          dimension: 40,
-          child: Center(
-            child: UiIcon(
-              kind: isRtl ? UiIconKind.arrowR : UiIconKind.arrowL,
-              size: 20,
-              stroke: 2,
-            ),
-          ),
-        ),
-      ),
+    return AppIconButton(
+      icon: isRtl ? UiIconKind.right : UiIconKind.left,
+      tooltip: tooltip,
+      iconSize: 28,
+      size: 48,
+      onPressed: () => Navigator.of(context).maybePop(),
     );
   }
 }

@@ -60,6 +60,25 @@ class ResultsStateMapper extends ClassMapperBase<ResultsState> {
     opt: true,
     def: false,
   );
+  static ExportStatus _$exportStatus(ResultsState v) => v.exportStatus;
+  static const Field<ResultsState, ExportStatus> _f$exportStatus = Field(
+    'exportStatus',
+    _$exportStatus,
+    opt: true,
+    def: ExportStatus.idle,
+  );
+  static String? _$exportFormat(ResultsState v) => v.exportFormat;
+  static const Field<ResultsState, String> _f$exportFormat = Field(
+    'exportFormat',
+    _$exportFormat,
+    opt: true,
+  );
+  static bool _$busy(ResultsState v) => v.busy;
+  static const Field<ResultsState, bool> _f$busy = Field(
+    'busy',
+    _$busy,
+    mode: FieldMode.member,
+  );
 
   @override
   final MappableFields<ResultsState> fields = const {
@@ -69,6 +88,9 @@ class ResultsStateMapper extends ClassMapperBase<ResultsState> {
     #studentResult: _f$studentResult,
     #errorCode: _f$errorCode,
     #isReleasing: _f$isReleasing,
+    #exportStatus: _f$exportStatus,
+    #exportFormat: _f$exportFormat,
+    #busy: _f$busy,
   };
 
   static ResultsState _instantiate(DecodingData data) {
@@ -79,6 +101,8 @@ class ResultsStateMapper extends ClassMapperBase<ResultsState> {
       studentResult: data.dec(_f$studentResult),
       errorCode: data.dec(_f$errorCode),
       isReleasing: data.dec(_f$isReleasing),
+      exportStatus: data.dec(_f$exportStatus),
+      exportFormat: data.dec(_f$exportFormat),
     );
   }
 
@@ -155,6 +179,8 @@ abstract class ResultsStateCopyWith<$R, $In extends ResultsState, $Out>
     StudentExamResult? studentResult,
     String? errorCode,
     bool? isReleasing,
+    ExportStatus? exportStatus,
+    String? exportFormat,
   });
   ResultsStateCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
@@ -184,6 +210,8 @@ class _ResultsStateCopyWithImpl<$R, $Out>
     Object? studentResult = $none,
     Object? errorCode = $none,
     bool? isReleasing,
+    ExportStatus? exportStatus,
+    Object? exportFormat = $none,
   }) => $apply(
     FieldCopyWithData({
       if (status != null) #status: status,
@@ -192,6 +220,8 @@ class _ResultsStateCopyWithImpl<$R, $Out>
       if (studentResult != $none) #studentResult: studentResult,
       if (errorCode != $none) #errorCode: errorCode,
       if (isReleasing != null) #isReleasing: isReleasing,
+      if (exportStatus != null) #exportStatus: exportStatus,
+      if (exportFormat != $none) #exportFormat: exportFormat,
     }),
   );
   @override
@@ -202,6 +232,8 @@ class _ResultsStateCopyWithImpl<$R, $Out>
     studentResult: data.get(#studentResult, or: $value.studentResult),
     errorCode: data.get(#errorCode, or: $value.errorCode),
     isReleasing: data.get(#isReleasing, or: $value.isReleasing),
+    exportStatus: data.get(#exportStatus, or: $value.exportStatus),
+    exportFormat: data.get(#exportFormat, or: $value.exportFormat),
   );
 
   @override
@@ -209,4 +241,3 @@ class _ResultsStateCopyWithImpl<$R, $Out>
     Then<$Out2, $R2> t,
   ) => _ResultsStateCopyWithImpl<$R2, $Out2>($value, $cast, t);
 }
-

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:azmoon_saz/core/connectivity/connectivity_monitor.dart';
+import 'package:manabi/core/connectivity/connectivity_monitor.dart';
 
 enum ConnectivityStatus { unknown, checking, connected, disconnected }
 
@@ -33,13 +33,12 @@ final class ConnectivityCubit extends Cubit<ConnectivityState> {
   }
 
   void _setStatus(bool connected) {
-    emit(
-      state.copyWith(
-        status: connected
-            ? ConnectivityStatus.connected
-            : ConnectivityStatus.disconnected,
-      ),
-    );
+    if (isClosed) return;
+    // Compare against manual checks as well as events from the monitor.
+    final next = connected
+        ? ConnectivityStatus.connected
+        : ConnectivityStatus.disconnected;
+    if (state.status != next) emit(state.copyWith(status: next));
   }
 
   @override

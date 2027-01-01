@@ -1,12 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:manabi/features/exam_creation/widgets/authoring_header.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_jalali_date_picker/flutter_jalali_date_picker.dart';
+import 'package:manabi/features/exam_creation/widgets/authoring_summary.dart';
+import 'package:manabi/features/exam_creation/logic/authoring.dart';
+import 'package:manabi/app/widgets/app_action.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import 'package:azmoon_saz/app/l10n/app_localizations.dart';
-import 'package:azmoon_saz/app/widgets/app_back_button.dart';
-import 'package:azmoon_saz/features/exam_creation/cubit/exam_creation_cubit.dart';
+import 'package:manabi/app/l10n/app_localizations.dart';
+import 'package:manabi/app/widgets/app_back_button.dart';
+import 'package:manabi/features/exam_creation/cubit/exam_creation_cubit.dart';
+import 'package:manabi/features/exam_creation/widgets/jalali_calendar_delegate.dart';
 
 final class ExamSchedulePage extends StatefulWidget {
   const ExamSchedulePage({super.key});
@@ -31,6 +35,22 @@ final class _ExamSchedulePageState extends State<ExamSchedulePage> {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
+    final state = context.watch<ExamCreationCubit>().state;
+    final date = _date!.toDateTime();
+    final opens = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      _time!.hour,
+      _time!.minute,
+    );
+    final unchanged = state.opensAt.toLocal();
+    final sameMinute =
+        DateUtils.isSameDay(unchanged, opens) &&
+        TimeOfDay.fromDateTime(unchanged) == _time;
+    final closes = sameMinute
+        ? state.closesAt
+        : minimumClosing(opens, state.durationMinutes);
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -48,9 +68,9 @@ final class _ExamSchedulePageState extends State<ExamSchedulePage> {
               24 + MediaQuery.viewPaddingOf(context).bottom,
             ),
             children: [
-              UiText.h1(text.scheduleTitle),
+              AuthoringHeader(section: text.scheduleTitle, position: 2),
               const SizedBox(height: 8),
-              UiText.body(text.scheduleFullDescription),
+              UiText.body(text.jalaliLocal),
               const SizedBox(height: 28),
               _ScheduleChoice(
                 icon: UiIconKind.calendar,
@@ -66,22 +86,34 @@ final class _ExamSchedulePageState extends State<ExamSchedulePage> {
                 onTap: _chooseTime,
               ),
               const SizedBox(height: 28),
-              UiAction.primary(
+              UiSurface(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    UiText.h3(text.schedule),
+                    UiText.body('${localExamDate(context, opens)} –'),
+                    UiText.body(localExamDate(context, closes)),
+                    UiText.small(opens.toLocal().timeZoneName),
+                    if (!opens.isAfter(DateTime.now()))
+                      Text(
+                        text.futureSchedule,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: UiSpacing.sp4),
+              AppAction(
                 label: text.confirmSchedule,
-                leadingIcon: UiIconKind.check,
-                onPressed: _date == null || _time == null
+                icon: UiIconKind.check,
+                onPressed: !opens.isAfter(DateTime.now())
                     ? null
                     : () {
-                        final date = _date!.toDateTime();
-                        context.read<ExamCreationCubit>().setSchedule(
-                          DateTime(
-                            date.year,
-                            date.month,
-                            date.day,
-                            _time!.hour,
-                            _time!.minute,
-                          ),
-                        );
+                        if (!sameMinute) {
+                          context.read<ExamCreationCubit>().setSchedule(opens);
+                        }
                         Navigator.of(context).pop();
                       },
               ),
@@ -100,14 +132,21 @@ final class _ExamSchedulePageState extends State<ExamSchedulePage> {
   String get _timeLabel => _time!.format(context);
 
   Future<void> _chooseDate() async {
-    final selected = await showJalaliDatePicker(
-      context,
-      initialDate: _date ?? Jalali.fromDateTime(DateTime.now()),
-      firstDate: Jalali.now(),
-      lastDate: Jalali(Jalali.now().year + 2, 12, 29),
-      popOnSelectDate: false,
+    final today = Jalali.now();
+    final selected = await showDatePicker(
+      context: context,
+      calendarDelegate: const JalaliCalendarDelegate(),
+      initialDate: (_date == null || _date! < today ? today : _date!)
+          .toDateTime(),
+      firstDate: today.toDateTime(),
+      lastDate: Jalali(
+        _date!.year > today.year + 2 ? _date!.year + 1 : today.year + 2,
+        12,
+        29,
+      ).toDateTime(),
     );
-    if (selected != null) setState(() => _date = selected);
+    if (selected == null || !mounted) return;
+    setState(() => _date = JalaliCalendarDelegate.toJalali(selected));
   }
 
   Future<void> _chooseTime() async {
@@ -115,7 +154,7 @@ final class _ExamSchedulePageState extends State<ExamSchedulePage> {
       context: context,
       initialTime: _time ?? TimeOfDay.now(),
     );
-    if (selected != null) setState(() => _time = selected);
+    if (selected != null && mounted) setState(() => _time = selected);
   }
 }
 
@@ -144,7 +183,7 @@ final class _ScheduleChoice extends StatelessWidget {
           leading: UiIcon(kind: icon, size: 22),
           title: UiText.h3(label),
           subtitle: UiText.body(value),
-          trailing: const UiIcon(kind: UiIconKind.left),
+          trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
         ),
       ),
     );

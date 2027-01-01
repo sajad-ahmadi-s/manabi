@@ -1,6 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:azmoon_saz/shared/local_answer_key.dart';
+import 'package:manabi/shared/local_answer_key.dart';
 
 sealed class AnswerKeyFailure implements Exception {
   const AnswerKeyFailure(this.code);

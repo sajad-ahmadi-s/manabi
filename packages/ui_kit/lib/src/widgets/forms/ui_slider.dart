@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:ui_kit/src/theme/ui_theme.dart';
 
@@ -168,9 +168,8 @@ final class _UiSliderTrackShape extends SliderTrackShape {
     }
 
     final activePaint = Paint()
-      ..shader = LinearGradient(
-        colors: activeGradientColors,
-      ).createShader(activeRect);
+      ..shader = LinearGradient(colors: activeGradientColors)
+          .createShader(activeRect);
     context.canvas.drawRRect(
       RRect.fromRectAndRadius(activeRect, radius),
       activePaint,
@@ -182,10 +181,7 @@ final class _UiSliderTrackShape extends SliderTrackShape {
 }
 
 final class _UiSliderThumbShape extends SliderComponentShape {
-  const _UiSliderThumbShape({
-    required this.borderColor,
-    required this.size,
-  });
+  const _UiSliderThumbShape({required this.borderColor, required this.size});
 
   final Color borderColor;
   final double size;

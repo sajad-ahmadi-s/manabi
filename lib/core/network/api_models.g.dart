@@ -37,7 +37,7 @@ Map<String, dynamic> _$ApiLoginRequestToJson(ApiLoginRequest instance) =>
     <String, dynamic>{'email': instance.email, 'password': instance.password};
 
 Map<String, dynamic> _$ApiRefreshRequestToJson(ApiRefreshRequest instance) =>
-    <String, dynamic>{'refresh_token': instance.refreshToken};
+    <String, dynamic>{'refresh_token': ?instance.refreshToken};
 
 Map<String, dynamic> _$ApiChangePasswordRequestToJson(
   ApiChangePasswordRequest instance,
@@ -207,6 +207,9 @@ ApiAttempt _$ApiAttemptFromJson(Map<String, dynamic> json) => ApiAttempt(
   examId: json['exam_id'] as String,
   status: json['status'] as String,
   deadlineAt: DateTime.parse(json['deadline_at'] as String),
+  serverTime: json['server_time'] == null
+      ? null
+      : DateTime.parse(json['server_time'] as String),
   answerRevision: (json['answer_revision'] as num).toInt(),
   answers: Map<String, int>.from(json['answers'] as Map),
 );

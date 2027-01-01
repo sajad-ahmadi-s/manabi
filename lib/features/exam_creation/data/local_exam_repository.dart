@@ -1,9 +1,9 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:azmoon_saz/shared/local_exam_record.dart';
-import 'package:azmoon_saz/features/exam_creation/models/exam_draft.dart';
-import 'package:azmoon_saz/features/exam_creation/models/exam_creation_type.dart';
-import 'package:azmoon_saz/features/exam_creation/data/exam_repository.dart';
+import 'package:manabi/shared/local_exam_record.dart';
+import 'package:manabi/features/exam_creation/models/exam_draft.dart';
+import 'package:manabi/features/exam_creation/models/exam_creation_type.dart';
+import 'package:manabi/features/exam_creation/data/exam_repository.dart';
 
 final class LocalExamRepository implements ExamRepository {
   LocalExamRepository(this._preferences);
@@ -103,6 +103,8 @@ final class LocalExamRepository implements ExamRepository {
     published: draft.published,
     bookletFileId: draft.bookletFileId,
     scheduleLabel: draft.scheduleLabel,
+    opensAt: draft.opensAt.toUtc(),
+    closesAt: draft.closesAt.toUtc(),
     negativeMarkNumerator: draft.negativeMarkNumerator,
     negativeMarkDenominator: draft.negativeMarkDenominator,
     practiceEnabled: draft.practiceEnabled,
@@ -116,8 +118,12 @@ final class LocalExamRepository implements ExamRepository {
     type: ExamCreationType.values.byName(value.type),
     questionCount: value.questionCount,
     durationMinutes: value.durationMinutes,
-    opensAt: DateTime.now().toUtc().add(const Duration(days: 1)),
-    closesAt: DateTime.now().toUtc().add(const Duration(days: 1, hours: 2)),
+    opensAt:
+        value.opensAt?.toUtc() ??
+        DateTime.now().toUtc().add(const Duration(days: 1)),
+    closesAt:
+        value.closesAt?.toUtc() ??
+        DateTime.now().toUtc().add(const Duration(days: 1, hours: 2)),
     isPersisted: true,
     published: value.published,
     bookletFileId: value.bookletFileId,

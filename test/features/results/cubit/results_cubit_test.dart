@@ -1,12 +1,76 @@
-import 'package:azmoon_saz/features/results/cubit/results_cubit.dart';
+import 'package:manabi/features/results/cubit/results_cubit.dart';
+
 import 'dart:typed_data';
-import 'package:azmoon_saz/features/results/data/results_repository.dart';
-import 'package:azmoon_saz/features/results/models/organizer_exam_results.dart';
-import 'package:azmoon_saz/features/results/models/result_entry.dart';
-import 'package:azmoon_saz/features/results/models/student_exam_result.dart';
+
+import 'package:manabi/features/results/data/results_repository.dart';
+import 'package:manabi/features/results/models/organizer_exam_results.dart';
+import 'package:manabi/features/results/models/result_entry.dart';
+import 'package:manabi/features/results/models/student_exam_result.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('unsupported, failed and retried exports preserve results and ignore duplicate taps', () async {
+    final repo = _ResultsRepositoryStub();
+    final c = ResultsCubit(
+      repo,
+      openFile: (bytes, {required fileName}) async => repo.exports > 1,
+    );
+    addTearDown(c.close);
+    await c.loadOrganizer(organizerId: 'o', examId: 'exam-1');
+    final preview = c.state.organizerResults;
+    Future<void> export(String format) =>
+        c.export(organizerId: 'o', format: format);
+    await export('zip');
+    expect(c.state.exportStatus, ExportStatus.unsupported);
+    expect(repo.exports, 0);
+    await Future.wait([export('pdf'), export('pdf')]);
+    expect(repo.exports, 1);
+    expect(c.state.exportStatus, ExportStatus.failed);
+    await export('pdf');
+    expect(c.state.exportStatus, ExportStatus.success);
+    expect(c.state.organizerResults, preview);
+  });
+  test(
+    'rejection keeps the preview and simultaneous releases send one request',
+    () async {
+      final repo = _ResultsRepositoryStub()..rejected = true;
+      final c = ResultsCubit(repo);
+      addTearDown(c.close);
+      await c.loadOrganizer(organizerId: 'o', examId: 'exam-1');
+      Future<void> release() => c.release(organizerId: 'o', examId: 'exam-1');
+      await Future.wait([release(), release()]);
+      expect(repo.releases, 1);
+      expect(c.state.status, ResultsStatus.error);
+      expect(c.state.organizerResults!.released, isFalse);
+      expect(c.state.isReleasing, isFalse);
+    },
+  );
+  test(
+    'mismatched student or attempt cannot expose a released result',
+    () async {
+      final repo = _ResultsRepositoryStub();
+      repo.student = StudentExamResult.released(
+        examId: 'exam-1',
+        examTitle: 'Test',
+        finalizedAt: null,
+        result: repo._results(released: true).attempts.single,
+      );
+      final c = ResultsCubit(repo);
+      addTearDown(c.close);
+      for (final (user, attempt) in [
+        ('other', 'attempt-1'),
+        ('student-1', 'other'),
+      ]) {
+        await c.loadStudent(
+          studentId: user,
+          examId: 'exam-1',
+          attemptId: attempt,
+        );
+        expect(c.state.studentResult, isNull);
+        expect(c.state.errorCode, 'results_unavailable');
+      }
+    },
+  );
   test(
     'loads an organizer preview then replaces it with the released snapshot',
     () async {
@@ -53,6 +117,10 @@ final class _ResultsRepositoryStub implements ResultsRepository {
   _ResultsRepositoryStub({this.error});
 
   final ResultsFailure? error;
+  int exports = 0;
+  int releases = 0;
+  bool rejected = false;
+  StudentExamResult? student;
 
   @override
   bool get isServerBacked => true;
@@ -72,6 +140,8 @@ final class _ResultsRepositoryStub implements ResultsRepository {
     required String examId,
   }) async {
     if (error case final ResultsFailure failure) throw failure;
+    releases++;
+    if (rejected) throw const ResultsUnavailableFailure();
     return _results(released: true);
   }
 
@@ -82,7 +152,7 @@ final class _ResultsRepositoryStub implements ResultsRepository {
     String? attemptId,
   }) async {
     if (error case final ResultsFailure failure) throw failure;
-    return const StudentExamResult.pending(examId: 'exam-1');
+    return student ?? const StudentExamResult.pending(examId: 'exam-1');
   }
 
   @override
@@ -90,7 +160,10 @@ final class _ResultsRepositoryStub implements ResultsRepository {
     required String organizerId,
     required String examId,
     String format = 'csv',
-  }) => Future.value(Uint8List(0));
+  }) async {
+    exports++;
+    return Uint8List(1);
+  }
 
   OrganizerExamResults _results({required bool released}) =>
       OrganizerExamResults(

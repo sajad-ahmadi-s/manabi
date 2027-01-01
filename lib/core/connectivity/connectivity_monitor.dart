@@ -6,9 +6,8 @@ import 'package:dio/dio.dart';
 /// Reports whether the device has a network interface and, in API mode, can
 /// reach the configured backend origin.
 final class ConnectivityMonitor {
-  ConnectivityMonitor({Connectivity? connectivity, Uri? probeUri})
-    : _connectivity = connectivity ?? Connectivity(),
-      _probeUri = probeUri;
+  ConnectivityMonitor({Connectivity? connectivity, this._probeUri})
+    : _connectivity = connectivity ?? Connectivity();
 
   final Connectivity _connectivity;
   final Uri? _probeUri;
@@ -17,7 +16,7 @@ final class ConnectivityMonitor {
       _connectivity.onConnectivityChanged.asyncMap((results) async {
         if (!_hasNetwork(results)) return false;
         return _isReachable();
-      }).distinct();
+      });
 
   Future<bool> check() async {
     final results = await _connectivity.checkConnectivity();

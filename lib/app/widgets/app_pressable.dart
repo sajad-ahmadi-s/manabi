@@ -22,6 +22,7 @@ final class AppPressable extends StatefulWidget {
 
 final class _AppPressableState extends State<AppPressable> {
   bool _pressed = false;
+  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
@@ -36,27 +37,56 @@ final class _AppPressableState extends State<AppPressable> {
       AppPressableVariant.surface => .86,
       AppPressableVariant.subtle => .92,
     };
-    return Semantics(
-      button: active,
+    final activate = CallbackAction<Intent>(
+      onInvoke: (_) {
+        widget.onTap?.call();
+        return null;
+      },
+    );
+    return FocusableActionDetector(
       enabled: active,
-      label: widget.semanticLabel,
-      child: Listener(
-        onPointerDown: active ? (_) => setState(() => _pressed = true) : null,
-        onPointerUp: active ? (_) => setState(() => _pressed = false) : null,
-        onPointerCancel: active
-            ? (_) => setState(() => _pressed = false)
-            : null,
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: AnimatedScale(
-            scale: _pressed ? scale : 1,
-            duration: const Duration(milliseconds: 160),
-            curve: Curves.easeOut,
-            child: AnimatedOpacity(
-              opacity: _pressed ? opacity : 1,
-              duration: const Duration(milliseconds: 160),
-              curve: Curves.easeOut,
-              child: widget.child,
+      onShowFocusHighlight: (value) => setState(() => _focused = value),
+      actions: {ActivateIntent: activate, ButtonActivateIntent: activate},
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: _focused
+              ? Border.all(
+                  color:
+                      DefaultTextStyle.of(context).style.color ??
+                      const Color(0xff4466bb),
+                  width: 2,
+                )
+              : null,
+        ),
+        child: Semantics(
+          button: active,
+          enabled: active,
+          label: widget.semanticLabel,
+          child: Listener(
+            onPointerDown: active
+                ? (_) => setState(() => _pressed = true)
+                : null,
+            onPointerUp: active
+                ? (_) => setState(() => _pressed = false)
+                : null,
+            onPointerCancel: active
+                ? (_) => setState(() => _pressed = false)
+                : null,
+            child: GestureDetector(
+              onTap: widget.onTap,
+              child: AnimatedScale(
+                scale: _pressed ? scale : 1,
+                duration: const Duration(milliseconds: 160),
+                curve: Curves.easeOut,
+                child: AnimatedOpacity(
+                  opacity: _pressed ? opacity : 1,
+                  duration: const Duration(milliseconds: 160),
+                  curve: Curves.easeOut,
+                  child: widget.child,
+                ),
+              ),
             ),
           ),
         ),

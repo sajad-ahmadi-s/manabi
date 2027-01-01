@@ -1,0 +1,29 @@
+name: Flutter checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: manabi
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: sajad-ahmadi-s/ui_kit
+          ref: 6d668cf7dd65d6eb4555949a7be9d6e2a067c64b
+          path: ui_kit
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+      - name: Analyze and test
+        working-directory: manabi
+        run: sh scripts/check.sh

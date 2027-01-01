@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:azmoon_saz/core/network/api_client.dart';
-import 'package:azmoon_saz/core/network/api_configuration.dart';
-import 'package:azmoon_saz/core/network/api_credentials_store.dart';
-import 'package:azmoon_saz/features/authentication/data/authentication_repository.dart';
-import 'package:azmoon_saz/features/authentication/data/remote_authentication_repository.dart';
-import 'package:azmoon_saz/features/authentication/models/account_role.dart';
+import 'package:manabi/core/network/api_client.dart';
+import 'package:manabi/core/network/api_configuration.dart';
+import 'package:manabi/core/network/api_credentials_store.dart';
+import 'package:manabi/features/authentication/data/authentication_repository.dart';
+import 'package:manabi/features/authentication/data/remote_authentication_repository.dart';
+import 'package:manabi/features/authentication/models/account_role.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -87,9 +87,8 @@ void main() {
         ),
         credentialsStore: credentials,
       );
-      final session = await RemoteAuthenticationRepository(
-        client,
-      ).restoreSession();
+      final session = await RemoteAuthenticationRepository(client)
+          .restoreSession();
 
       expect(session, isNotNull);
       expect(session!.userId, 'account-1');
@@ -140,6 +139,43 @@ void main() {
       throwsA(isA<InvalidAccountDetailsFailure>()),
     );
   });
+  test(
+    'account requests distinguish wrong password from expired session',
+    () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      var code = 'invalid_credentials';
+      final subscription = server.listen((request) async {
+        await request.drain();
+        await _writeJson(request, HttpStatus.unauthorized, {
+          'error': {'code': code},
+        });
+      });
+      addTearDown(() async {
+        await subscription.cancel();
+        await server.close(force: true);
+      });
+      final repository = RemoteAuthenticationRepository(
+        ApiClient(
+          configuration: ApiConfiguration.parse(
+            'http://127.0.0.1:${server.port}',
+          ),
+          credentialsStore: _MemoryCredentialsStore(null),
+        ),
+      );
+      await expectLater(
+        repository.changePassword(
+          currentPassword: 'wrong',
+          newPassword: 'fixturePassword12',
+        ),
+        throwsA(isA<InvalidCredentialsFailure>()),
+      );
+      code = 'invalid_session';
+      await expectLater(
+        repository.updateProfile(displayName: 'New name'),
+        throwsA(isA<SessionNotFoundFailure>()),
+      );
+    },
+  );
 }
 
 const _accountJson = {

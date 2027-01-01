@@ -3,10 +3,10 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 
-import 'package:azmoon_saz/core/network/api_failure.dart';
-import 'package:azmoon_saz/core/network/azmoon_saz_api.dart';
-import 'package:azmoon_saz/features/exam_creation/models/stored_file.dart';
-import 'package:azmoon_saz/features/exam_creation/data/local_file_storage_repository.dart';
+import 'package:manabi/core/network/api_failure.dart';
+import 'package:manabi/core/network/azmoon_saz_api.dart';
+import 'package:manabi/features/exam_creation/models/stored_file.dart';
+import 'package:manabi/features/exam_creation/data/local_file_storage_repository.dart';
 
 /// Uploads organizer booklets to the private API object store.
 final class RemoteFileStorageRepository implements FileStorageRepository {
@@ -21,21 +21,23 @@ final class RemoteFileStorageRepository implements FileStorageRepository {
     required String ownerId,
     required String examId,
   }) async {
-    final result = await FilePicker.platform.pickFiles(
+    final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const ['pdf'],
-      withData: true,
     );
-    if (result == null || result.files.isEmpty) return null;
-    final file = result.files.single;
-    final bytes = file.bytes;
-    if (!file.name.toLowerCase().endsWith('.pdf') ||
-        file.size > _maximumPdfBytes ||
-        bytes == null ||
-        !_isPdf(bytes)) {
-      throw const InvalidPdfFailure();
-    }
+    if (file == null) return null;
     try {
+      if ((await file.length() ?? 0) > _maximumPdfBytes) {
+        throw const FileTooLargeFailure();
+      }
+      if (!file.name.toLowerCase().endsWith('.pdf')) {
+        throw const InvalidPdfFailure();
+      }
+      final bytes = await file.readAsBytes();
+      if (bytes.length > _maximumPdfBytes) throw const FileTooLargeFailure();
+      if (!_isPdf(bytes)) {
+        throw const InvalidPdfFailure();
+      }
       final response = await _api.uploadBooklet(
         examId,
         MultipartFile.fromBytes(bytes, filename: file.name),
@@ -45,7 +47,7 @@ final class RemoteFileStorageRepository implements FileStorageRepository {
         ownerId: ownerId,
         name: file.name,
         mimeType: 'application/pdf',
-        sizeBytes: file.size,
+        sizeBytes: bytes.length,
       );
     } on DioException catch (error) {
       throw _fileFailure(ApiFailure.fromDio(error));
@@ -64,14 +66,20 @@ final class RemoteFileStorageRepository implements FileStorageRepository {
 
   @override
   Future<Uint8List?> readBytesForOwner({
+    String? examId,
     required String ownerId,
     required String fileId,
   }) async {
     try {
-      return Uint8List.fromList(await _api.downloadOrganizerBooklet(fileId));
+      return Uint8List.fromList(
+        await _api.downloadOrganizerBooklet(examId ?? fileId),
+      );
     } on DioException catch (error) {
       final failure = ApiFailure.fromDio(error);
-      if (failure.code == 'exam_not_found' || failure.code == 'access_denied') {
+      if (failure.statusCode == 404) return null;
+      if (failure.statusCode == 403 ||
+          failure.statusCode == 401 ||
+          failure.code == 'access_denied') {
         throw const FileAccessDeniedFailure();
       }
       throw const FileTransferFailure();

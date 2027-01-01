@@ -1,53 +1,46 @@
-import 'package:flutter/material.dart';
+import 'package:manabi/app/widgets/app_icon_button.dart';
+import 'package:flutter/services.dart' show Clipboard;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import 'package:azmoon_saz/app/l10n/app_localizations.dart';
-import 'package:azmoon_saz/app/widgets/app_back_button.dart';
-import 'package:azmoon_saz/features/exam_participation/cubit/exam_access_cubit.dart';
-import 'package:azmoon_saz/features/exam_participation/data/attempt_repository.dart';
-import 'package:azmoon_saz/features/exam_participation/models/participant_exam.dart';
-import 'package:azmoon_saz/features/exam_participation/view/exam_participation_page.dart';
-import 'package:azmoon_saz/features/descriptive_participation/view/descriptive_participation_page.dart';
+import 'package:manabi/app/l10n/app_localizations.dart';
+import 'package:manabi/app/widgets/app_back_button.dart';
+import 'package:manabi/features/exam_participation/cubit/exam_access_cubit.dart';
+import 'package:manabi/features/exam_participation/data/attempt_repository.dart';
+import 'package:manabi/features/exam_participation/models/participant_exam.dart';
+import 'package:manabi/features/exam_participation/view/exam_participation_page.dart';
+import 'package:manabi/features/descriptive_participation/view/descriptive_participation_page.dart';
 
 final class ExamCodePage extends StatelessWidget {
-  const ExamCodePage({super.key});
+  const ExamCodePage({super.key, this.onFinished});
+  final VoidCallback? onFinished;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (context) => ExamAccessCubit(context.read<AttemptRepository>()),
-    child: const _ExamCodeView(),
+    child: _ExamCodeView(onFinished),
   );
 }
 
 final class _ExamCodeView extends StatelessWidget {
-  const _ExamCodeView();
+  const _ExamCodeView(this.onFinished);
+  final VoidCallback? onFinished;
 
   @override
   Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context)!;
     return BlocListener<ExamAccessCubit, ExamAccessState>(
       listenWhen: (previous, current) =>
           previous.status != current.status || previous.exam != current.exam,
       listener: (context, state) {
-        switch (state.status) {
-          case ExamAccessStatus.success when state.exam != null:
-            _openAttempt(context, state.exam!);
-          case ExamAccessStatus.error:
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(_messageFor(text, state.errorCode))),
-            );
-          case ExamAccessStatus.initial ||
-              ExamAccessStatus.loading ||
-              ExamAccessStatus.success:
-            break;
+        if (state.status == ExamAccessStatus.success && state.exam != null) {
+          _openAttempt(context, state.exam!);
         }
       },
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
           leading: const AppBackButton(),
-          title: Text(text.enterExamCode),
         ),
         body: const _ExamCodeForm(),
       ),
@@ -61,16 +54,37 @@ final class _ExamCodeView extends StatelessWidget {
       final choice = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(text.startMainAttempt),
-          content: Text(text.practiceChoiceDescription),
+          scrollable: true,
+          title: Text(text.attemptChoice),
+          content: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              UiText.h3(exam.title),
+              const SizedBox(height: 12),
+              Text(text.practiceChoiceDescription),
+              if (exam.practiceAttemptLimit > 0)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    '${text.practiceLimitLabel} · ${exam.practiceAttemptLimit}',
+                  ),
+                ),
+              const SizedBox(height: 12),
+              Text(text.attemptResumeHint),
+            ],
+          ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(text.startMainAttempt),
+            UiAction.quiet(
+              onPressed: () => Navigator.of(context).pop(),
+              label: text.cancel,
             ),
-            FilledButton(
+            UiAction.quiet(
+              onPressed: () => Navigator.of(context).pop(false),
+              label: text.startMainAttempt,
+            ),
+            UiAction.primary(
               onPressed: () => Navigator.of(context).pop(true),
-              child: Text(text.startPracticeAttempt),
+              label: text.startPracticeAttempt,
             ),
           ],
         ),
@@ -79,12 +93,19 @@ final class _ExamCodeView extends StatelessWidget {
       if (choice == null) return;
       practice = choice;
     }
-    Navigator.of(context).pushReplacement(
+    await Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => exam.isDescriptive
-            ? DescriptiveParticipationPage(examId: exam.id, title: exam.title)
+            ? DescriptiveParticipationPage(
+                examId: exam.id,
+                examOwnerId: exam.examOwnerId,
+                bookletFileId: exam.bookletFileId,
+                title: exam.title,
+              )
             : ExamParticipationPage(
                 examId: exam.id,
+                examOwnerId: exam.examOwnerId,
+                bookletFileId: exam.bookletFileId,
                 title: exam.title,
                 questionCount: exam.questionCount,
                 durationMinutes:
@@ -93,14 +114,8 @@ final class _ExamCodeView extends StatelessWidget {
               ),
       ),
     );
+    onFinished?.call();
   }
-
-  String _messageFor(AppLocalizations text, String? errorCode) =>
-      switch (errorCode) {
-        'exam_code_required' => text.examCodeRequired,
-        'attempt_exam_unavailable' => text.examCodeUnavailable,
-        _ => text.networkUnavailable,
-      };
 }
 
 final class _ExamCodeForm extends StatefulWidget {
@@ -111,6 +126,27 @@ final class _ExamCodeForm extends StatefulWidget {
 }
 
 final class _ExamCodeFormState extends State<_ExamCodeForm> {
+  String _messageFor(AppLocalizations text, String? errorCode) =>
+      switch (errorCode) {
+        'exam_code_required' => text.examCodeRequired,
+        'attempt_exam_unavailable' => text.examCodeUnavailable,
+        _ => text.networkUnavailable,
+      };
+  Future<void> _paste() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    if (!mounted ||
+        data?.text == null ||
+        context.read<ExamAccessCubit>().state.status ==
+            ExamAccessStatus.loading) {
+      return;
+    }
+    final value = data!.text!;
+    _controller.value = TextEditingValue(
+      text: value,
+      selection: TextSelection.collapsed(offset: value.length),
+    );
+  }
+
   final _controller = TextEditingController();
 
   @override
@@ -122,6 +158,8 @@ final class _ExamCodeFormState extends State<_ExamCodeForm> {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
+    final state = context.watch<ExamAccessCubit>().state;
+    final busy = state.status == ExamAccessStatus.loading;
     return LayoutBuilder(
       builder: (context, constraints) => Center(
         child: ConstrainedBox(
@@ -146,24 +184,51 @@ final class _ExamCodeFormState extends State<_ExamCodeForm> {
                     const SizedBox(height: 8),
                     UiText.body(text.examCodeDescription),
                     const SizedBox(height: 24),
-                    UiTextEntry(
-                      controller: _controller,
-                      textInputAction: TextInputAction.done,
-                      label: text.examCode,
-                      onSubmitted: context.read<ExamAccessCubit>().resolve,
-                    ),
-                    const SizedBox(height: 20),
-                    BlocBuilder<ExamAccessCubit, ExamAccessState>(
-                      builder: (context, state) => UiAction.primary(
-                        label: text.startExam,
-                        leadingIcon: UiIconKind.play,
-                        isLoading: state.status == ExamAccessStatus.loading,
-                        onPressed: state.status == ExamAccessStatus.loading
-                            ? null
-                            : () => context.read<ExamAccessCubit>().resolve(
-                                _controller.text,
-                              ),
+                    UiText.body(text.examCode),
+                    const SizedBox(height: 8),
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Semantics(
+                        label: text.examCode,
+                        child: UiTextEntry(
+                          controller: _controller,
+                          enabled: !busy,
+                          autocorrect: false,
+                          enableSuggestions: false,
+                          textInputAction: TextInputAction.done,
+                          suffix: AppIconButton(
+                            tooltip: MaterialLocalizations.of(context)
+                                .pasteButtonLabel,
+                            onPressed: busy ? null : _paste,
+                            icon: UiIconKind.clipboard,
+                          ),
+                          onSubmitted: context.read<ExamAccessCubit>().resolve,
+                        ),
                       ),
+                    ),
+                    if (state.status == ExamAccessStatus.error)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            _messageFor(text, state.errorCode),
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 20),
+                    UiAction.primary(
+                      label: text.startExam,
+                      leadingIcon: UiIconKind.play,
+                      isLoading: state.status == ExamAccessStatus.loading,
+                      onPressed: state.status == ExamAccessStatus.loading
+                          ? null
+                          : () => context.read<ExamAccessCubit>().resolve(
+                              _controller.text,
+                            ),
                     ),
                   ],
                 ),

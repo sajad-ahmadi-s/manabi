@@ -12,5 +12,5 @@ final class DashboardSummary with DashboardSummaryMappable {
 
   final int examCount;
   final int participantCount;
-  final int storageUsedPercent;
+  final int? storageUsedPercent;
 }

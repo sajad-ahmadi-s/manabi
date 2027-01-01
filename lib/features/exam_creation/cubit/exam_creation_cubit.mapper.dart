@@ -33,6 +33,78 @@ class ExamCreationStateMapper extends ClassMapperBase<ExamCreationState> {
     'closesAt',
     _$closesAt,
   );
+  static bool _$saving(ExamCreationState v) => v.saving;
+  static const Field<ExamCreationState, bool> _f$saving = Field(
+    'saving',
+    _$saving,
+    opt: true,
+    def: false,
+  );
+  static bool _$publishing(ExamCreationState v) => v.publishing;
+  static const Field<ExamCreationState, bool> _f$publishing = Field(
+    'publishing',
+    _$publishing,
+    opt: true,
+    def: false,
+  );
+  static bool _$loadingContent(ExamCreationState v) => v.loadingContent;
+  static const Field<ExamCreationState, bool> _f$loadingContent = Field(
+    'loadingContent',
+    _$loadingContent,
+    opt: true,
+    def: false,
+  );
+  static bool _$uploading(ExamCreationState v) => v.uploading;
+  static const Field<ExamCreationState, bool> _f$uploading = Field(
+    'uploading',
+    _$uploading,
+    opt: true,
+    def: false,
+  );
+  static bool _$keyChanged(ExamCreationState v) => v.keyChanged;
+  static const Field<ExamCreationState, bool> _f$keyChanged = Field(
+    'keyChanged',
+    _$keyChanged,
+    opt: true,
+    def: false,
+  );
+  static bool _$showErrors(ExamCreationState v) => v.showErrors;
+  static const Field<ExamCreationState, bool> _f$showErrors = Field(
+    'showErrors',
+    _$showErrors,
+    opt: true,
+    def: false,
+  );
+  static String? _$bookletName(ExamCreationState v) => v.bookletName;
+  static const Field<ExamCreationState, String> _f$bookletName = Field(
+    'bookletName',
+    _$bookletName,
+    opt: true,
+  );
+  static String? _$uploadError(ExamCreationState v) => v.uploadError;
+  static const Field<ExamCreationState, String> _f$uploadError = Field(
+    'uploadError',
+    _$uploadError,
+    opt: true,
+  );
+  static String? _$saveError(ExamCreationState v) => v.saveError;
+  static const Field<ExamCreationState, String> _f$saveError = Field(
+    'saveError',
+    _$saveError,
+    opt: true,
+  );
+  static String? _$keyError(ExamCreationState v) => v.keyError;
+  static const Field<ExamCreationState, String> _f$keyError = Field(
+    'keyError',
+    _$keyError,
+    opt: true,
+  );
+  static Map<int, int>? _$answers(ExamCreationState v) => v.answers;
+  static const Field<ExamCreationState, Map<int, int>> _f$answers = Field(
+    'answers',
+    _$answers,
+    opt: true,
+  );
   static String _$title(ExamCreationState v) => v.title;
   static const Field<ExamCreationState, String> _f$title = Field(
     'title',
@@ -105,12 +177,29 @@ class ExamCreationStateMapper extends ClassMapperBase<ExamCreationState> {
     opt: true,
     def: 0,
   );
+  static bool _$busy(ExamCreationState v) => v.busy;
+  static const Field<ExamCreationState, bool> _f$busy = Field(
+    'busy',
+    _$busy,
+    mode: FieldMode.member,
+  );
 
   @override
   final MappableFields<ExamCreationState> fields = const {
     #id: _f$id,
     #opensAt: _f$opensAt,
     #closesAt: _f$closesAt,
+    #saving: _f$saving,
+    #publishing: _f$publishing,
+    #loadingContent: _f$loadingContent,
+    #uploading: _f$uploading,
+    #keyChanged: _f$keyChanged,
+    #showErrors: _f$showErrors,
+    #bookletName: _f$bookletName,
+    #uploadError: _f$uploadError,
+    #saveError: _f$saveError,
+    #keyError: _f$keyError,
+    #answers: _f$answers,
     #title: _f$title,
     #type: _f$type,
     #questionCount: _f$questionCount,
@@ -121,6 +210,7 @@ class ExamCreationStateMapper extends ClassMapperBase<ExamCreationState> {
     #negativeMarkDenominator: _f$negativeMarkDenominator,
     #practiceEnabled: _f$practiceEnabled,
     #practiceAttemptLimit: _f$practiceAttemptLimit,
+    #busy: _f$busy,
   };
 
   static ExamCreationState _instantiate(DecodingData data) {
@@ -128,6 +218,17 @@ class ExamCreationStateMapper extends ClassMapperBase<ExamCreationState> {
       id: data.dec(_f$id),
       opensAt: data.dec(_f$opensAt),
       closesAt: data.dec(_f$closesAt),
+      saving: data.dec(_f$saving),
+      publishing: data.dec(_f$publishing),
+      loadingContent: data.dec(_f$loadingContent),
+      uploading: data.dec(_f$uploading),
+      keyChanged: data.dec(_f$keyChanged),
+      showErrors: data.dec(_f$showErrors),
+      bookletName: data.dec(_f$bookletName),
+      uploadError: data.dec(_f$uploadError),
+      saveError: data.dec(_f$saveError),
+      keyError: data.dec(_f$keyError),
+      answers: data.dec(_f$answers),
       title: data.dec(_f$title),
       type: data.dec(_f$type),
       questionCount: data.dec(_f$questionCount),
@@ -212,10 +313,22 @@ abstract class ExamCreationStateCopyWith<
   $Out
 >
     implements ClassCopyWith<$R, $In, $Out> {
+  MapCopyWith<$R, int, int, ObjectCopyWith<$R, int, int>>? get answers;
   $R call({
     String? id,
     DateTime? opensAt,
     DateTime? closesAt,
+    bool? saving,
+    bool? publishing,
+    bool? loadingContent,
+    bool? uploading,
+    bool? keyChanged,
+    bool? showErrors,
+    String? bookletName,
+    String? uploadError,
+    String? saveError,
+    String? keyError,
+    Map<int, int>? answers,
     String? title,
     ExamCreationType? type,
     int? questionCount,
@@ -241,10 +354,30 @@ class _ExamCreationStateCopyWithImpl<$R, $Out>
   late final ClassMapperBase<ExamCreationState> $mapper =
       ExamCreationStateMapper.ensureInitialized();
   @override
+  MapCopyWith<$R, int, int, ObjectCopyWith<$R, int, int>>? get answers =>
+      $value.answers != null
+      ? MapCopyWith(
+          $value.answers!,
+          (v, t) => ObjectCopyWith(v, $identity, t),
+          (v) => call(answers: v),
+        )
+      : null;
+  @override
   $R call({
     String? id,
     DateTime? opensAt,
     DateTime? closesAt,
+    bool? saving,
+    bool? publishing,
+    bool? loadingContent,
+    bool? uploading,
+    bool? keyChanged,
+    bool? showErrors,
+    Object? bookletName = $none,
+    Object? uploadError = $none,
+    Object? saveError = $none,
+    Object? keyError = $none,
+    Object? answers = $none,
     String? title,
     ExamCreationType? type,
     int? questionCount,
@@ -260,6 +393,17 @@ class _ExamCreationStateCopyWithImpl<$R, $Out>
       if (id != null) #id: id,
       if (opensAt != null) #opensAt: opensAt,
       if (closesAt != null) #closesAt: closesAt,
+      if (saving != null) #saving: saving,
+      if (publishing != null) #publishing: publishing,
+      if (loadingContent != null) #loadingContent: loadingContent,
+      if (uploading != null) #uploading: uploading,
+      if (keyChanged != null) #keyChanged: keyChanged,
+      if (showErrors != null) #showErrors: showErrors,
+      if (bookletName != $none) #bookletName: bookletName,
+      if (uploadError != $none) #uploadError: uploadError,
+      if (saveError != $none) #saveError: saveError,
+      if (keyError != $none) #keyError: keyError,
+      if (answers != $none) #answers: answers,
       if (title != null) #title: title,
       if (type != null) #type: type,
       if (questionCount != null) #questionCount: questionCount,
@@ -280,6 +424,17 @@ class _ExamCreationStateCopyWithImpl<$R, $Out>
     id: data.get(#id, or: $value.id),
     opensAt: data.get(#opensAt, or: $value.opensAt),
     closesAt: data.get(#closesAt, or: $value.closesAt),
+    saving: data.get(#saving, or: $value.saving),
+    publishing: data.get(#publishing, or: $value.publishing),
+    loadingContent: data.get(#loadingContent, or: $value.loadingContent),
+    uploading: data.get(#uploading, or: $value.uploading),
+    keyChanged: data.get(#keyChanged, or: $value.keyChanged),
+    showErrors: data.get(#showErrors, or: $value.showErrors),
+    bookletName: data.get(#bookletName, or: $value.bookletName),
+    uploadError: data.get(#uploadError, or: $value.uploadError),
+    saveError: data.get(#saveError, or: $value.saveError),
+    keyError: data.get(#keyError, or: $value.keyError),
+    answers: data.get(#answers, or: $value.answers),
     title: data.get(#title, or: $value.title),
     type: data.get(#type, or: $value.type),
     questionCount: data.get(#questionCount, or: $value.questionCount),

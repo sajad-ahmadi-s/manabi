@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -98,10 +95,16 @@ abstract class AppLocalizations {
     Locale('fa'),
   ];
 
+  /// No description provided for @startupLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get startupLoading;
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Azmoon Saz'**
+  /// **'Manabi'**
   String get appTitle;
 
   /// No description provided for @welcomeTitle.
@@ -224,6 +227,48 @@ abstract class AppLocalizations {
   /// **'English'**
   String get english;
 
+  /// No description provided for @settingsReadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your preferences.'**
+  String get settingsReadError;
+
+  /// No description provided for @appearancePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam preview'**
+  String get appearancePreview;
+
+  /// No description provided for @localPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan on this device'**
+  String get localPlan;
+
+  /// No description provided for @quotaUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage and limits'**
+  String get quotaUsage;
+
+  /// No description provided for @usedOfLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Used / limit'**
+  String get usedOfLimit;
+
+  /// No description provided for @periodStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts (UTC)'**
+  String get periodStart;
+
+  /// No description provided for @periodEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends (UTC)'**
+  String get periodEnd;
+
   /// No description provided for @settingsSaved.
   ///
   /// In en, this message translates to:
@@ -251,13 +296,73 @@ abstract class AppLocalizations {
   /// No description provided for @accountTitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Azmoon Saz'**
+  /// **'Welcome to Manabi'**
   String get accountTitle;
+
+  /// No description provided for @optionalName.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name (optional)'**
+  String get optionalName;
+
+  /// No description provided for @passwordGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 12 characters with letters and numbers, without spaces.'**
+  String get passwordGuidance;
+
+  /// No description provided for @sessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session expired. Sign in again.'**
+  String get sessionExpired;
+
+  /// No description provided for @wrongCurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'The current password is incorrect.'**
+  String get wrongCurrentPassword;
+
+  /// No description provided for @invalidName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name of 1 to 120 characters.'**
+  String get invalidName;
+
+  /// No description provided for @invalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get invalidEmail;
+
+  /// No description provided for @resetInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your reset token and new password, then try again.'**
+  String get resetInvalid;
+
+  /// No description provided for @revokeWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'You will need to sign in again on this device and every other device.'**
+  String get revokeWarning;
+
+  /// No description provided for @resetInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your account email to request a reset link.'**
+  String get resetInstructions;
+
+  /// No description provided for @demoWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Written'**
+  String get demoWritten;
 
   /// No description provided for @accountDescription.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to create and manage your exams.'**
+  /// **'Create exams or join your class.'**
   String get accountDescription;
 
   /// No description provided for @signIn.
@@ -575,7 +680,7 @@ abstract class AppLocalizations {
   /// No description provided for @examQuotaExceeded.
   ///
   /// In en, this message translates to:
-  /// **'This plan\'s exam quota has been reached.'**
+  /// **'Cannot publish. Check your subscription, active exam limit and publication limit.'**
   String get examQuotaExceeded;
 
   /// No description provided for @invalidExamDraft.
@@ -587,7 +692,7 @@ abstract class AppLocalizations {
   /// No description provided for @storageQuotaExceeded.
   ///
   /// In en, this message translates to:
-  /// **'This plan\'s storage quota has been reached.'**
+  /// **'Cannot upload the booklet. Check your subscription and available storage.'**
   String get storageQuotaExceeded;
 
   /// No description provided for @accessDeniedTitle.
@@ -1202,6 +1307,72 @@ abstract class AppLocalizations {
   /// **'Start exam'**
   String get startExam;
 
+  /// No description provided for @finishPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish preview'**
+  String get finishPreview;
+
+  /// No description provided for @previewNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview only. Your answers will be discarded.'**
+  String get previewNotice;
+
+  /// No description provided for @writtenPreviewInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the question booklet and prepare a clear image for each written answer. Uploads are disabled in preview.'**
+  String get writtenPreviewInstructions;
+
+  /// No description provided for @practiceFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice complete. Your main result is unchanged.'**
+  String get practiceFinished;
+
+  /// No description provided for @bookletMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No booklet is available for this exam.'**
+  String get bookletMissing;
+
+  /// No description provided for @bookletDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have access to this booklet.'**
+  String get bookletDenied;
+
+  /// No description provided for @bookletUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The booklet could not be downloaded.'**
+  String get bookletUnavailable;
+
+  /// No description provided for @bookletInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF could not be opened.'**
+  String get bookletInvalid;
+
+  /// No description provided for @minimizeBooklet.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize booklet'**
+  String get minimizeBooklet;
+
+  /// No description provided for @expandBooklet.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand booklet'**
+  String get expandBooklet;
+
+  /// No description provided for @closeBooklet.
+  ///
+  /// In en, this message translates to:
+  /// **'Close booklet'**
+  String get closeBooklet;
+
   /// No description provided for @previewExam.
   ///
   /// In en, this message translates to:
@@ -1556,6 +1727,30 @@ abstract class AppLocalizations {
   /// **'Copy'**
   String get copy;
 
+  /// No description provided for @attemptRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The answer was rejected. Try again.'**
+  String get attemptRejected;
+
+  /// No description provided for @attemptResultRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Your attempt was submitted. Retry saving the result on this device.'**
+  String get attemptResultRetry;
+
+  /// No description provided for @attemptRestoreRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify your latest answers. Retry before continuing.'**
+  String get attemptRestoreRetry;
+
+  /// No description provided for @attemptRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'The latest attempt has been restored. Check your answers before continuing.'**
+  String get attemptRestored;
+
   /// No description provided for @attemptChanged.
   ///
   /// In en, this message translates to:
@@ -1583,13 +1778,13 @@ abstract class AppLocalizations {
   /// No description provided for @resetToken.
   ///
   /// In en, this message translates to:
-  /// **'Reset token'**
+  /// **'Reset link or token'**
   String get resetToken;
 
   /// No description provided for @passwordResetEmailSent.
   ///
   /// In en, this message translates to:
-  /// **'Check your email for the reset token.'**
+  /// **'Paste the link or token from your email.'**
   String get passwordResetEmailSent;
 
   /// No description provided for @passwordResetCompleted.
@@ -1639,6 +1834,528 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get offlineRetry;
+
+  /// No description provided for @managedSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'An administrator manages your subscription.'**
+  String get managedSubscription;
+
+  /// No description provided for @noSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscription is assigned. Contact your administrator.'**
+  String get noSubscription;
+
+  /// No description provided for @subscriptionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription details are unavailable.'**
+  String get subscriptionUnavailable;
+
+  /// No description provided for @planSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the selected plan.'**
+  String get planSaveFailed;
+
+  /// No description provided for @entitlementActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get entitlementActive;
+
+  /// No description provided for @entitlementExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get entitlementExpired;
+
+  /// No description provided for @entitlementUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started yet'**
+  String get entitlementUpcoming;
+
+  /// No description provided for @entitlementCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get entitlementCancelled;
+
+  /// No description provided for @publicationQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Publications this period'**
+  String get publicationQuota;
+
+  /// No description provided for @mainParticipantQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Main participants this period'**
+  String get mainParticipantQuota;
+
+  /// No description provided for @byteQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage (bytes)'**
+  String get byteQuota;
+
+  /// No description provided for @limitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit reached'**
+  String get limitReached;
+
+  /// No description provided for @participantQuotaReached.
+  ///
+  /// In en, this message translates to:
+  /// **'This exam cannot accept another attempt under the current limits.'**
+  String get participantQuotaReached;
+
+  /// No description provided for @scheduledActiveQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled and active exams'**
+  String get scheduledActiveQuota;
+
+  /// No description provided for @noWrittenSubmissions.
+  ///
+  /// In en, this message translates to:
+  /// **'No completed written submissions yet.'**
+  String get noWrittenSubmissions;
+
+  /// No description provided for @writtenFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify the latest submission. Reload before making changes.'**
+  String get writtenFailure;
+
+  /// No description provided for @markFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load or save marks. Please try again.'**
+  String get markFailure;
+
+  /// No description provided for @feedbackLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most 4,000 characters.'**
+  String get feedbackLimit;
+
+  /// No description provided for @pageLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'An attempt allows up to 20 images and 100 MB in total.'**
+  String get pageLimit;
+
+  /// No description provided for @markRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a score from 0 to 20 with up to two decimal places.'**
+  String get markRange;
+
+  /// No description provided for @imageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This answer image could not be opened.'**
+  String get imageUnavailable;
+
+  /// No description provided for @demoEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Try offline demo'**
+  String get demoEnter;
+
+  /// No description provided for @demoTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Organizer • Rowan'**
+  String get demoTeacher;
+
+  /// No description provided for @demoStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'Student • Mina'**
+  String get demoStudent;
+
+  /// No description provided for @demoInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Manabi offline demo • Accounts, scheduling and subscriptions are simulated. Changes stay on this device.'**
+  String get demoInfo;
+
+  /// No description provided for @demoCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple choice · QUIZ3     Written · TILES6'**
+  String get demoCodes;
+
+  /// No description provided for @demoReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset demo'**
+  String get demoReset;
+
+  /// No description provided for @demoConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace all demo work with the original examples? Your account and settings will stay unchanged.'**
+  String get demoConfirm;
+
+  /// No description provided for @demoExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit demo'**
+  String get demoExit;
+
+  /// No description provided for @demoError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not access demo storage. Try again.'**
+  String get demoError;
+
+  /// No description provided for @demoDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sample drawing'**
+  String get demoDrawing;
+
+  /// No description provided for @demoEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit draft'**
+  String get demoEdit;
+
+  /// No description provided for @demoSwitchStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to student'**
+  String get demoSwitchStudent;
+
+  /// No description provided for @demoSwitchTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to organizer'**
+  String get demoSwitchTeacher;
+
+  /// No description provided for @invalidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title of 1–200 characters.'**
+  String get invalidTitle;
+
+  /// No description provided for @invalidCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1–1,000 questions.'**
+  String get invalidCount;
+
+  /// No description provided for @positiveNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a positive whole number.'**
+  String get positiveNumber;
+
+  /// No description provided for @attachedUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF attached · filename unavailable'**
+  String get attachedUnknown;
+
+  /// No description provided for @replacePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace PDF'**
+  String get replacePdf;
+
+  /// No description provided for @keyUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the answer key. Retry before editing.'**
+  String get keyUnavailable;
+
+  /// No description provided for @keyIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Some questions have no answer yet.'**
+  String get keyIncomplete;
+
+  /// No description provided for @practiceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice is off'**
+  String get practiceOff;
+
+  /// No description provided for @jalaliLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Jalali calendar · local time on this device'**
+  String get jalaliLocal;
+
+  /// No description provided for @futureSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a future start time.'**
+  String get futureSchedule;
+
+  /// No description provided for @noOrganizerExams.
+  ///
+  /// In en, this message translates to:
+  /// **'No exams yet. Select New exam to create your first draft.'**
+  String get noOrganizerExams;
+
+  /// No description provided for @examUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your permissions, exam status and required content, then try again.'**
+  String get examUnavailable;
+
+  /// No description provided for @cancelExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel exam'**
+  String get cancelExam;
+
+  /// No description provided for @lifecycleWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This action cannot be undone here. Continue?'**
+  String get lifecycleWarning;
+
+  /// No description provided for @removeWrittenKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Switching to written clears the answer key before saving the new type. Continue?'**
+  String get removeWrittenKey;
+
+  /// No description provided for @trimKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving this question count removes answers beyond the last question. Continue?'**
+  String get trimKey;
+
+  /// No description provided for @mainExamMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Main exam'**
+  String get mainExamMode;
+
+  /// No description provided for @attemptChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an attempt'**
+  String get attemptChoice;
+
+  /// No description provided for @attemptResumeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'An existing attempt resumes with its original deadline. Cancel to return without starting.'**
+  String get attemptResumeHint;
+
+  /// No description provided for @savingChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving answer…'**
+  String get savingChoice;
+
+  /// No description provided for @savedChoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get savedChoices;
+
+  /// No description provided for @unconfirmedChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Choice not saved. Check question'**
+  String get unconfirmedChoice;
+
+  /// No description provided for @answeredCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get answeredCount;
+
+  /// No description provided for @questionPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the question in the booklet, then choose one option.'**
+  String get questionPrompt;
+
+  /// No description provided for @pageOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages are submitted in the order shown. Up to 20 images, 10 MB each and 100 MB total.'**
+  String get pageOrder;
+
+  /// No description provided for @practiceLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'No more practice attempts are available for this exam.'**
+  String get practiceLimitReached;
+
+  /// No description provided for @practiceLimitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice limit'**
+  String get practiceLimitLabel;
+
+  /// No description provided for @resumeHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue your exam'**
+  String get resumeHeading;
+
+  /// No description provided for @timeRemainingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time remaining'**
+  String get timeRemainingLabel;
+
+  /// No description provided for @examDeadlineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline'**
+  String get examDeadlineLabel;
+
+  /// No description provided for @viewAttempt.
+  ///
+  /// In en, this message translates to:
+  /// **'View attempt'**
+  String get viewAttempt;
+
+  /// No description provided for @discardMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard unsaved marks?'**
+  String get discardMarks;
+
+  /// No description provided for @discardMarkDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaving will discard unsaved scores and feedback for all participants.'**
+  String get discardMarkDetail;
+
+  /// No description provided for @discardEdits.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get discardEdits;
+
+  /// No description provided for @markDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get markDraft;
+
+  /// No description provided for @markedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked'**
+  String get markedLabel;
+
+  /// No description provided for @awaitingMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmarked'**
+  String get awaitingMark;
+
+  /// No description provided for @noResultsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No completed attempts to report yet.'**
+  String get noResultsYet;
+
+  /// No description provided for @unmarkedResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all written submissions before releasing results.'**
+  String get unmarkedResults;
+
+  /// No description provided for @readyToRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for release'**
+  String get readyToRelease;
+
+  /// No description provided for @releaseWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Each student will see their own score and rank. You cannot change marks or undo the release afterward.'**
+  String get releaseWarning;
+
+  /// No description provided for @releasingResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Releasing results…'**
+  String get releasingResults;
+
+  /// No description provided for @releaseRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Release could not be confirmed. Refresh to check the current results.'**
+  String get releaseRejected;
+
+  /// No description provided for @refreshResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh results'**
+  String get refreshResults;
+
+  /// No description provided for @privateResultUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This result is unavailable for your account.'**
+  String get privateResultUnavailable;
+
+  /// No description provided for @resultPercentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage'**
+  String get resultPercentage;
+
+  /// No description provided for @exportUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'File export is available for connected exams only.'**
+  String get exportUnavailable;
+
+  /// No description provided for @exportFormatPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file format'**
+  String get exportFormatPrompt;
+
+  /// No description provided for @exportStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Download requested'**
+  String get exportStarted;
+
+  /// No description provided for @exportInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing file…'**
+  String get exportInProgress;
+
+  /// No description provided for @exportUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This file format is unavailable.'**
+  String get exportUnsupported;
+
+  /// No description provided for @questionTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 question} other{{count} questions}}'**
+  String questionTotal(int count);
+
+  /// No description provided for @minuteTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String minuteTotal(int count);
 }
 
 class _AppLocalizationsDelegate

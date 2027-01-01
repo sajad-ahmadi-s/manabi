@@ -1,17 +1,16 @@
 import 'package:dio/dio.dart';
 
-import 'package:azmoon_saz/core/network/api_failure.dart';
-import 'package:azmoon_saz/core/network/api_models.dart';
-import 'package:azmoon_saz/core/network/azmoon_saz_api.dart';
-import 'package:azmoon_saz/features/dashboard/models/dashboard_data.dart';
-import 'package:azmoon_saz/features/dashboard/models/dashboard_exam.dart';
-import 'package:azmoon_saz/features/dashboard/models/dashboard_summary.dart';
-import 'package:azmoon_saz/features/dashboard/data/dashboard_repository.dart';
+import 'package:manabi/core/network/api_failure.dart';
+import 'package:manabi/core/network/api_models.dart';
+import 'package:manabi/core/network/azmoon_saz_api.dart';
+import 'package:manabi/features/dashboard/models/dashboard_data.dart';
+import 'package:manabi/features/dashboard/models/dashboard_exam.dart';
+import 'package:manabi/features/dashboard/models/dashboard_summary.dart';
+import 'package:manabi/features/dashboard/data/dashboard_repository.dart';
 
-/// Reads the organizer dashboard from the server with a single API request.
+/// Reads the organizer dashboard from the server.
 final class RemoteDashboardRepository implements DashboardRepository {
-  RemoteDashboardRepository({required AzmoonSazApi api, required this.ownerId})
-    : _api = api;
+  RemoteDashboardRepository({required this._api, required this.ownerId});
 
   final AzmoonSazApi _api;
   final String ownerId;
@@ -23,7 +22,8 @@ final class RemoteDashboardRepository implements DashboardRepository {
       ApiSubscriptionSummary? subscription;
       try {
         subscription = await _api.readSubscription();
-      } on DioException {
+      } on Object {
+        // The optional usage tile must not block access to exams.
         subscription = null;
       }
       final exams = await Future.wait(
@@ -37,7 +37,7 @@ final class RemoteDashboardRepository implements DashboardRepository {
             (total, exam) => total + exam.participantCount,
           ),
           storageUsedPercent: subscription == null
-              ? 0
+              ? null
               : _storageUsedPercent(subscription),
         ),
         exams: exams.toList(growable: false),
@@ -47,8 +47,8 @@ final class RemoteDashboardRepository implements DashboardRepository {
     }
   }
 
-  int _storageUsedPercent(ApiSubscriptionSummary subscription) {
-    if (subscription.storageLimitBytes <= 0) return 0;
+  int? _storageUsedPercent(ApiSubscriptionSummary subscription) {
+    if (subscription.storageLimitBytes <= 0) return null;
     final percent =
         subscription.storageBytes * 100 ~/ subscription.storageLimitBytes;
     return percent.clamp(0, 100);
@@ -58,6 +58,7 @@ final class RemoteDashboardRepository implements DashboardRepository {
     id: exam.id,
     ownerId: ownerId,
     title: exam.title,
+    isDescriptive: exam.type == ApiExamType.descriptive,
     status: switch (exam.lifecycle) {
       'draft' => DashboardExamStatus.draft,
       'scheduled' => DashboardExamStatus.scheduled,
@@ -65,6 +66,7 @@ final class RemoteDashboardRepository implements DashboardRepository {
       _ => DashboardExamStatus.closed,
     },
     participantCount: 0,
+    participantsKnown: false,
     questionCount: exam.questionCount,
     durationMinutes: (exam.durationSeconds / Duration.secondsPerMinute).ceil(),
     opensAt: exam.opensAt.toLocal(),
@@ -75,20 +77,12 @@ final class RemoteDashboardRepository implements DashboardRepository {
 
   Future<DashboardExam> _toDashboardExamWithParticipants(ApiExam exam) async {
     final base = _toDashboardExam(exam);
+    if (base.status != DashboardExamStatus.closed) return base;
     try {
       final results = await _api.getExamResults(exam.id);
-      return DashboardExam(
-        id: base.id,
-        ownerId: base.ownerId,
-        title: base.title,
-        status: base.status,
+      return base.copyWith(
+        participantsKnown: true,
         participantCount: results.attempts.length,
-        questionCount: base.questionCount,
-        durationMinutes: base.durationMinutes,
-        opensAt: base.opensAt,
-        closesAt: base.closesAt,
-        bookletFileId: base.bookletFileId,
-        publicCode: base.publicCode,
       );
     } on DioException {
       return base;

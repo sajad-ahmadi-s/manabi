@@ -18,17 +18,18 @@ For a physical device, replace `10.0.2.2` with the reachable LAN hostname or IP 
 
 ## Connected backend flows
 
-| App flow | Backend behavior |
-| --- | --- |
-| Sign up, sign in, restore, refresh, sign out | API-backed; access and refresh tokens are stored using platform secure storage. |
-| Organizer dashboard | Reads the organizer's server-side exam list. |
-| Drafts, schedules, answer keys, booklets | Create/update through the API; answer keys are mirrored locally only to keep the existing preview flow working. |
-| Publishing | Calls the server publication endpoint and applies server lifecycle and quota rules. |
+The app selects remote repositories for authentication, exams, files, attempts, results, descriptive marking, subscriptions and dashboard data. Some answer keys are cached locally. Server availability and permissions still govern connected operations. The offline classroom simulates schedules, codes and ranking and does not synchronize its data.
 
-The backend currently requires an active organizer subscription before it can publish an exam. Subscription provisioning is not exposed to the app yet, so a development organizer needs an entitlement provisioned in the backend database or future subscription API.
+See the backend quick start in `manabi_backend/README.md` in a sibling checkout. Docker Compose may map the API to a different host port through `API_HOST_PORT`.
 
-## Local-only flows for now
+## Browser sessions
 
-Student exam discovery and attempts, released results, descriptive answer uploads and marking, protected booklet downloads, and subscription management do not yet have server endpoints. Their existing local behavior remains available, but they are not synchronized when `API_BASE_URL` is configured.
+For local development, run the API on localhost port 8080 with `http://localhost:3000` in `APP_ALLOWED_ORIGINS`. Use the same hostname on both sides.
 
-For web builds, use HTTPS (or localhost during development), because secure token storage follows browser secure-context requirements.
+```bash
+flutter run -d chrome --web-hostname=localhost --web-port=3000 --dart-define=API_BASE_URL=http://localhost:8080
+```
+
+The web client enables credentials on both HTTP clients. It omits `X-Client-Type` and sends no refresh token in JSON. On reload, it calls `/v1/auth/refresh` and fetches `/v1/me` after successful rotation. A missing cookie on first load produces a 400 and opens sign-in. Logout revokes the session and expires the cookie when the API is reachable. A failed logout cannot remove an HttpOnly cookie locally.
+
+Native clients send `X-Client-Type: native` and pass `refresh_token` in JSON on refresh and logout. Production uses HTTPS and secure cookies. Keep the app and API on the same site for the default Lax cookie policy.

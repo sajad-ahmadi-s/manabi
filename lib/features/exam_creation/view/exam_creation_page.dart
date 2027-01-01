@@ -1,31 +1,48 @@
-import 'package:flutter/material.dart';
+import 'package:manabi/features/exam_creation/widgets/authoring_header.dart';
+import 'package:manabi/app/widgets/app_toast.dart';
+import 'package:manabi/app/widgets/app_action.dart';
+import 'package:manabi/features/exam_creation/logic/authoring.dart';
+import 'package:manabi/features/exam_creation/data/local_file_storage_repository.dart';
+import 'package:manabi/features/exam_creation/data/local_answer_key_repository.dart';
+import 'package:manabi/features/exam_creation/widgets/authoring_summary.dart';
+import 'package:manabi/features/exam_creation/models/exam_draft.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import 'package:azmoon_saz/app/l10n/app_localizations.dart';
-import 'package:azmoon_saz/app/widgets/app_back_button.dart';
-import 'package:azmoon_saz/features/authentication/cubit/authentication_cubit.dart';
-import 'package:azmoon_saz/features/authentication/models/account_role.dart';
-import 'package:azmoon_saz/features/authentication/view/access_denied_page.dart';
-import 'package:azmoon_saz/features/exam_creation/cubit/exam_creation_cubit.dart';
-import 'package:azmoon_saz/features/exam_creation/data/exam_repository.dart';
-import 'package:azmoon_saz/features/exam_creation/models/exam_creation_type.dart';
-import 'package:azmoon_saz/features/exam_creation/view/exam_content_page.dart';
-import 'package:azmoon_saz/features/exam_creation/view/exam_review_page.dart';
-import 'package:azmoon_saz/features/exam_creation/view/exam_schedule_page.dart';
+import 'package:manabi/app/l10n/app_localizations.dart';
+import 'package:manabi/app/widgets/app_back_button.dart';
+import 'package:manabi/features/authentication/cubit/authentication_cubit.dart';
+import 'package:manabi/features/authentication/models/account_role.dart';
+import 'package:manabi/features/authentication/view/access_denied_page.dart';
+import 'package:manabi/features/exam_creation/cubit/exam_creation_cubit.dart';
+import 'package:manabi/features/exam_creation/data/exam_repository.dart';
+import 'package:manabi/features/exam_creation/models/exam_creation_type.dart';
+import 'package:manabi/features/exam_creation/view/exam_content_page.dart';
+import 'package:manabi/features/exam_creation/view/exam_review_page.dart';
+import 'package:manabi/features/exam_creation/view/exam_schedule_page.dart';
 
 final class ExamCreationPage extends StatelessWidget {
-  const ExamCreationPage({super.key});
+  const ExamCreationPage({super.key, this.draft});
+  final ExamDraft? draft;
 
   @override
   Widget build(BuildContext context) {
-    final session = context.read<AuthenticationCubit>().state.session;
-    if (session == null || !session.role.canManageExams) {
+    final session = context.watch<AuthenticationCubit>().state.session;
+    if (session == null ||
+        !session.role.canManageExams ||
+        (draft != null &&
+            (draft!.ownerId != session.userId || draft!.published))) {
       return const AccessDeniedPage();
     }
     return BlocProvider(
-      create: (_) =>
-          ExamCreationCubit(context.read<ExamRepository>(), session.userId),
+      create: (_) => ExamCreationCubit(
+        context.read<ExamRepository>(),
+        session.userId,
+        draft: draft,
+        keys: context.read<AnswerKeyRepository>(),
+        files: context.read<FileStorageRepository>(),
+      )..loadContent(),
       child: const _ExamCreationView(),
     );
   }
@@ -37,122 +54,111 @@ final class _ExamCreationView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final theme = UiTheme.of(context);
-    return Scaffold(
-      backgroundColor: theme.colors.cream0,
-      appBar: AppBar(
-        backgroundColor: theme.colors.cream0,
-        surfaceTintColor: const Color(0x00000000),
-        automaticallyImplyLeading: false,
-        leading: const AppBackButton(),
-        title: Text(text.createExam),
-      ),
-      body: LayoutBuilder(
-        builder: (context, constraints) => Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                constraints.maxWidth >= 600 ? 32 : 20,
-                constraints.maxWidth >= 600 ? 32 : 20,
-                constraints.maxWidth >= 600 ? 32 : 20,
-                (constraints.maxWidth >= 600 ? 32 : 20) +
-                    MediaQuery.viewPaddingOf(context).bottom,
-              ),
-              children: [
-                UiText.h1(text.examBasics),
-                const SizedBox(height: 8),
-                UiText.body(text.examBasicsDescription),
-                const SizedBox(height: 28),
-                _ExamTitleField(),
-                const SizedBox(height: 16),
-                const _ExamTypeField(),
-                const SizedBox(height: 16),
-                UiText.h3(text.examConfiguration),
-                const SizedBox(height: 4),
-                UiText.body(text.examConfigurationDescription),
-                const SizedBox(height: 12),
-                const _ExamNumbersRow(),
-                const SizedBox(height: 20),
-                const _ScoringOptionsCard(),
-                const SizedBox(height: 28),
-                _ScheduleCard(
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => BlocProvider.value(
-                        value: context.read<ExamCreationCubit>(),
-                        child: const ExamSchedulePage(),
+    final state = context.watch<ExamCreationCubit>().state;
+    final cubit = context.read<ExamCreationCubit>();
+    return PopScope(
+      canPop: !state.busy,
+      child: Scaffold(
+        appBar: AppBar(
+          leading: const AppBackButton(),
+          title: Text(state.isPersisted ? text.demoEdit : text.createExam),
+        ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 820),
+              child: ListView(
+                padding: EdgeInsets.all(
+                  MediaQuery.sizeOf(context).width >= 600
+                      ? UiSpacing.sp8
+                      : UiSpacing.sp4,
+                ),
+                children: [
+                  SizedBox(
+                    height: 4,
+                    child: state.busy ? const LinearProgressIndicator() : null,
+                  ),
+                  AuthoringHeader(section: text.examBasics, position: 1),
+                  const SizedBox(height: UiSpacing.sp4),
+                  AbsorbPointer(
+                    absorbing: state.busy,
+                    child: UiSurface(
+                      padding: const EdgeInsets.all(UiSpacing.sp4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _ExamTitleField(),
+                          const SizedBox(height: UiSpacing.sp4),
+                          const _ExamTypeField(),
+                          const SizedBox(height: UiSpacing.sp4),
+                          const _ExamNumbersRow(),
+                        ],
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 28),
-                _ContentCard(
-                  onTap: () async {
-                    final cubit = context.read<ExamCreationCubit>();
-                    try {
-                      await cubit.saveDraft();
-                    } on ExamDraftFailure catch (error) {
-                      if (context.mounted) _showDraftError(context, error);
-                      return;
-                    }
-                    if (!context.mounted) return;
-                    final state = cubit.state;
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => BlocProvider.value(
-                          value: cubit,
-                          child: ExamContentPage(
-                            examId: state.id,
-                            questionCount: state.questionCount,
+                  const SizedBox(height: UiSpacing.sp4),
+                  AbsorbPointer(
+                    absorbing: state.busy,
+                    child: state.type == ExamCreationType.multipleChoice
+                        ? const _ScoringOptionsCard()
+                        : const SizedBox.shrink(),
+                  ),
+                  const SizedBox(height: UiSpacing.sp6),
+                  AuthoringStep(
+                    label: text.schedule,
+                    icon: UiIconKind.calendar,
+                    summary: examWindow(context, state.opensAt, state.closesAt),
+                    onTap: state.busy
+                        ? null
+                        : () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => BlocProvider.value(
+                                value: cubit,
+                                child: const ExamSchedulePage(),
+                              ),
+                            ),
                           ),
-                        ),
+                  ),
+                  const SizedBox(height: UiSpacing.sp3),
+                  AuthoringStep(
+                    label: text.contentSetup,
+                    icon: UiIconKind.upload,
+                    summary: contentSummary(text, state),
+                    onTap: state.busy
+                        ? null
+                        : () => _save(context, content: true),
+                  ),
+                  const SizedBox(height: UiSpacing.sp3),
+                  AuthoringStep(
+                    label: text.reviewAndPublish,
+                    icon: UiIconKind.clipboard,
+                    summary:
+                        '${state.type == ExamCreationType.multipleChoice ? text.multipleChoice : text.descriptive} · ${text.questionTotal(state.questionCount)} · ${text.minuteTotal(state.durationMinutes)}',
+                    onTap: state.busy
+                        ? null
+                        : () => _save(context, review: true),
+                  ),
+                  if (state.keyError != null)
+                    UiAction.quiet(
+                      onPressed: state.busy ? null : cubit.loadContent,
+                      label: '${text.keyUnavailable} ${text.retry}',
+                    ),
+                  if (state.saveError case final code?)
+                    Text(
+                      draftMessage(text, code),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
                       ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 28),
-                _ReviewCard(
-                  onTap: () async {
-                    final cubit = context.read<ExamCreationCubit>();
-                    try {
-                      await cubit.saveDraft();
-                    } on ExamDraftFailure catch (error) {
-                      if (context.mounted) _showDraftError(context, error);
-                      return;
-                    }
-                    if (!context.mounted) return;
-                    final state = cubit.state;
-                    await Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => BlocProvider.value(
-                          value: cubit,
-                          child: ExamReviewPage(
-                            examId: state.id,
-                            title: state.title,
-                            type: state.type,
-                            questionCount: state.questionCount,
-                            durationMinutes: state.durationMinutes,
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 28),
-                UiAction.primary(
-                  label: text.saveDraft,
-                  leadingIcon: UiIconKind.check,
-                  onPressed: () async {
-                    try {
-                      await context.read<ExamCreationCubit>().saveDraft();
-                      if (context.mounted) _showSavedMessage(context);
-                    } on ExamDraftFailure catch (error) {
-                      if (context.mounted) _showDraftError(context, error);
-                    }
-                  },
-                ),
-              ],
+                    ),
+                  const SizedBox(height: UiSpacing.sp5),
+                  AppAction(
+                    label: text.saveDraft,
+                    icon: UiIconKind.check,
+                    isLoading: state.saving,
+                    onPressed: state.busy ? null : () => _save(context),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -160,90 +166,67 @@ final class _ExamCreationView extends StatelessWidget {
     );
   }
 
-  void _showSavedMessage(BuildContext context) {
-    final text = AppLocalizations.of(context)!;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(text.draftSavedLocally)));
-  }
-
-  void _showDraftError(BuildContext context, ExamDraftFailure error) {
-    final text = AppLocalizations.of(context)!;
-    final message = error.code == 'exam_quota_exceeded'
-        ? text.examQuotaExceeded
-        : error.code == 'exam_remote_failure'
-        ? text.networkUnavailable
-        : text.invalidExamDraft;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
-  }
-}
-
-final class _ContentCard extends StatelessWidget {
-  const _ContentCard({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context)!;
-    return UiPressable(
-      onTap: onTap,
-      variant: UiPressableVariant.surface,
-      semanticLabel: text.contentSetup,
-      child: UiSurface(
-        child: Row(
-          children: [
-            const UiIcon(kind: UiIconKind.doc, size: 24),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  UiText.h3(text.contentSetup),
-                  const SizedBox(height: 4),
-                  UiText.body(text.contentSetupDescription),
-                ],
-              ),
+  Future<void> _save(
+    BuildContext context, {
+    bool content = false,
+    bool review = false,
+  }) async {
+    FocusScope.of(context).unfocus();
+    final cubit = context.read<ExamCreationCubit>();
+    try {
+      final removal = cubit.state.removesAnswers;
+      if (removal) {
+        final text = AppLocalizations.of(context)!;
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (dialog) => AlertDialog(
+            content: Text(
+              cubit.state.type == ExamCreationType.descriptive
+                  ? text.removeWrittenKey
+                  : text.trimKey,
             ),
-            const UiIcon(kind: UiIconKind.left),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-final class _ReviewCard extends StatelessWidget {
-  const _ReviewCard({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context)!;
-    return UiPressable(
-      onTap: onTap,
-      variant: UiPressableVariant.surface,
-      semanticLabel: text.reviewAndPublish,
-      child: UiSurface(
-        child: Row(
-          children: [
-            const UiIcon(kind: UiIconKind.checkCircle, size: 24),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  UiText.h3(text.reviewAndPublish),
-                  const SizedBox(height: 4),
-                  UiText.body(text.reviewAndPublishDescription),
-                ],
+            actions: [
+              UiAction.quiet(
+                onPressed: () => Navigator.pop(dialog, false),
+                label: text.cancel,
               ),
-            ),
-            const UiIcon(kind: UiIconKind.left),
-          ],
+              UiAction.primary(
+                onPressed: () => Navigator.pop(dialog, true),
+                label: text.confirm,
+              ),
+            ],
+          ),
+        );
+        if (!context.mounted || confirmed != true) return;
+      }
+      await cubit.saveDraft(confirmRemoval: removal);
+    } on ExamDraftFailure {
+      // The form displays the failure and the individual invalid fields.
+      return;
+    }
+    if (!context.mounted) return;
+    final state = cubit.state;
+    if (!content && !review) {
+      showAppToast(context, AppLocalizations.of(context)!.draftSavedLocally);
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider.value(
+          value: cubit,
+          child: content
+              ? ExamContentPage(
+                  examId: state.id,
+                  questionCount: state.questionCount,
+                )
+              : ExamReviewPage(
+                  examId: state.id,
+                  title: state.title,
+                  type: state.type,
+                  questionCount: state.questionCount,
+                  durationMinutes: state.durationMinutes,
+                  bookletFileId: state.bookletFileId,
+                ),
         ),
       ),
     );
@@ -254,7 +237,12 @@ final class _ExamTitleField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
+    final state = context.watch<ExamCreationCubit>().state;
     return UiTextEntry(
+      initialValue: state.title,
+      error: state.showErrors && !validTitle(state.title)
+          ? text.invalidTitle
+          : null,
       label: text.examTitle,
       placeholder: text.examTitleHint,
       onChanged: context.read<ExamCreationCubit>().setTitle,
@@ -271,22 +259,30 @@ final class _ExamTypeField extends StatelessWidget {
     final text = AppLocalizations.of(context)!;
     return BlocBuilder<ExamCreationCubit, ExamCreationState>(
       buildWhen: (previous, current) => previous.type != current.type,
-      builder: (context, state) => UiSelect(
-        label: text.examType,
-        value: state.type.name,
-        options: [
-          UiSelectOption(
-            value: ExamCreationType.multipleChoice.name,
-            label: text.multipleChoice,
-          ),
-          UiSelectOption(
-            value: ExamCreationType.descriptive.name,
-            label: text.descriptive,
+      builder: (context, state) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          UiText.small(text.examType),
+          const SizedBox(height: UiSpacing.sp2),
+          UiSegmentedChoice(
+            height: 56,
+            filled: true,
+            value: state.type.name,
+            options: [
+              UiSegmentedChoiceOption(
+                value: ExamCreationType.multipleChoice.name,
+                label: text.multipleChoice,
+              ),
+              UiSegmentedChoiceOption(
+                value: ExamCreationType.descriptive.name,
+                label: text.descriptive,
+              ),
+            ],
+            onChanged: (v) => context.read<ExamCreationCubit>().setType(
+              ExamCreationType.values.byName(v),
+            ),
           ),
         ],
-        onChanged: (value) => context.read<ExamCreationCubit>().setType(
-          ExamCreationType.values.byName(value),
-        ),
       ),
     );
   }
@@ -300,15 +296,22 @@ final class _ExamNumbersRow extends StatelessWidget {
     final text = AppLocalizations.of(context)!;
     return LayoutBuilder(
       builder: (context, constraints) {
+        final state = context.watch<ExamCreationCubit>().state;
         final questionField = UiTextEntry(
+          initialValue: state.questionCount.toString(),
+          error: state.showErrors && !validCount(state.questionCount)
+              ? text.invalidCount
+              : null,
           label: text.questionCount,
-          suffix: UiText.caption(text.questions),
           onChanged: context.read<ExamCreationCubit>().setQuestionCount,
           keyboardType: TextInputType.number,
         );
         final durationField = UiTextEntry(
-          label: text.duration,
-          suffix: UiText.caption(text.minutes),
+          initialValue: state.durationMinutes.toString(),
+          error: state.showErrors && !validDuration(state.durationMinutes)
+              ? text.positiveNumber
+              : null,
+          label: '${text.duration} (${text.minutes})',
           onChanged: context.read<ExamCreationCubit>().setDuration,
           keyboardType: TextInputType.number,
         );
@@ -341,15 +344,10 @@ final class _ScoringOptionsCard extends StatelessWidget {
     final text = AppLocalizations.of(context)!;
     return BlocBuilder<ExamCreationCubit, ExamCreationState>(
       builder: (context, state) {
-        final negativeValue = switch ((
+        final negativeValue = negativeMarkPresetName(
           state.negativeMarkNumerator,
           state.negativeMarkDenominator,
-        )) {
-          (1, 4) => 'quarter',
-          (1, 3) => 'third',
-          (1, 2) => 'half',
-          _ => 'none',
-        };
+        );
         return UiSurface(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -398,7 +396,9 @@ final class _ScoringOptionsCard extends StatelessWidget {
                   initialValue: state.practiceAttemptLimit == 0
                       ? ''
                       : state.practiceAttemptLimit.toString(),
-                  placeholder: '2',
+                  error: state.showErrors && state.practiceAttemptLimit <= 0
+                      ? text.positiveNumber
+                      : null,
                   keyboardType: TextInputType.number,
                   onChanged: context
                       .read<ExamCreationCubit>()
@@ -409,41 +409,6 @@ final class _ScoringOptionsCard extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-final class _ScheduleCard extends StatelessWidget {
-  const _ScheduleCard({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context)!;
-    return UiPressable(
-      onTap: onTap,
-      variant: UiPressableVariant.surface,
-      semanticLabel: text.schedule,
-      child: UiSurface(
-        child: Row(
-          children: [
-            const UiIcon(kind: UiIconKind.calendar, size: 24),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  UiText.h3(text.schedule),
-                  const SizedBox(height: 4),
-                  UiText.body(text.scheduleDescription),
-                ],
-              ),
-            ),
-            const UiIcon(kind: UiIconKind.left),
-          ],
-        ),
-      ),
     );
   }
 }

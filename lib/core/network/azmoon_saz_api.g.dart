@@ -728,9 +728,14 @@ class _AzmoonSazApi implements AzmoonSazApi {
   }
 
   @override
-  Future<ApiAttempt> submitAttempt(String attemptId) async {
+  Future<ApiAttempt> submitAttempt(
+    String attemptId,
+    int? expectedRevision,
+  ) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      'expected_revision': ?expectedRevision,
+    };
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<ApiAttempt>(

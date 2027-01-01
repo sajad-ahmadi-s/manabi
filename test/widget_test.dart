@@ -1,9 +1,9 @@
-import 'package:azmoon_saz/app/app.dart';
-import 'package:azmoon_saz/features/settings/cubit/settings_cubit.dart';
-import 'package:azmoon_saz/features/settings/data/settings_repository.dart';
-import 'package:azmoon_saz/features/settings/models/app_locale.dart';
-import 'package:azmoon_saz/features/settings/models/app_color_scheme.dart';
-import 'package:azmoon_saz/features/settings/models/app_theme_mode.dart';
+import 'package:manabi/app/app.dart';
+import 'package:manabi/features/settings/cubit/settings_cubit.dart';
+import 'package:manabi/features/settings/data/settings_repository.dart';
+import 'package:manabi/features/settings/models/app_locale.dart';
+import 'package:manabi/features/settings/models/app_color_scheme.dart';
+import 'package:manabi/features/settings/models/app_theme_mode.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,8 +1,8 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:azmoon_saz/features/settings/models/app_locale.dart';
-import 'package:azmoon_saz/features/settings/models/app_color_scheme.dart';
-import 'package:azmoon_saz/features/settings/models/app_theme_mode.dart';
+import 'package:manabi/features/settings/models/app_locale.dart';
+import 'package:manabi/features/settings/models/app_color_scheme.dart';
+import 'package:manabi/features/settings/models/app_theme_mode.dart';
 
 final class SettingsSnapshot {
   const SettingsSnapshot({
@@ -23,7 +23,11 @@ abstract interface class SettingsRepository {
 }
 
 final class SharedPreferencesSettingsRepository implements SettingsRepository {
-  SharedPreferencesSettingsRepository(this._preferences);
+  SharedPreferencesSettingsRepository(
+    this._preferences, {
+    this.defaultLocale = AppLocale.fa,
+  });
+  final AppLocale defaultLocale;
 
   static const _localeKey = 'settings.locale';
   static const _themeModeKey = 'settings.theme_mode';
@@ -56,7 +60,8 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
 
   AppLocale _locale(String? value) => switch (value) {
     'en' => AppLocale.en,
-    _ => AppLocale.fa,
+    'fa' => AppLocale.fa,
+    _ => defaultLocale,
   };
 
   AppThemeMode _themeMode(String? value) => switch (value) {

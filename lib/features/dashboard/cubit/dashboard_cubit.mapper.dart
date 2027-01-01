@@ -2,7 +2,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 // ignore_for_file: type=lint
-// ignore_for_file: invalid_use_of_protected_member
 // ignore_for_file: unused_element, unnecessary_cast, override_on_non_overriding_member
 // ignore_for_file: strict_raw_type, inference_failure_on_untyped_parameter
 
@@ -37,6 +36,12 @@ class DashboardStateMapper extends ClassMapperBase<DashboardState> {
     _$summary,
     opt: true,
   );
+  static String? _$pendingExamId(DashboardState v) => v.pendingExamId;
+  static const Field<DashboardState, String> _f$pendingExamId = Field(
+    'pendingExamId',
+    _$pendingExamId,
+    opt: true,
+  );
   static List<DashboardExam> _$exams(DashboardState v) => v.exams;
   static const Field<DashboardState, List<DashboardExam>> _f$exams = Field(
     'exams',
@@ -64,6 +69,7 @@ class DashboardStateMapper extends ClassMapperBase<DashboardState> {
   final MappableFields<DashboardState> fields = const {
     #status: _f$status,
     #summary: _f$summary,
+    #pendingExamId: _f$pendingExamId,
     #exams: _f$exams,
     #studentAttempts: _f$studentAttempts,
     #errorMessage: _f$errorMessage,
@@ -73,6 +79,7 @@ class DashboardStateMapper extends ClassMapperBase<DashboardState> {
     return DashboardState(
       status: data.dec(_f$status),
       summary: data.dec(_f$summary),
+      pendingExamId: data.dec(_f$pendingExamId),
       exams: data.dec(_f$exams),
       studentAttempts: data.dec(_f$studentAttempts),
       errorMessage: data.dec(_f$errorMessage),
@@ -157,6 +164,7 @@ abstract class DashboardStateCopyWith<$R, $In extends DashboardState, $Out>
   $R call({
     DashboardStatus? status,
     DashboardSummary? summary,
+    String? pendingExamId,
     List<DashboardExam>? exams,
     List<StudentDashboardAttempt>? studentAttempts,
     String? errorMessage,
@@ -203,6 +211,7 @@ class _DashboardStateCopyWithImpl<$R, $Out>
   $R call({
     DashboardStatus? status,
     Object? summary = $none,
+    Object? pendingExamId = $none,
     List<DashboardExam>? exams,
     List<StudentDashboardAttempt>? studentAttempts,
     Object? errorMessage = $none,
@@ -210,6 +219,7 @@ class _DashboardStateCopyWithImpl<$R, $Out>
     FieldCopyWithData({
       if (status != null) #status: status,
       if (summary != $none) #summary: summary,
+      if (pendingExamId != $none) #pendingExamId: pendingExamId,
       if (exams != null) #exams: exams,
       if (studentAttempts != null) #studentAttempts: studentAttempts,
       if (errorMessage != $none) #errorMessage: errorMessage,
@@ -219,6 +229,7 @@ class _DashboardStateCopyWithImpl<$R, $Out>
   DashboardState $make(CopyWithData data) => DashboardState(
     status: data.get(#status, or: $value.status),
     summary: data.get(#summary, or: $value.summary),
+    pendingExamId: data.get(#pendingExamId, or: $value.pendingExamId),
     exams: data.get(#exams, or: $value.exams),
     studentAttempts: data.get(#studentAttempts, or: $value.studentAttempts),
     errorMessage: data.get(#errorMessage, or: $value.errorMessage),

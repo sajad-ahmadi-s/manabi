@@ -1,15 +1,19 @@
-import 'package:flutter/material.dart';
+import 'package:manabi/features/exam_creation/widgets/authoring_header.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import 'package:azmoon_saz/app/l10n/app_localizations.dart';
-import 'package:azmoon_saz/app/widgets/app_back_button.dart';
-import 'package:azmoon_saz/features/exam_participation/view/exam_participation_page.dart';
-import 'package:azmoon_saz/features/descriptive_participation/view/descriptive_participation_page.dart';
-import 'package:azmoon_saz/features/exam_creation/cubit/exam_creation_cubit.dart';
-import 'package:azmoon_saz/features/exam_creation/data/exam_repository.dart';
-import 'package:azmoon_saz/features/results/view/exam_results_page.dart';
-import 'package:azmoon_saz/features/exam_creation/models/exam_creation_type.dart';
+import 'package:manabi/app/l10n/app_localizations.dart';
+import 'package:manabi/app/widgets/app_back_button.dart';
+import 'package:manabi/features/exam_participation/view/exam_participation_page.dart';
+import 'package:manabi/features/exam_creation/cubit/exam_creation_cubit.dart';
+import 'package:manabi/features/exam_creation/data/exam_repository.dart';
+import 'package:manabi/app/widgets/app_action.dart';
+import 'package:manabi/features/exam_creation/widgets/authoring_summary.dart';
+import 'package:manabi/features/exam_creation/view/exam_schedule_page.dart';
+import 'package:manabi/features/exam_creation/view/exam_content_page.dart';
+import 'package:manabi/features/results/view/exam_results_page.dart';
+import 'package:manabi/features/exam_creation/models/exam_creation_type.dart';
 
 final class ExamReviewPage extends StatelessWidget {
   const ExamReviewPage({
@@ -17,6 +21,7 @@ final class ExamReviewPage extends StatelessWidget {
     required this.examId,
     required this.title,
     required this.type,
+    this.bookletFileId,
     required this.questionCount,
     required this.durationMinutes,
   });
@@ -24,210 +29,213 @@ final class ExamReviewPage extends StatelessWidget {
   final String examId;
   final String title;
   final ExamCreationType type;
+  final String? bookletFileId;
   final int questionCount;
   final int durationMinutes;
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        leading: const AppBackButton(),
-        title: Text(text.reviewAndPublish),
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(
-              24,
-              24,
-              24,
-              24 + MediaQuery.viewPaddingOf(context).bottom,
-            ),
-            children: [
-              _ReviewHeader(),
-              const SizedBox(height: 24),
-              _ReadinessCard(),
-              const SizedBox(height: 24),
-              _ExamSummaryCard(
-                title: title,
-                type: type,
-                questionCount: questionCount,
-                durationMinutes: durationMinutes,
-              ),
-              const SizedBox(height: 28),
-              UiAction.primary(
-                label: text.publishExam,
-                leadingIcon: UiIconKind.rocket,
-                onPressed: () async {
-                  try {
-                    await context.read<ExamCreationCubit>().publish();
-                    if (context.mounted) {
-                      Navigator.of(context).popUntil((route) => route.isFirst);
-                    }
-                  } on ExamDraftFailure catch (error) {
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(error.code)));
-                  }
-                },
-              ),
-              const SizedBox(height: 12),
-              UiAction.secondary(
-                label: text.previewExam,
-                leadingIcon: UiIconKind.eye,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => ExamParticipationPage(
-                      examId: examId,
-                      title: title,
-                      questionCount: questionCount,
-                      durationMinutes: durationMinutes,
-                      isPreview: true,
+    final cubit = context.watch<ExamCreationCubit?>();
+    final state = cubit?.state;
+    final objective = type == ExamCreationType.multipleChoice;
+    final file = state?.bookletFileId ?? bookletFileId;
+    final busy = state?.busy ?? false;
+    final colors = UiTheme.of(context).colors;
+    return PopScope(
+      canPop: !busy,
+      child: Scaffold(
+        appBar: AppBar(
+          leading: const AppBackButton(),
+          title: Text(text.reviewAndPublish),
+        ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 780),
+              child: ListView(
+                padding: const EdgeInsets.all(UiSpacing.sp4),
+                children: [
+                  AuthoringHeader(section: text.reviewAndPublish, position: 4),
+                  const SizedBox(height: UiSpacing.sp3),
+                  UiText.h3(title),
+                  const SizedBox(height: UiSpacing.sp4),
+                  AuthoringStep(
+                    label: text.examBasics,
+                    icon: UiIconKind.clipboard,
+                    summary:
+                        '${objective ? text.multipleChoice : text.descriptive} · ${text.questionTotal(questionCount)} · ${text.minuteTotal(durationMinutes)}',
+                    onTap: busy || cubit == null
+                        ? null
+                        : () => Navigator.pop(context),
+                  ),
+                  if (state != null && cubit != null) ...[
+                    const SizedBox(height: UiSpacing.sp3),
+                    AuthoringStep(
+                      label: text.schedule,
+                      icon: UiIconKind.calendar,
+                      summary: examWindow(
+                        context,
+                        state.opensAt,
+                        state.closesAt,
+                      ),
+                      onTap: busy
+                          ? null
+                          : () => Navigator.push(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (_) => BlocProvider.value(
+                                  value: cubit,
+                                  child: const ExamSchedulePage(),
+                                ),
+                              ),
+                            ),
                     ),
+                    const SizedBox(height: UiSpacing.sp3),
+                    AuthoringStep(
+                      label: text.contentSetup,
+                      icon: UiIconKind.upload,
+                      summary: contentSummary(text, state),
+                      onTap: busy
+                          ? null
+                          : () => Navigator.push(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (_) => BlocProvider.value(
+                                  value: cubit,
+                                  child: ExamContentPage(
+                                    examId: examId,
+                                    questionCount: questionCount,
+                                  ),
+                                ),
+                              ),
+                            ),
+                    ),
+                    const SizedBox(height: UiSpacing.sp4),
+                    UiSurface(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          UiText.h3(text.scoringOptions),
+                          const SizedBox(height: UiSpacing.sp2),
+                          if (objective)
+                            UiText.body(
+                              '${text.negativeMarking} · ${state.negativeMarkNumerator == 0 ? text.noNegativeMarking : "${state.negativeMarkNumerator}/${state.negativeMarkDenominator}"}',
+                            ),
+                          UiText.body(
+                            state.practiceEnabled
+                                ? '${text.practiceAttemptLimit} · ${state.practiceAttemptLimit}'
+                                : text.practiceOff,
+                          ),
+                          if (!state.opensAt.isAfter(DateTime.now()))
+                            UiText.body(
+                              text.futureSchedule,
+                              color: colors.terracotta,
+                            ),
+                          if (objective && state.answered != questionCount)
+                            UiText.body(
+                              state.answers == null
+                                  ? text.keyUnavailable
+                                  : text.keyIncomplete,
+                              color: colors.terracotta,
+                            ),
+                          if (state.saveError case final code?)
+                            UiText.body(
+                              draftMessage(text, code),
+                              color: colors.terracotta,
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: UiSpacing.sp4),
+                    AppAction(
+                      label: text.publishExam,
+                      icon: UiIconKind.rocket,
+                      isLoading: state.publishing,
+                      onPressed: busy
+                          ? null
+                          : () async {
+                              try {
+                                await cubit.publish();
+                              } on ExamDraftFailure {
+                                return;
+                              }
+                              if (context.mounted) {
+                                Navigator.of(context)
+                                    .popUntil((route) => route.isFirst);
+                              }
+                            },
+                    ),
+                  ],
+                  const SizedBox(height: UiSpacing.sp4),
+                  if (file == null)
+                    UiText.small(text.bookletMissing, color: colors.ink2),
+                  UiText.small(text.previewNotice, color: colors.ink2),
+                  const SizedBox(height: UiSpacing.sp3),
+                  AppAction(
+                    variant: AppActionVariant.secondary,
+                    label: text.previewExam,
+                    icon: UiIconKind.eye,
+                    onPressed: busy
+                        ? null
+                        : () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => ExamParticipationPage(
+                                examId: examId,
+                                title: title,
+                                questionCount: questionCount,
+                                durationMinutes: durationMinutes,
+                                isPreview: true,
+                                bookletFileId: file,
+                                writtenPreview:
+                                    type == ExamCreationType.descriptive,
+                              ),
+                            ),
+                          ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              UiAction.quiet(
-                label: text.previewResults,
-                leadingIcon: UiIconKind.activity,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => ExamResultsPage(examId: examId),
+                  const SizedBox(height: 12),
+                  AppAction(
+                    variant: AppActionVariant.quiet,
+                    label: text.previewResults,
+                    icon: UiIconKind.activity,
+                    onPressed: busy
+                        ? null
+                        : () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => ExamResultsPage(
+                                examId: examId,
+                                written: !objective,
+                              ),
+                            ),
+                          ),
                   ),
-                ),
+                  const SizedBox(height: 12),
+                  if (objective)
+                    AppAction(
+                      variant: AppActionVariant.quiet,
+                      label: text.previewDescriptive,
+                      icon: UiIconKind.image,
+                      onPressed: busy
+                          ? null
+                          : () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => ExamParticipationPage(
+                                  examId: examId,
+                                  title: title,
+                                  bookletFileId: file,
+                                  questionCount: questionCount,
+                                  durationMinutes: durationMinutes,
+                                  isPreview: true,
+                                  writtenPreview: true,
+                                ),
+                              ),
+                            ),
+                    ),
+                ],
               ),
-              const SizedBox(height: 12),
-              UiAction.quiet(
-                label: text.previewDescriptive,
-                leadingIcon: UiIconKind.image,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const DescriptiveParticipationPage(),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-final class _ReviewHeader extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context)!;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        UiText.h1(text.reviewTitle),
-        const SizedBox(height: 8),
-        UiText.body(text.reviewDescription),
-      ],
-    );
-  }
-}
-
-final class _ReadinessCard extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context)!;
-    return UiSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          UiText.h3(text.readyToPublish),
-          const SizedBox(height: 16),
-          _ReadinessRow(label: text.examDetailsReady),
-          _ReadinessRow(label: text.scheduleReady),
-          _ReadinessRow(label: text.bookletReady),
-          _ReadinessRow(label: text.answerKeyReady),
-        ],
-      ),
-    );
-  }
-}
-
-final class _ReadinessRow extends StatelessWidget {
-  const _ReadinessRow({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        children: [
-          const UiIcon(kind: UiIconKind.checkCircle, size: 20),
-          const SizedBox(width: 10),
-          UiText.body(label),
-        ],
-      ),
-    );
-  }
-}
-
-final class _ExamSummaryCard extends StatelessWidget {
-  const _ExamSummaryCard({
-    required this.title,
-    required this.type,
-    required this.questionCount,
-    required this.durationMinutes,
-  });
-
-  final String title;
-  final ExamCreationType type;
-  final int questionCount;
-  final int durationMinutes;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context)!;
-    final typeLabel = switch (type) {
-      ExamCreationType.multipleChoice => text.multipleChoice,
-      ExamCreationType.descriptive => text.descriptive,
-    };
-    return UiSurface(
-      child: Column(
-        children: [
-          _SummaryLine(label: text.examTitle, value: title),
-          _SummaryLine(label: text.examType, value: typeLabel),
-          _SummaryLine(
-            label: text.questionCount,
-            value: '$questionCount ${text.questions}',
-          ),
-          _SummaryLine(
-            label: text.duration,
-            value: '$durationMinutes ${text.minutes}',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-final class _SummaryLine extends StatelessWidget {
-  const _SummaryLine({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      child: Row(
-        children: [
-          Expanded(child: UiText.body(label)),
-          UiText.h3(value),
-        ],
       ),
     );
   }

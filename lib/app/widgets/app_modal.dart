@@ -1,6 +1,6 @@
 import 'dart:ui' show ImageFilter;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 final _modalBlur = ImageFilter.blur(sigmaX: 8, sigmaY: 8);
 const _modalScrim = Color.fromRGBO(8, 10, 16, 0.34);
@@ -14,11 +14,13 @@ Future<T?> showAppBottomSheet<T>({
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.transparent,
-    transitionDuration: const Duration(milliseconds: 260),
+    transitionDuration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 260),
     pageBuilder: (routeContext, animation, secondaryAnimation) => Align(
       alignment: Alignment.bottomCenter,
       child: SafeArea(
-        top: false,
+        bottom: false,
         child: SizedBox(
           width: MediaQuery.sizeOf(routeContext).width,
           child: builder(routeContext),

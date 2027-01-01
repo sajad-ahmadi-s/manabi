@@ -1,17 +1,13 @@
 import 'package:dio/dio.dart';
 
-import 'package:azmoon_saz/core/network/api_failure.dart';
-import 'package:azmoon_saz/core/network/api_models.dart';
-import 'package:azmoon_saz/core/network/azmoon_saz_api.dart';
-import 'package:azmoon_saz/features/exam_creation/data/local_answer_key_repository.dart';
+import 'package:manabi/core/network/api_failure.dart';
+import 'package:manabi/core/network/api_models.dart';
+import 'package:manabi/core/network/azmoon_saz_api.dart';
+import 'package:manabi/features/exam_creation/data/local_answer_key_repository.dart';
 
 /// Writes answer keys to the API and mirrors confirmed writes for local preview.
 final class RemoteAnswerKeyRepository implements AnswerKeyRepository {
-  RemoteAnswerKeyRepository({
-    required AzmoonSazApi api,
-    required AnswerKeyRepository cache,
-  }) : _api = api,
-       _cache = cache;
+  RemoteAnswerKeyRepository({required this._api, required this._cache});
 
   final AzmoonSazApi _api;
   final AnswerKeyRepository _cache;

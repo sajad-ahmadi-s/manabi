@@ -14,6 +14,8 @@ final class LocalExamRecord with LocalExamRecordMappable {
     this.published = false,
     this.bookletFileId,
     this.scheduleLabel,
+    this.opensAt,
+    this.closesAt,
     this.negativeMarkNumerator = 0,
     this.negativeMarkDenominator = 1,
     this.practiceEnabled = false,
@@ -29,6 +31,8 @@ final class LocalExamRecord with LocalExamRecordMappable {
   final bool published;
   final String? bookletFileId;
   final String? scheduleLabel;
+  final DateTime? opensAt;
+  final DateTime? closesAt;
   final int negativeMarkNumerator;
   final int negativeMarkDenominator;
   final bool practiceEnabled;

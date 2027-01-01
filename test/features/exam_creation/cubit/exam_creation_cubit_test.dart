@@ -1,6 +1,6 @@
-import 'package:azmoon_saz/features/exam_creation/cubit/exam_creation_cubit.dart';
-import 'package:azmoon_saz/features/exam_creation/data/exam_repository.dart';
-import 'package:azmoon_saz/features/exam_creation/models/exam_draft.dart';
+import 'package:manabi/features/exam_creation/cubit/exam_creation_cubit.dart';
+import 'package:manabi/features/exam_creation/data/exam_repository.dart';
+import 'package:manabi/features/exam_creation/models/exam_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -45,8 +45,14 @@ final class _ExamRepositoryStub implements ExamRepository {
   }
 
   @override
-  Future<void> cancel({required String ownerId, required String examId}) async {}
+  Future<void> cancel({
+    required String ownerId,
+    required String examId,
+  }) async {}
 
   @override
-  Future<void> archive({required String ownerId, required String examId}) async {}
+  Future<void> archive({
+    required String ownerId,
+    required String examId,
+  }) async {}
 }

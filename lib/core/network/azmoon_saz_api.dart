@@ -1,7 +1,7 @@
 import 'package:retrofit/retrofit.dart';
 import 'package:dio/dio.dart';
 
-import 'package:azmoon_saz/core/network/api_models.dart';
+import 'package:manabi/core/network/api_models.dart';
 
 part 'azmoon_saz_api.g.dart';
 
@@ -114,7 +114,10 @@ abstract class AzmoonSazApi {
   );
 
   @POST('/v1/attempts/{attemptId}/submit')
-  Future<ApiAttempt> submitAttempt(@Path('attemptId') String attemptId);
+  Future<ApiAttempt> submitAttempt(
+    @Path('attemptId') String attemptId,
+    @Query('expected_revision') int? expectedRevision,
+  );
 
   @GET('/v1/exams/{examId}/results')
   Future<ApiExamResults> getExamResults(@Path('examId') String examId);

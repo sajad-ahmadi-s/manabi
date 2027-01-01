@@ -64,6 +64,18 @@ class LocalExamRecordMapper extends ClassMapperBase<LocalExamRecord> {
     _$scheduleLabel,
     opt: true,
   );
+  static DateTime? _$opensAt(LocalExamRecord v) => v.opensAt;
+  static const Field<LocalExamRecord, DateTime> _f$opensAt = Field(
+    'opensAt',
+    _$opensAt,
+    opt: true,
+  );
+  static DateTime? _$closesAt(LocalExamRecord v) => v.closesAt;
+  static const Field<LocalExamRecord, DateTime> _f$closesAt = Field(
+    'closesAt',
+    _$closesAt,
+    opt: true,
+  );
   static int _$negativeMarkNumerator(LocalExamRecord v) =>
       v.negativeMarkNumerator;
   static const Field<LocalExamRecord, int> _f$negativeMarkNumerator = Field(
@@ -107,6 +119,8 @@ class LocalExamRecordMapper extends ClassMapperBase<LocalExamRecord> {
     #published: _f$published,
     #bookletFileId: _f$bookletFileId,
     #scheduleLabel: _f$scheduleLabel,
+    #opensAt: _f$opensAt,
+    #closesAt: _f$closesAt,
     #negativeMarkNumerator: _f$negativeMarkNumerator,
     #negativeMarkDenominator: _f$negativeMarkDenominator,
     #practiceEnabled: _f$practiceEnabled,
@@ -124,6 +138,8 @@ class LocalExamRecordMapper extends ClassMapperBase<LocalExamRecord> {
       published: data.dec(_f$published),
       bookletFileId: data.dec(_f$bookletFileId),
       scheduleLabel: data.dec(_f$scheduleLabel),
+      opensAt: data.dec(_f$opensAt),
+      closesAt: data.dec(_f$closesAt),
       negativeMarkNumerator: data.dec(_f$negativeMarkNumerator),
       negativeMarkDenominator: data.dec(_f$negativeMarkDenominator),
       practiceEnabled: data.dec(_f$practiceEnabled),
@@ -203,6 +219,8 @@ abstract class LocalExamRecordCopyWith<$R, $In extends LocalExamRecord, $Out>
     bool? published,
     String? bookletFileId,
     String? scheduleLabel,
+    DateTime? opensAt,
+    DateTime? closesAt,
     int? negativeMarkNumerator,
     int? negativeMarkDenominator,
     bool? practiceEnabled,
@@ -232,6 +250,8 @@ class _LocalExamRecordCopyWithImpl<$R, $Out>
     bool? published,
     Object? bookletFileId = $none,
     Object? scheduleLabel = $none,
+    Object? opensAt = $none,
+    Object? closesAt = $none,
     int? negativeMarkNumerator,
     int? negativeMarkDenominator,
     bool? practiceEnabled,
@@ -247,6 +267,8 @@ class _LocalExamRecordCopyWithImpl<$R, $Out>
       if (published != null) #published: published,
       if (bookletFileId != $none) #bookletFileId: bookletFileId,
       if (scheduleLabel != $none) #scheduleLabel: scheduleLabel,
+      if (opensAt != $none) #opensAt: opensAt,
+      if (closesAt != $none) #closesAt: closesAt,
       if (negativeMarkNumerator != null)
         #negativeMarkNumerator: negativeMarkNumerator,
       if (negativeMarkDenominator != null)
@@ -267,6 +289,8 @@ class _LocalExamRecordCopyWithImpl<$R, $Out>
     published: data.get(#published, or: $value.published),
     bookletFileId: data.get(#bookletFileId, or: $value.bookletFileId),
     scheduleLabel: data.get(#scheduleLabel, or: $value.scheduleLabel),
+    opensAt: data.get(#opensAt, or: $value.opensAt),
+    closesAt: data.get(#closesAt, or: $value.closesAt),
     negativeMarkNumerator: data.get(
       #negativeMarkNumerator,
       or: $value.negativeMarkNumerator,

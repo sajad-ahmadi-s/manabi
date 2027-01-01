@@ -1,6 +1,6 @@
 import 'package:dart_mappable/dart_mappable.dart';
 
-import 'package:azmoon_saz/features/results/models/result_entry.dart';
+import 'package:manabi/features/results/models/result_entry.dart';
 
 part 'organizer_exam_results.mapper.dart';
 

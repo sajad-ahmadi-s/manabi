@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9,7 +10,10 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Azmoon Saz';
+  String get startupLoading => 'Loading…';
+
+  @override
+  String get appTitle => 'Manabi';
 
   @override
   String get welcomeTitle => 'Build better exams';
@@ -73,6 +77,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get english => 'English';
 
   @override
+  String get settingsReadError => 'Could not load your preferences.';
+
+  @override
+  String get appearancePreview => 'Exam preview';
+
+  @override
+  String get localPlan => 'Plan on this device';
+
+  @override
+  String get quotaUsage => 'Usage and limits';
+
+  @override
+  String get usedOfLimit => 'Used / limit';
+
+  @override
+  String get periodStart => 'Starts (UTC)';
+
+  @override
+  String get periodEnd => 'Ends (UTC)';
+
+  @override
   String get settingsSaved => 'Your preferences are saved.';
 
   @override
@@ -86,10 +111,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get account => 'Account';
 
   @override
-  String get accountTitle => 'Welcome to Azmoon Saz';
+  String get accountTitle => 'Welcome to Manabi';
 
   @override
-  String get accountDescription => 'Sign in to create and manage your exams.';
+  String get optionalName => 'Display name (optional)';
+
+  @override
+  String get passwordGuidance =>
+      'Use at least 12 characters with letters and numbers, without spaces.';
+
+  @override
+  String get sessionExpired => 'Your session expired. Sign in again.';
+
+  @override
+  String get wrongCurrentPassword => 'The current password is incorrect.';
+
+  @override
+  String get invalidName => 'Enter a name of 1 to 120 characters.';
+
+  @override
+  String get invalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get resetInvalid =>
+      'Check your reset token and new password, then try again.';
+
+  @override
+  String get revokeWarning =>
+      'You will need to sign in again on this device and every other device.';
+
+  @override
+  String get resetInstructions =>
+      'Enter your account email to request a reset link.';
+
+  @override
+  String get demoWritten => 'Written';
+
+  @override
+  String get accountDescription => 'Create exams or join your class.';
 
   @override
   String get signIn => 'Sign in';
@@ -257,7 +316,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savePlan => 'Save plan';
 
   @override
-  String get examQuotaExceeded => 'This plan\'s exam quota has been reached.';
+  String get examQuotaExceeded =>
+      'Cannot publish. Check your subscription, active exam limit and publication limit.';
 
   @override
   String get invalidExamDraft =>
@@ -265,7 +325,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storageQuotaExceeded =>
-      'This plan\'s storage quota has been reached.';
+      'Cannot upload the booklet. Check your subscription and available storage.';
 
   @override
   String get accessDeniedTitle => 'Access is not available';
@@ -617,6 +677,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startExam => 'Start exam';
 
   @override
+  String get finishPreview => 'Finish preview';
+
+  @override
+  String get previewNotice => 'Preview only. Your answers will be discarded.';
+
+  @override
+  String get writtenPreviewInstructions =>
+      'Read the question booklet and prepare a clear image for each written answer. Uploads are disabled in preview.';
+
+  @override
+  String get practiceFinished =>
+      'Practice complete. Your main result is unchanged.';
+
+  @override
+  String get bookletMissing => 'No booklet is available for this exam.';
+
+  @override
+  String get bookletDenied => 'You do not have access to this booklet.';
+
+  @override
+  String get bookletUnavailable => 'The booklet could not be downloaded.';
+
+  @override
+  String get bookletInvalid => 'This PDF could not be opened.';
+
+  @override
+  String get minimizeBooklet => 'Minimize booklet';
+
+  @override
+  String get expandBooklet => 'Expand booklet';
+
+  @override
+  String get closeBooklet => 'Close booklet';
+
+  @override
   String get previewExam => 'Preview exam';
 
   @override
@@ -804,6 +899,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copy => 'Copy';
 
   @override
+  String get attemptRejected => 'The answer was rejected. Try again.';
+
+  @override
+  String get attemptResultRetry =>
+      'Your attempt was submitted. Retry saving the result on this device.';
+
+  @override
+  String get attemptRestoreRetry =>
+      'Could not verify your latest answers. Retry before continuing.';
+
+  @override
+  String get attemptRestored =>
+      'The latest attempt has been restored. Check your answers before continuing.';
+
+  @override
   String get attemptChanged =>
       'Your answers changed in another session. The latest attempt has been restored.';
 
@@ -817,10 +927,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resetPassword => 'Reset password';
 
   @override
-  String get resetToken => 'Reset token';
+  String get resetToken => 'Reset link or token';
 
   @override
-  String get passwordResetEmailSent => 'Check your email for the reset token.';
+  String get passwordResetEmailSent =>
+      'Paste the link or token from your email.';
 
   @override
   String get passwordResetCompleted => 'Password reset completed.';
@@ -845,4 +956,304 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineRetry => 'Retry';
+
+  @override
+  String get managedSubscription =>
+      'An administrator manages your subscription.';
+
+  @override
+  String get noSubscription =>
+      'No subscription is assigned. Contact your administrator.';
+
+  @override
+  String get subscriptionUnavailable => 'Subscription details are unavailable.';
+
+  @override
+  String get planSaveFailed => 'Could not save the selected plan.';
+
+  @override
+  String get entitlementActive => 'Active';
+
+  @override
+  String get entitlementExpired => 'Expired';
+
+  @override
+  String get entitlementUpcoming => 'Not started yet';
+
+  @override
+  String get entitlementCancelled => 'Cancelled';
+
+  @override
+  String get publicationQuota => 'Publications this period';
+
+  @override
+  String get mainParticipantQuota => 'Main participants this period';
+
+  @override
+  String get byteQuota => 'Storage (bytes)';
+
+  @override
+  String get limitReached => 'Limit reached';
+
+  @override
+  String get participantQuotaReached =>
+      'This exam cannot accept another attempt under the current limits.';
+
+  @override
+  String get scheduledActiveQuota => 'Scheduled and active exams';
+
+  @override
+  String get noWrittenSubmissions => 'No completed written submissions yet.';
+
+  @override
+  String get writtenFailure =>
+      'Could not verify the latest submission. Reload before making changes.';
+
+  @override
+  String get markFailure => 'Could not load or save marks. Please try again.';
+
+  @override
+  String get feedbackLimit => 'Use at most 4,000 characters.';
+
+  @override
+  String get pageLimit =>
+      'An attempt allows up to 20 images and 100 MB in total.';
+
+  @override
+  String get markRange =>
+      'Enter a score from 0 to 20 with up to two decimal places.';
+
+  @override
+  String get imageUnavailable => 'This answer image could not be opened.';
+
+  @override
+  String get demoEnter => 'Try offline demo';
+
+  @override
+  String get demoTeacher => 'Organizer • Rowan';
+
+  @override
+  String get demoStudent => 'Student • Mina';
+
+  @override
+  String get demoInfo =>
+      'Manabi offline demo • Accounts, scheduling and subscriptions are simulated. Changes stay on this device.';
+
+  @override
+  String get demoCodes => 'Multiple choice · QUIZ3     Written · TILES6';
+
+  @override
+  String get demoReset => 'Reset demo';
+
+  @override
+  String get demoConfirm =>
+      'Replace all demo work with the original examples? Your account and settings will stay unchanged.';
+
+  @override
+  String get demoExit => 'Exit demo';
+
+  @override
+  String get demoError => 'Could not access demo storage. Try again.';
+
+  @override
+  String get demoDrawing => 'Add sample drawing';
+
+  @override
+  String get demoEdit => 'Edit draft';
+
+  @override
+  String get demoSwitchStudent => 'Switch to student';
+
+  @override
+  String get demoSwitchTeacher => 'Switch to organizer';
+
+  @override
+  String get invalidTitle => 'Enter a title of 1–200 characters.';
+
+  @override
+  String get invalidCount => 'Enter 1–1,000 questions.';
+
+  @override
+  String get positiveNumber => 'Enter a positive whole number.';
+
+  @override
+  String get attachedUnknown => 'PDF attached · filename unavailable';
+
+  @override
+  String get replacePdf => 'Replace PDF';
+
+  @override
+  String get keyUnavailable =>
+      'Could not load the answer key. Retry before editing.';
+
+  @override
+  String get keyIncomplete => 'Some questions have no answer yet.';
+
+  @override
+  String get practiceOff => 'Practice is off';
+
+  @override
+  String get jalaliLocal => 'Jalali calendar · local time on this device';
+
+  @override
+  String get futureSchedule => 'Choose a future start time.';
+
+  @override
+  String get noOrganizerExams =>
+      'No exams yet. Select New exam to create your first draft.';
+
+  @override
+  String get examUnavailable =>
+      'Check your permissions, exam status and required content, then try again.';
+
+  @override
+  String get cancelExam => 'Cancel exam';
+
+  @override
+  String get lifecycleWarning => 'This action cannot be undone here. Continue?';
+
+  @override
+  String get removeWrittenKey =>
+      'Switching to written clears the answer key before saving the new type. Continue?';
+
+  @override
+  String get trimKey =>
+      'Saving this question count removes answers beyond the last question. Continue?';
+
+  @override
+  String get mainExamMode => 'Main exam';
+
+  @override
+  String get attemptChoice => 'Choose an attempt';
+
+  @override
+  String get attemptResumeHint =>
+      'An existing attempt resumes with its original deadline. Cancel to return without starting.';
+
+  @override
+  String get savingChoice => 'Saving answer…';
+
+  @override
+  String get savedChoices => 'Saved';
+
+  @override
+  String get unconfirmedChoice => 'Choice not saved. Check question';
+
+  @override
+  String get answeredCount => 'Answered';
+
+  @override
+  String get questionPrompt =>
+      'Read the question in the booklet, then choose one option.';
+
+  @override
+  String get pageOrder =>
+      'Pages are submitted in the order shown. Up to 20 images, 10 MB each and 100 MB total.';
+
+  @override
+  String get practiceLimitReached =>
+      'No more practice attempts are available for this exam.';
+
+  @override
+  String get practiceLimitLabel => 'Practice limit';
+
+  @override
+  String get resumeHeading => 'Continue your exam';
+
+  @override
+  String get timeRemainingLabel => 'Time remaining';
+
+  @override
+  String get examDeadlineLabel => 'Deadline';
+
+  @override
+  String get viewAttempt => 'View attempt';
+
+  @override
+  String get discardMarks => 'Discard unsaved marks?';
+
+  @override
+  String get discardMarkDetail =>
+      'Leaving will discard unsaved scores and feedback for all participants.';
+
+  @override
+  String get discardEdits => 'Discard changes';
+
+  @override
+  String get markDraft => 'Unsaved changes';
+
+  @override
+  String get markedLabel => 'Marked';
+
+  @override
+  String get awaitingMark => 'Unmarked';
+
+  @override
+  String get noResultsYet => 'No completed attempts to report yet.';
+
+  @override
+  String get unmarkedResults =>
+      'Mark all written submissions before releasing results.';
+
+  @override
+  String get readyToRelease => 'Ready for release';
+
+  @override
+  String get releaseWarning =>
+      'Each student will see their own score and rank. You cannot change marks or undo the release afterward.';
+
+  @override
+  String get releasingResults => 'Releasing results…';
+
+  @override
+  String get releaseRejected =>
+      'Release could not be confirmed. Refresh to check the current results.';
+
+  @override
+  String get refreshResults => 'Refresh results';
+
+  @override
+  String get privateResultUnavailable =>
+      'This result is unavailable for your account.';
+
+  @override
+  String get resultPercentage => 'Percentage';
+
+  @override
+  String get exportUnavailable =>
+      'File export is available for connected exams only.';
+
+  @override
+  String get exportFormatPrompt => 'Choose a file format';
+
+  @override
+  String get exportStarted => 'Download requested';
+
+  @override
+  String get exportInProgress => 'Preparing file…';
+
+  @override
+  String get exportUnsupported => 'This file format is unavailable.';
+
+  @override
+  String questionTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions',
+      one: '1 question',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String minuteTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
 }

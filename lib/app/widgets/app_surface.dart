@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 enum AppSurfaceVariant { card, row }
 
@@ -17,6 +18,8 @@ final class AppSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final spacing =
+        (UiTheme.maybeOf(context) ?? const UiThemeData.paper()).spacing;
     final isCard = variant == AppSurfaceVariant.card;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -38,8 +41,11 @@ final class AppSurface extends StatelessWidget {
         padding:
             padding ??
             (isCard
-                ? const EdgeInsets.all(20)
-                : const EdgeInsets.symmetric(horizontal: 16, vertical: 12)),
+                ? EdgeInsets.all(spacing.sp5)
+                : EdgeInsets.symmetric(
+                    horizontal: spacing.sp4,
+                    vertical: spacing.sp3,
+                  )),
         child: child,
       ),
     );

@@ -1,27 +1,31 @@
+import 'package:ui_kit/ui_kit.dart';
+import 'package:manabi/app/theme/tokens/app_color_tokens.dart';
+
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:azmoon_saz/features/settings/cubit/settings_cubit.dart';
-import 'package:azmoon_saz/core/connectivity/connectivity_cubit.dart';
-import 'package:azmoon_saz/features/authentication/cubit/authentication_cubit.dart';
-import 'package:azmoon_saz/features/exam_creation/data/exam_repository.dart';
-import 'package:azmoon_saz/features/exam_creation/data/local_answer_key_repository.dart';
-import 'package:azmoon_saz/features/exam_creation/data/local_file_storage_repository.dart';
-import 'package:azmoon_saz/features/exam_participation/data/attempt_repository.dart';
-import 'package:azmoon_saz/features/results/data/results_repository.dart';
-import 'package:azmoon_saz/features/descriptive_participation/data/local_descriptive_repository.dart';
-import 'package:azmoon_saz/features/descriptive_marking/data/descriptive_mark_repository.dart';
-import 'package:azmoon_saz/features/subscription/data/local_subscription_repository.dart';
-import 'package:azmoon_saz/app/app_dependencies.dart';
-import 'package:azmoon_saz/features/settings/models/app_color_scheme.dart';
-import 'package:azmoon_saz/features/settings/models/app_theme_mode.dart';
-import 'package:azmoon_saz/app/app.dart';
-import 'package:azmoon_saz/app/l10n/app_localizations.dart';
-import 'package:azmoon_saz/app/theme/app_theme.dart';
-import 'package:azmoon_saz/app/theme/no_overscroll_scroll_behavior.dart';
-import 'package:azmoon_saz/app/widgets/azmoon_saz_logo.dart';
+import 'package:manabi/features/settings/cubit/settings_cubit.dart';
+import 'package:manabi/core/connectivity/connectivity_cubit.dart';
+import 'package:manabi/features/authentication/cubit/authentication_cubit.dart';
+import 'package:manabi/features/exam_creation/data/exam_repository.dart';
+import 'package:manabi/features/exam_creation/data/local_answer_key_repository.dart';
+import 'package:manabi/features/exam_creation/data/local_file_storage_repository.dart';
+import 'package:manabi/features/exam_participation/data/attempt_repository.dart';
+import 'package:manabi/features/results/data/local_results_repository.dart';
+import 'package:manabi/features/results/data/results_repository.dart';
+import 'package:manabi/features/descriptive_participation/data/local_descriptive_repository.dart';
+import 'package:manabi/features/descriptive_marking/data/descriptive_mark_repository.dart';
+import 'package:manabi/features/subscription/data/local_subscription_repository.dart';
+import 'package:manabi/app/app_dependencies.dart';
+import 'package:manabi/features/settings/models/app_color_scheme.dart';
+import 'package:manabi/features/settings/models/app_theme_mode.dart';
+import 'package:manabi/app/app.dart';
+import 'package:manabi/app/l10n/app_localizations.dart';
+import 'package:manabi/app/theme/app_theme.dart';
+import 'package:manabi/app/theme/no_overscroll_scroll_behavior.dart';
+import 'package:manabi/app/widgets/startup_page.dart';
 
 final class AppBootstrap extends StatefulWidget {
   const AppBootstrap({
@@ -57,16 +61,20 @@ final class _AppBootstrapState extends State<AppBootstrap> {
   @override
   void initState() {
     super.initState();
+    _previousConnectivityStatus = widget.connectivityCubit.state.status;
     _connectivitySubscription = widget.connectivityCubit.stream.listen(
       _handleConnectivity,
     );
   }
 
   void _handleConnectivity(ConnectivityState state) {
+    if (state.status == ConnectivityStatus.checking) return;
     final previous = _previousConnectivityStatus;
     _previousConnectivityStatus = state.status;
     if (previous == ConnectivityStatus.disconnected &&
-        state.status == ConnectivityStatus.connected) {
+        state.status == ConnectivityStatus.connected &&
+        widget.authenticationCubit.state.status !=
+            AuthenticationStatus.loading) {
       widget.authenticationCubit.restoreSession();
     }
   }
@@ -91,10 +99,8 @@ final class _AppBootstrapState extends State<AppBootstrap> {
 
   Future<void> _prepare() async {
     try {
-      await Future.wait([
-        widget.settingsReady,
-        widget.authenticationReady,
-      ]).timeout(const Duration(seconds: 8));
+      await Future.wait([widget.settingsReady, widget.authenticationReady])
+          .timeout(const Duration(seconds: 8));
     } on Object catch (error) {
       debugPrint('App bootstrap continued before settings finished: $error');
     }
@@ -115,6 +121,7 @@ final class _AppBootstrapState extends State<AppBootstrap> {
                         !_appStarted &&
                         connectivity.status != ConnectivityStatus.connected) {
                       return _SplashMaterialApp(
+                        locale: Locale(settings.locale.name),
                         colorScheme: settings.colorScheme,
                         themeMode: settings.themeMode,
                         offline: connectivity.isDisconnected,
@@ -132,40 +139,15 @@ final class _AppBootstrapState extends State<AppBootstrap> {
                         if (snapshot.connectionState != ConnectionState.done ||
                             (!_appStarted && isRestoring)) {
                           return _SplashMaterialApp(
+                            locale: Locale(settings.locale.name),
                             colorScheme: settings.colorScheme,
                             themeMode: settings.themeMode,
                             onRetry: _retry,
                           );
                         }
                         if (!_appStarted) _queueAppStart();
-                        return MultiRepositoryProvider(
-                          providers: [
-                            RepositoryProvider<ExamRepository>.value(
-                              value: widget.dependencies.examRepository,
-                            ),
-                            RepositoryProvider<AnswerKeyRepository>.value(
-                              value: widget.dependencies.answerKeyRepository,
-                            ),
-                            RepositoryProvider<FileStorageRepository>.value(
-                              value: widget.dependencies.fileStorageRepository,
-                            ),
-                            RepositoryProvider<AttemptRepository>.value(
-                              value: widget.dependencies.attemptRepository,
-                            ),
-                            RepositoryProvider<ResultsRepository>.value(
-                              value: widget.dependencies.resultsRepository,
-                            ),
-                            RepositoryProvider<DescriptiveRepository>.value(
-                              value: widget.dependencies.descriptiveRepository,
-                            ),
-                            RepositoryProvider<DescriptiveMarkRepository>.value(
-                              value:
-                                  widget.dependencies.descriptiveMarkRepository,
-                            ),
-                            RepositoryProvider<SubscriptionRepository>.value(
-                              value: widget.dependencies.subscriptionRepository,
-                            ),
-                          ],
+                        return AppRepositories(
+                          dependencies: widget.dependencies,
                           child: BlocProvider.value(
                             value: widget.settingsCubit,
                             child: BlocProvider.value(
@@ -196,7 +178,9 @@ final class _AppBootstrapState extends State<AppBootstrap> {
 }
 
 final class _SplashMaterialApp extends StatelessWidget {
+  final Locale locale;
   const _SplashMaterialApp({
+    required this.locale,
     required this.colorScheme,
     required this.themeMode,
     required this.onRetry,
@@ -215,7 +199,7 @@ final class _SplashMaterialApp extends StatelessWidget {
       scrollBehavior: const NoOverscrollScrollBehavior(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      locale: const Locale('fa'),
+      locale: locale,
       theme: AppTheme.light(colorScheme),
       darkTheme: AppTheme.dark(colorScheme),
       themeMode: switch (themeMode) {
@@ -223,70 +207,56 @@ final class _SplashMaterialApp extends StatelessWidget {
         AppThemeMode.light => ThemeMode.light,
         AppThemeMode.dark => ThemeMode.dark,
       },
-      home: _SplashPage(offline: offline, onRetry: onRetry),
+      builder: (context, child) => UiTheme(
+        data: AppColorTokens.theme(colorScheme, Theme.of(context).brightness),
+        child: child!,
+      ),
+      home: StartupPage(onRetry: offline ? onRetry : null),
     );
   }
 }
 
-final class _SplashPage extends StatelessWidget {
-  const _SplashPage({required this.offline, required this.onRetry});
-
-  final bool offline;
-  final Future<void> Function() onRetry;
-
+final class AppRepositories extends StatelessWidget {
+  const AppRepositories({
+    super.key,
+    required this.dependencies,
+    required this.child,
+  });
+  final AppDependencies dependencies;
+  final Widget child;
   @override
   Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context)!;
-    return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const AzmoonSazLogo(size: 224),
-              const SizedBox(height: 24),
-              Text(
-                text.appTitle,
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                text.splashTagline,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-              const SizedBox(height: 32),
-              if (offline) ...[
-                Text(
-                  text.offlineSplashTitle,
-                  style: Theme.of(context).textTheme.titleMedium,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  text.offlineSplashDescription,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 20),
-                FilledButton.icon(
-                  onPressed: onRetry,
-                  icon: const Icon(Icons.refresh),
-                  label: Text(text.offlineRetry),
-                ),
-              ] else
-                const SizedBox(
-                  width: 28,
-                  height: 28,
-                  child: CircularProgressIndicator(strokeWidth: 3),
-                ),
-            ],
-          ),
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<ExamRepository>.value(
+          value: dependencies.examRepository,
         ),
-      ),
+        RepositoryProvider<AnswerKeyRepository>.value(
+          value: dependencies.answerKeyRepository,
+        ),
+        RepositoryProvider<FileStorageRepository>.value(
+          value: dependencies.fileStorageRepository,
+        ),
+        RepositoryProvider<ObjectiveResultRepository>.value(
+          value: dependencies.objectiveResults,
+        ),
+        RepositoryProvider<AttemptRepository>.value(
+          value: dependencies.attemptRepository,
+        ),
+        RepositoryProvider<ResultsRepository>.value(
+          value: dependencies.resultsRepository,
+        ),
+        RepositoryProvider<DescriptiveRepository>.value(
+          value: dependencies.descriptiveRepository,
+        ),
+        RepositoryProvider<DescriptiveMarkRepository>.value(
+          value: dependencies.descriptiveMarkRepository,
+        ),
+        RepositoryProvider<SubscriptionRepository>.value(
+          value: dependencies.subscriptionRepository,
+        ),
+      ],
+      child: child,
     );
   }
 }

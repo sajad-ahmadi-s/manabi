@@ -1,0 +1,32 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 535 >>
+stream
+0.12 0.18 0.29 rg BT /F 27 Tf 52 732 Td (Number trails) Tj /F 16 Tf 0 -42 Td (Choose one answer per question.) Tj 0 -34 Td () Tj 0 -34 Td (1. Which number comes next in 3, 6, 9, ...?) Tj 0 -34 Td (A. 10          B. 12          C. 15          D. 18) Tj 0 -34 Td () Tj 0 -34 Td (2. Which fraction is equal to one half?) Tj 0 -34 Td (A. 2/3        B. 1/4         C. 3/6         D. 4/6) Tj 0 -34 Td () Tj 0 -34 Td (3. How many sides does a triangle have?) Tj 0 -34 Td (A. 3            B. 4             C. 5             D. 6) Tj 0 -34 Td ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000240 00000 n 
+0000000310 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+896
+%%EOF

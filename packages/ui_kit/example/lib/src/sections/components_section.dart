@@ -1,5 +1,5 @@
 import 'package:ui_kit/ui_kit.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../reference_primitives/reference_demo_tile.dart';
 import '../reference_primitives/reference_grid.dart';
@@ -63,9 +63,7 @@ final class _ComponentsSectionState extends State<ComponentsSection> {
     return ReferenceSection(
       number: '04',
       title: isRtl ? 'مؤلفه‌ها' : 'Components',
-      lead: isRtl
-          ? 'کتابخانه کامل مؤلفه‌ها؛ هر بخش با تم فعال هماهنگ می‌شود.'
-          : 'The full library. Every element re-tints with the active theme — try a dark one.',
+      lead: isRtl ? 'کتابخانه کامل مؤلفه‌ها؛ هر بخش با تم فعال هماهنگ می‌شود.' : 'The full library. Every element re-tints with the active theme — try a dark one.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[

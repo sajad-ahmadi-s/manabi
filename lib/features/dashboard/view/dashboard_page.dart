@@ -1,28 +1,35 @@
+import 'package:manabi/app/widgets/app_toast.dart';
+import 'package:manabi/app/widgets/app_icon_button.dart';
+import 'package:manabi/features/demo/cubit/demo_cubit.dart';
+import 'package:manabi/features/demo/widgets/demo_panel.dart';
+
 import 'dart:async';
 
+import 'package:manabi/features/exam_creation/widgets/authoring_summary.dart';
+
 import 'package:flutter/services.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import 'package:azmoon_saz/app/l10n/app_localizations.dart';
-import 'package:azmoon_saz/app/widgets/app_action.dart';
-import 'package:azmoon_saz/app/widgets/app_icon.dart';
-import 'package:azmoon_saz/app/widgets/app_surface.dart';
-import 'package:azmoon_saz/features/settings/view/settings_page.dart';
-import 'package:azmoon_saz/features/authentication/view/authentication_page.dart';
-import 'package:azmoon_saz/features/descriptive_marking/view/descriptive_marking_page.dart';
-import 'package:azmoon_saz/features/descriptive_participation/view/descriptive_participation_page.dart';
-import 'package:azmoon_saz/features/subscription/view/subscription_page.dart';
-import 'package:azmoon_saz/features/exam_creation/view/exam_creation_page.dart';
-import 'package:azmoon_saz/features/exam_creation/data/exam_repository.dart';
-import 'package:azmoon_saz/features/exam_participation/view/exam_participation_page.dart';
-import 'package:azmoon_saz/features/exam_participation/view/exam_code_page.dart';
-import 'package:azmoon_saz/features/results/view/exam_results_page.dart';
-import 'package:azmoon_saz/features/dashboard/cubit/dashboard_cubit.dart';
-import 'package:azmoon_saz/features/dashboard/models/dashboard_exam.dart';
-import 'package:azmoon_saz/features/dashboard/models/dashboard_summary.dart';
-import 'package:azmoon_saz/features/dashboard/models/student_dashboard_attempt.dart';
+import 'package:manabi/app/l10n/app_localizations.dart';
+import 'package:manabi/app/widgets/app_action.dart';
+import 'package:manabi/features/settings/view/settings_button.dart';
+import 'package:manabi/app/widgets/app_surface.dart';
+import 'package:manabi/features/settings/view/settings_page.dart';
+import 'package:manabi/features/authentication/view/authentication_page.dart';
+import 'package:manabi/features/descriptive_marking/view/descriptive_marking_page.dart';
+import 'package:manabi/features/descriptive_participation/view/descriptive_participation_page.dart';
+import 'package:manabi/features/subscription/view/subscription_page.dart';
+import 'package:manabi/features/exam_creation/view/exam_creation_page.dart';
+import 'package:manabi/features/exam_creation/data/exam_repository.dart';
+import 'package:manabi/features/exam_participation/view/exam_participation_page.dart';
+import 'package:manabi/features/exam_participation/view/exam_code_page.dart';
+import 'package:manabi/features/results/view/exam_results_page.dart';
+import 'package:manabi/features/dashboard/cubit/dashboard_cubit.dart';
+import 'package:manabi/features/dashboard/models/dashboard_exam.dart';
+import 'package:manabi/features/dashboard/models/dashboard_summary.dart';
+import 'package:manabi/features/dashboard/models/student_dashboard_attempt.dart';
 
 final class DashboardPage extends StatelessWidget {
   const DashboardPage({
@@ -49,41 +56,31 @@ final class DashboardPage extends StatelessWidget {
         surfaceTintColor: const Color(0x00000000),
         title: Text(text.dashboard),
         actions: [
-          if (canManageExams)
-            IconButton(
+          if (canManageExams &&
+              context.read<DemoCubit?>()?.state.active != true)
+            AppIconButton(
               tooltip: text.subscription,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const SubscriptionPage(),
                 ),
               ),
-              icon: const AppIcon(kind: AppIconKind.wallet),
+              icon: UiIconKind.wallet,
             ),
-          if (canManageExams)
-            IconButton(
-              tooltip: text.descriptiveMarking,
+          if (context.read<DemoCubit?>()?.state.active != true)
+            AppIconButton(
+              tooltip: text.account,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => const DescriptiveMarkingPage(),
+                  builder: (_) => const AuthenticationPage(),
                 ),
               ),
-              icon: const AppIcon(kind: AppIconKind.pencil),
+              icon: UiIconKind.user,
             ),
-          IconButton(
-            tooltip: text.account,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const AuthenticationPage(),
-              ),
-            ),
-            icon: const AppIcon(kind: AppIconKind.user),
-          ),
-          IconButton(
-            tooltip: text.settings,
+          SettingsButton(
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
             ),
-            icon: const AppIcon(kind: AppIconKind.cog),
           ),
           const SizedBox(width: 8),
         ],
@@ -141,63 +138,81 @@ final class _StudentDashboardContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     final name = displayName?.trim();
+    final dashboard = context.read<DashboardCubit>();
+    final active = state.studentAttempts.where(
+      (a) => a.status == StudentAttemptStatus.inProgress,
+    );
+    final history = state.studentAttempts.where(
+      (a) => a.status != StudentAttemptStatus.inProgress,
+    );
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= 760;
         return RefreshIndicator(
           onRefresh: context.read<DashboardCubit>().load,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(
-              wide ? 32 : 24,
-              wide ? 32 : 24,
-              wide ? 32 : 24,
-              (wide ? 32 : 24) + MediaQuery.viewPaddingOf(context).bottom,
-            ),
-            children: [
-              AppSurface(
-                padding: const EdgeInsets.all(28),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const CircleAvatar(
-                      radius: 30,
-                      child: AppIcon(kind: AppIconKind.clipboard, size: 30),
-                    ),
-                    const SizedBox(height: 20),
-                    if (name != null && name.isNotEmpty)
-                      UiText.h2(text.studentDashboardGreetingNamed(name)),
-                    UiText.h2(text.studentDashboardGreeting),
-                    const SizedBox(height: 8),
-                    UiText.body(text.studentDashboardDescription),
-                    const SizedBox(height: 24),
-                    AppAction(
-                      label: text.enterExamCode,
-                      icon: Icons.login_rounded,
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const ExamCodePage(),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 900),
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(
+                  wide ? 32 : 24,
+                  wide ? 32 : 24,
+                  wide ? 32 : 24,
+                  (wide ? 32 : 24) + MediaQuery.viewPaddingOf(context).bottom,
+                ),
+                children: [
+                  UiSurface(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        UiText.h2(
+                          name != null && name.isNotEmpty
+                              ? text.studentDashboardGreetingNamed(name)
+                              : text.studentDashboardGreeting,
                         ),
-                      ),
+                        const SizedBox(height: 8),
+                        UiText.body(text.studentDashboardDescription),
+                        const SizedBox(height: 16),
+                        AppAction(
+                          wrapLabel: true,
+                          label: text.enterExamCode,
+                          icon: UiIconKind.play,
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => ExamCodePage(
+                                onFinished: () {
+                                  if (!dashboard.isClosed) dashboard.load();
+                                },
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-              if (state.studentAttempts.isNotEmpty) ...[
-                const SizedBox(height: 28),
-                UiText.h3(text.studentAttempts),
-                const SizedBox(height: 12),
-                ...state.studentAttempts.map(
-                  (attempt) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: _StudentAttemptCard(attempt: attempt),
                   ),
-                ),
-              ] else ...[
-                const SizedBox(height: 24),
-                UiText.small(text.studentNoAttempts),
-              ],
-            ],
+                  if (state.studentAttempts.isNotEmpty) ...[
+                    for (final group in [
+                      (text.resumeHeading, active),
+                      (text.studentAttempts, history),
+                    ])
+                      if (group.$2.isNotEmpty) ...[
+                        const SizedBox(height: 24),
+                        UiText.h3(group.$1),
+                        for (final attempt in group.$2)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: _StudentAttemptCard(attempt: attempt),
+                          ),
+                      ],
+                  ] else ...[
+                    const SizedBox(height: 24),
+                    UiText.small(text.studentNoAttempts),
+                  ],
+                ],
+              ),
+            ),
           ),
         );
       },
@@ -224,7 +239,7 @@ final class _StudentAttemptCard extends StatelessWidget {
       StudentAttemptStatus.submitted => UiPillTone.success,
       StudentAttemptStatus.timedOut => UiPillTone.neutral,
     };
-    return AppSurface(
+    return UiSurface(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -243,21 +258,28 @@ final class _StudentAttemptCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           UiText.small(
-            '${attempt.questionCount} ${text.questions}',
+            '${attempt.type == StudentExamType.descriptive ? text.descriptive : text.multipleChoice} · ${text.questionTotal(attempt.questionCount)}',
             color: theme.colors.ink2,
           ),
           const SizedBox(height: 16),
-          if (attempt.status == StudentAttemptStatus.inProgress)
+          if (attempt.status == StudentAttemptStatus.inProgress) ...[
+            UiText.small(
+              '${text.examDeadlineLabel} · ${localExamDate(context, attempt.deadlineAt)} · ${attempt.deadlineAt.timeZoneName}',
+            ),
+            const SizedBox(height: 12),
             AppAction(
+              wrapLabel: true,
               label: text.studentResumeExam,
-              icon: Icons.play_arrow_rounded,
+              icon: UiIconKind.play,
               onPressed: () => _openExam(context),
-            )
-          else if (attempt.resultReleased)
+            ),
+          ] else if (attempt.resultReleased) ...[
+            UiText.small(text.resultsReleased),
             AppAction(
+              wrapLabel: true,
               label: text.results,
               variant: AppActionVariant.secondary,
-              icon: Icons.assessment_outlined,
+              icon: UiIconKind.activity,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => ExamResultsPage(
@@ -267,23 +289,26 @@ final class _StudentAttemptCard extends StatelessWidget {
                   ),
                 ),
               ),
-            )
-          else
+            ),
+          ] else
             UiText.small(text.resultPending, color: theme.colors.ink2),
         ],
       ),
     );
   }
 
-  void _openExam(BuildContext context) {
-    Navigator.of(context).push(
+  Future<void> _openExam(BuildContext context) async {
+    final dashboard = context.read<DashboardCubit>();
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => attempt.type == StudentExamType.descriptive
             ? DescriptiveParticipationPage(
+                attemptId: attempt.id,
                 examId: attempt.examId,
                 title: attempt.title,
               )
             : ExamParticipationPage(
+                attemptId: attempt.id,
                 examId: attempt.examId,
                 title: attempt.title,
                 questionCount: attempt.questionCount,
@@ -293,6 +318,7 @@ final class _StudentAttemptCard extends StatelessWidget {
               ),
       ),
     );
+    if (!dashboard.isClosed) await dashboard.load();
   }
 }
 
@@ -331,92 +357,179 @@ final class _DashboardContent extends StatelessWidget {
                     (wide ? 32 : 20) + MediaQuery.viewPaddingOf(context).bottom,
                   ),
                   children: [
-                    _DashboardWelcome(),
-                    const SizedBox(height: 24),
-                    _SummaryGrid(summary: summary),
-                    const SizedBox(height: 32),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            text.recentExams,
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                        ),
-                        if (canManageExams)
-                          AppAction(
-                            label: text.createExam,
-                            icon: Icons.add_rounded,
-                            onPressed: () async {
-                              await Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => const ExamCreationPage(),
-                                ),
-                              );
-                              if (context.mounted) {
-                                await context.read<DashboardCubit>().load();
-                              }
-                            },
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    if (wide)
-                      GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate:
-                            const SliverGridDelegateWithMaxCrossAxisExtent(
-                              maxCrossAxisExtent: 420,
-                              mainAxisExtent: 300,
-                              crossAxisSpacing: 16,
-                              mainAxisSpacing: 16,
+                    if (context.read<DemoCubit?>()?.state.active == true) ...[
+                      const DemoPanel(),
+                      const SizedBox(height: UiSpacing.sp4),
+                    ] else if (!canManageExams) ...[
+                      _DashboardWelcome(),
+                      const SizedBox(height: UiSpacing.sp6),
+                    ],
+                    if (canManageExams) ...[
+                      _OrganizerHeading(
+                        onCreate: () async {
+                          await Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const ExamCreationPage(),
                             ),
-                        itemCount: state.exams.length,
-                        itemBuilder: (context, index) => _ExamCard(
-                          exam: state.exams[index],
-                          canTakeExam:
-                              !canManageExams &&
-                              state.exams[index].status !=
-                                  DashboardExamStatus.closed,
-                          bookletFileId: state.exams[index].bookletFileId,
-                          canPreviewExam: canManageExams,
-                          canViewResults:
-                              canManageExams ||
-                              state.exams[index].status ==
-                                  DashboardExamStatus.closed,
-                          examRepository: examRepository,
-                          onLifecycleChanged: examRepository == null
-                              ? null
-                              : context.read<DashboardCubit>().load,
-                        ),
-                      )
-                    else
-                      ...state.exams.map(
-                        (exam) => Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: _ExamCard(
-                            exam: exam,
-                            canTakeExam:
-                                !canManageExams &&
-                                exam.status != DashboardExamStatus.closed,
-                            bookletFileId: exam.bookletFileId,
-                            canPreviewExam: canManageExams,
-                            canViewResults:
-                                canManageExams ||
-                                exam.status == DashboardExamStatus.closed,
-                            examRepository: examRepository,
-                            onLifecycleChanged: examRepository == null
-                                ? null
-                                : context.read<DashboardCubit>().load,
+                          );
+                          if (context.mounted) {
+                            await context.read<DashboardCubit>().load();
+                          }
+                        },
+                      ),
+                      const SizedBox(height: UiSpacing.sp4),
+                    ],
+                    if (canManageExams) ...[
+                      _SummaryGrid(
+                        summary: summary,
+                        unknownParticipants:
+                            canManageExams &&
+                            state.exams.any((exam) => !exam.participantsKnown),
+                      ),
+                      const SizedBox(height: UiSpacing.sp6),
+                    ],
+                    if (!canManageExams &&
+                        state.exams.any(
+                          (e) =>
+                              e.studentStatus ==
+                              StudentAttemptStatus.inProgress,
+                        )) ...[
+                      UiText.h3(text.resumeHeading),
+                      for (final exam in state.exams)
+                        if (exam.studentStatus ==
+                            StudentAttemptStatus.inProgress)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: _ExamCard(
+                              exam: exam,
+                              canTakeExam: true,
+                              bookletFileId: exam.bookletFileId,
+                            ),
                           ),
+                      const SizedBox(height: 16),
+                    ],
+                    if (canManageExams ||
+                        state.exams.any(
+                          (e) =>
+                              e.studentStatus !=
+                              StudentAttemptStatus.inProgress,
+                        ))
+                      UiText.h3(text.recentExams),
+                    if (!canManageExams && state.exams.isEmpty)
+                      UiText.body(text.studentNoAttempts),
+                    if (canManageExams && state.exams.isEmpty) ...[
+                      const SizedBox(height: UiSpacing.sp3),
+                      UiSurface(child: UiText.body(text.noOrganizerExams)),
+                    ],
+                    if (state.pendingExamId != null)
+                      const LinearProgressIndicator(),
+                    if (canManageExams && state.errorMessage != null)
+                      Text(
+                        draftMessage(text, state.errorMessage!),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
                         ),
                       ),
+                    const SizedBox(height: UiSpacing.sp3),
+                    LayoutBuilder(
+                      builder: (context, bounds) {
+                        final columns = canManageExams
+                            ? (bounds.maxWidth >= 900 ? 2 : 1)
+                            : wide
+                            ? (bounds.maxWidth / 436).ceil()
+                            : 1;
+                        final width =
+                            (bounds.maxWidth - 16 * (columns - 1)) / columns;
+                        return Wrap(
+                          spacing: 16,
+                          runSpacing: wide ? 16 : 12,
+                          children: [
+                            for (final exam in state.exams)
+                              if (exam.studentStatus !=
+                                  StudentAttemptStatus.inProgress)
+                                SizedBox(
+                                  width: width,
+                                  child: _ExamCard(
+                                    exam: exam,
+                                    canTakeExam:
+                                        !canManageExams &&
+                                        exam.status !=
+                                            DashboardExamStatus.closed,
+                                    bookletFileId: exam.bookletFileId,
+                                    canPreviewExam: canManageExams,
+                                    canViewResults:
+                                        canManageExams ||
+                                        exam.status ==
+                                            DashboardExamStatus.closed,
+                                    examRepository: examRepository,
+                                  ),
+                                ),
+                          ],
+                        );
+                      },
+                    ),
+                    if (!canManageExams) ...[
+                      const SizedBox(height: 24),
+                      _SummaryGrid(
+                        summary: summary,
+                        unknownParticipants: false,
+                      ),
+                    ],
                   ],
                 ),
               ),
             ),
           ),
+        );
+      },
+    );
+  }
+}
+
+final class _OrganizerHeading extends StatelessWidget {
+  const _OrganizerHeading({required this.onCreate});
+  final VoidCallback onCreate;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context)!;
+    final heading = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        UiText.h2(text.dashboardGreeting),
+        const SizedBox(height: UiSpacing.sp1),
+        UiText.body(
+          text.dashboardDescription,
+          color: UiTheme.of(context).colors.ink2,
+        ),
+      ],
+    );
+    final action = AppAction(
+      wrapLabel: true,
+      label: text.createExam,
+      icon: UiIconKind.plus,
+      onPressed: onCreate,
+    );
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        if (bounds.maxWidth < 600 ||
+            MediaQuery.textScalerOf(context).scale(14) > 18) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              heading,
+              const SizedBox(height: UiSpacing.sp3),
+              action,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: heading),
+            const SizedBox(width: UiSpacing.sp4),
+            action,
+          ],
         );
       },
     );
@@ -453,48 +566,80 @@ final class _DashboardWelcome extends StatelessWidget {
 }
 
 final class _SummaryGrid extends StatelessWidget {
-  const _SummaryGrid({required this.summary});
+  const _SummaryGrid({
+    required this.summary,
+    required this.unknownParticipants,
+  });
 
+  final bool unknownParticipants;
   final DashboardSummary summary;
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 600 ? 3 : 1;
-        return GridView.count(
-          crossAxisCount: columns,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: columns == 1 ? 3.4 : 1.45,
-          children: [
-            _SummaryCard(
-              label: text.totalExams,
-              value: '${summary.examCount}',
-              icon: UiIconKind.clipboard,
-            ),
-            _SummaryCard(
-              label: text.totalParticipants,
-              value: '${summary.participantCount}',
-              icon: UiIconKind.team,
-            ),
-            _SummaryCard(
-              label: text.storageUsed,
-              value: '${summary.storageUsedPercent}%',
-              icon: UiIconKind.upload,
-            ),
-          ],
-        );
-      },
+    final metrics = [
+      _SummaryMetric(
+        label: text.totalExams,
+        value: '${summary.examCount}',
+        icon: UiIconKind.clipboard,
+      ),
+      _SummaryMetric(
+        label: text.totalParticipants,
+        value: unknownParticipants ? '—' : '${summary.participantCount}',
+        icon: UiIconKind.team,
+      ),
+      _SummaryMetric(
+        label: text.storageUsed,
+        value: switch (summary.storageUsedPercent) {
+          final int percent => '$percent%',
+          null => '—',
+        },
+        icon: UiIconKind.upload,
+      ),
+    ];
+    return UiSurface(
+      padding: const EdgeInsets.all(UiSpacing.sp4),
+      child: LayoutBuilder(
+        builder: (context, bounds) {
+          final horizontal =
+              bounds.maxWidth >= 280 &&
+              MediaQuery.textScalerOf(context).scale(14) <= 18;
+          if (!horizontal) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final metric in metrics)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: UiSpacing.sp1,
+                    ),
+                    child: metric,
+                  ),
+              ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final metric in metrics)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      end: UiSpacing.sp2,
+                    ),
+                    child: metric,
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
 
-final class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({
+final class _SummaryMetric extends StatelessWidget {
+  const _SummaryMetric({
     required this.label,
     required this.value,
     required this.icon,
@@ -506,29 +651,20 @@ final class _SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = UiTheme.of(context);
-    return UiSurface(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          UiIcon(kind: icon, size: 24, color: theme.colors.ai4),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                UiText.h3(value),
-                UiText.small(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    final colors = UiTheme.of(context).colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            UiIcon(kind: icon, size: 20, color: colors.primary),
+            const SizedBox(width: UiSpacing.sp1),
+            Flexible(child: UiText.h3(value)),
+          ],
+        ),
+        const SizedBox(height: UiSpacing.sp1),
+        UiText.small(label),
+      ],
     );
   }
 }
@@ -541,7 +677,6 @@ final class _ExamCard extends StatelessWidget {
     this.canPreviewExam = false,
     this.canViewResults = false,
     this.examRepository,
-    this.onLifecycleChanged,
   });
 
   final DashboardExam exam;
@@ -550,33 +685,38 @@ final class _ExamCard extends StatelessWidget {
   final bool canPreviewExam;
   final bool canViewResults;
   final ExamRepository? examRepository;
-  final Future<void> Function()? onLifecycleChanged;
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final label = switch (exam.status) {
-      DashboardExamStatus.draft => text.examDraft,
-      DashboardExamStatus.scheduled => text.examScheduled,
-      DashboardExamStatus.active => text.examActive,
-      DashboardExamStatus.closed => text.examClosed,
+    final label = switch (exam.studentStatus) {
+      StudentAttemptStatus.inProgress => text.studentAttemptInProgress,
+      StudentAttemptStatus.timedOut => text.studentAttemptTimedOut,
+      StudentAttemptStatus.submitted => text.studentAttemptSubmitted,
+      null => switch (exam.status) {
+        DashboardExamStatus.draft => text.examDraft,
+        DashboardExamStatus.scheduled => text.examScheduled,
+        DashboardExamStatus.active => text.examActive,
+        DashboardExamStatus.closed => text.examClosed,
+      },
     };
     return UiSurface(
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: UiSpacing.sp3,
+            runSpacing: UiSpacing.sp2,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Text(
-                  exam.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
+              UiText.h3(exam.title),
+              UiPill(
+                label: label,
+                tone: exam.studentStatus == StudentAttemptStatus.inProgress
+                    ? UiPillTone.info
+                    : _statusTone(exam.status),
               ),
-              UiPill(label: label, tone: _statusTone(exam.status)),
             ],
           ),
           const SizedBox(height: 18),
@@ -592,45 +732,81 @@ final class _ExamCard extends StatelessWidget {
             _ExamCode(code: exam.publicCode!),
           ],
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 16,
-            runSpacing: 6,
-            children: [
-              UiIcon(
-                kind: UiIconKind.clipboard,
-                size: 17,
-                color: UiTheme.of(context).colors.ink2,
-              ),
-              const SizedBox(width: 5),
-              Text('${exam.questionCount} ${text.questions}'),
-              const SizedBox(width: 16),
-              UiIcon(
-                kind: UiIconKind.team,
-                size: 17,
-                color: UiTheme.of(context).colors.ink2,
-              ),
-              const SizedBox(width: 5),
-              Text('${exam.participantCount} ${text.participants}'),
-            ],
-          ),
-          if (canTakeExam) ...[
+          if (!canPreviewExam)
+            UiText.small(
+              '${exam.isDescriptive ? text.descriptive : text.multipleChoice} · ${text.questionTotal(exam.questionCount)} · ${text.minuteTotal(exam.durationMinutes)}',
+            )
+          else
+            Wrap(
+              spacing: 16,
+              runSpacing: 6,
+              children: [
+                for (final item in [
+                  (
+                    UiIconKind.clipboard,
+                    text.questionTotal(exam.questionCount),
+                  ),
+                  (
+                    UiIconKind.team,
+                    '${exam.participantsKnown ? exam.participantCount : "—"} ${text.participants}',
+                  ),
+                ])
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      UiIcon(
+                        kind: item.$1,
+                        size: 17,
+                        color: UiTheme.of(context).colors.ink2,
+                      ),
+                      const SizedBox(width: 5),
+                      Flexible(child: Text(item.$2)),
+                    ],
+                  ),
+              ],
+            ),
+          if (!canPreviewExam && exam.studentResultReleased != null) ...[
+            const SizedBox(height: 8),
+            UiText.small(
+              exam.studentResultReleased!
+                  ? text.resultsReleased
+                  : text.resultPending,
+            ),
+          ],
+          if (canTakeExam ||
+              (!canPreviewExam &&
+                  exam.isDescriptive &&
+                  exam.studentStatus == StudentAttemptStatus.submitted)) ...[
             const SizedBox(height: 18),
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: AppAction(
-                label: text.startExam,
-                icon: Icons.play_arrow_rounded,
+                wrapLabel: true,
+                label: switch (exam.studentStatus) {
+                  StudentAttemptStatus.inProgress => text.studentResumeExam,
+                  StudentAttemptStatus.timedOut ||
+                  StudentAttemptStatus.submitted => text.viewAttempt,
+                  _ => text.startExam,
+                },
+                icon: UiIconKind.play,
                 onPressed: () async {
                   await Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => ExamParticipationPage(
-                        examId: exam.id,
-                        examOwnerId: exam.ownerId,
-                        title: exam.title,
-                        bookletFileId: bookletFileId,
-                        questionCount: exam.questionCount,
-                        durationMinutes: exam.durationMinutes,
-                      ),
+                      builder: (_) => exam.isDescriptive
+                          ? DescriptiveParticipationPage(
+                              examId: exam.id,
+                              title: exam.title,
+                              bookletFileId: bookletFileId,
+                              examOwnerId: exam.ownerId,
+                            )
+                          : ExamParticipationPage(
+                              examId: exam.id,
+                              examOwnerId: exam.ownerId,
+                              title: exam.title,
+                              bookletFileId: bookletFileId,
+                              questionCount: exam.questionCount,
+                              durationMinutes: exam.durationMinutes,
+                            ),
                     ),
                   );
                   if (context.mounted) {
@@ -641,121 +817,184 @@ final class _ExamCard extends StatelessWidget {
             ),
           ],
           if (canPreviewExam) ...[
-            const SizedBox(height: 18),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: AppAction(
-                label: text.previewExam,
-                variant: AppActionVariant.secondary,
-                icon: Icons.visibility_outlined,
-                onPressed: () async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => ExamParticipationPage(
-                        examId: exam.id,
-                        examOwnerId: exam.ownerId,
-                        title: exam.title,
-                        bookletFileId: bookletFileId,
-                        questionCount: exam.questionCount,
-                        durationMinutes: exam.durationMinutes,
-                        isPreview: true,
-                      ),
-                    ),
-                  );
-                  if (context.mounted) {
-                    await context.read<DashboardCubit>().load();
-                  }
-                },
-              ),
+            const SizedBox(height: UiSpacing.sp4),
+            _OrganizerActions(
+              exam: exam,
+              canChange: examRepository != null,
+              canViewResults: canViewResults,
             ),
-          ],
-          if (canViewResults) ...[
-            const SizedBox(height: 12),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: AppAction(
-                label: text.results,
-                variant: AppActionVariant.quiet,
-                icon: Icons.assessment_outlined,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => ExamResultsPage(examId: exam.id),
-                  ),
+          ] else if (canViewResults)
+            AppAction(
+              wrapLabel: true,
+              label: text.results,
+              variant: AppActionVariant.quiet,
+              icon: UiIconKind.activity,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      ExamResultsPage(examId: exam.id, examTitle: exam.title),
                 ),
               ),
             ),
-          ],
-          if (onLifecycleChanged != null &&
-              (exam.status == DashboardExamStatus.draft ||
-                  exam.status == DashboardExamStatus.scheduled ||
-                  exam.status == DashboardExamStatus.closed)) ...[
-            const SizedBox(height: 12),
-            _LifecycleActions(
-              exam: exam,
-              repository: examRepository!,
-              onChanged: onLifecycleChanged!,
-            ),
-          ],
         ],
       ),
     );
   }
 }
 
-final class _LifecycleActions extends StatelessWidget {
-  const _LifecycleActions({
+final class _OrganizerActions extends StatelessWidget {
+  const _OrganizerActions({
     required this.exam,
-    required this.repository,
-    required this.onChanged,
+    required this.canChange,
+    required this.canViewResults,
   });
-
   final DashboardExam exam;
-  final ExamRepository repository;
-  final Future<void> Function() onChanged;
-
+  final bool canChange;
+  final bool canViewResults;
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    return Wrap(
-      spacing: 8,
+    final dashboard = context.read<DashboardCubit>();
+    final busy = context.select(
+      (DashboardCubit c) => c.state.pendingExamId != null,
+    );
+    final closed = exam.status == DashboardExamStatus.closed;
+    final edit = canChange && exam.status == DashboardExamStatus.draft;
+    final showResults =
+        canViewResults && (closed || exam.status == DashboardExamStatus.active);
+    Future<void> open(Widget page, {bool refresh = true}) async {
+      await Navigator.push(
+        context,
+        MaterialPageRoute<void>(builder: (_) => page),
+      );
+      if (refresh && context.mounted) await dashboard.load();
+    }
+
+    void preview() => open(
+      ExamParticipationPage(
+        examId: exam.id,
+        examOwnerId: exam.ownerId,
+        title: exam.title,
+        bookletFileId: exam.bookletFileId,
+        questionCount: exam.questionCount,
+        durationMinutes: exam.durationMinutes,
+        isPreview: true,
+        writtenPreview: exam.isDescriptive,
+      ),
+      refresh: false,
+    );
+    void results() => open(
+      ExamResultsPage(
+        examId: exam.id,
+        examTitle: exam.title,
+        written: exam.isDescriptive,
+      ),
+    );
+    Future<void> editDraft() async {
+      final draft = await dashboard.openDraft(exam);
+      if (context.mounted && draft != null) {
+        await open(ExamCreationPage(draft: draft));
+      }
+    }
+
+    final action = closed ? text.archiveExam : text.cancelExam;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (exam.status == DashboardExamStatus.draft ||
-            exam.status == DashboardExamStatus.scheduled)
-          AppAction(
-            label: text.cancel,
-            variant: AppActionVariant.danger,
-            onPressed: () => _run(
-              context,
-              () => repository.cancel(ownerId: exam.ownerId, examId: exam.id),
-            ),
-          ),
-        if (exam.status == DashboardExamStatus.closed)
-          AppAction(
-            label: text.archiveExam,
-            variant: AppActionVariant.secondary,
-            onPressed: () => _run(
-              context,
-              () => repository.archive(ownerId: exam.ownerId, examId: exam.id),
-            ),
-          ),
+        AppAction(
+          wrapLabel: true,
+          label: edit
+              ? text.demoEdit
+              : showResults
+              ? text.results
+              : text.previewExam,
+          icon: edit
+              ? UiIconKind.pencil
+              : showResults
+              ? UiIconKind.activity
+              : UiIconKind.eye,
+          onPressed: busy
+              ? null
+              : edit
+              ? editDraft
+              : showResults
+              ? results
+              : preview,
+        ),
+        const SizedBox(height: UiSpacing.sp3),
+        Wrap(
+          spacing: UiSpacing.sp2,
+          runSpacing: UiSpacing.sp2,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (edit || showResults)
+              AppAction(
+                wrapLabel: true,
+                variant: AppActionVariant.quiet,
+                onPressed: busy ? null : preview,
+                label: text.previewExam,
+              ),
+            if (canViewResults && !showResults)
+              AppAction(
+                wrapLabel: true,
+                variant: AppActionVariant.quiet,
+                onPressed: busy ? null : results,
+                label: text.results,
+              ),
+            if (exam.isDescriptive)
+              AppAction(
+                wrapLabel: true,
+                variant: AppActionVariant.quiet,
+                onPressed: busy
+                    ? null
+                    : () => open(
+                        DescriptiveMarkingPage(
+                          examId: exam.id,
+                          title: exam.title,
+                        ),
+                      ),
+                label: text.descriptiveMarking,
+              ),
+            if (canChange && exam.status != DashboardExamStatus.active)
+              AppAction(
+                wrapLabel: true,
+                variant: AppActionVariant.danger,
+                onPressed: busy
+                    ? null
+                    : () async {
+                        final confirm = await showDialog<bool>(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            scrollable: true,
+                            title: Text(action),
+                            content: Text(
+                              '${exam.title}\n${text.lifecycleWarning}',
+                            ),
+                            actions: [
+                              AppAction(
+                                wrapLabel: true,
+                                variant: AppActionVariant.quiet,
+                                onPressed: () => Navigator.pop(context, false),
+                                label: text.cancel,
+                              ),
+                              AppAction(
+                                wrapLabel: true,
+                                onPressed: () => Navigator.pop(context, true),
+                                label: text.confirm,
+                              ),
+                            ],
+                          ),
+                        );
+                        if (context.mounted && confirm == true) {
+                          await dashboard.changeLifecycle(exam);
+                        }
+                      },
+                label: action,
+              ),
+          ],
+        ),
       ],
     );
-  }
-
-  Future<void> _run(
-    BuildContext context,
-    Future<void> Function() action,
-  ) async {
-    try {
-      await action();
-      if (context.mounted) await onChanged();
-    } on ExamDraftFailure {
-      if (!context.mounted) return;
-      final text = AppLocalizations.of(context)!;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(text.networkUnavailable)));
-    }
   }
 }
 
@@ -793,17 +1032,10 @@ final class _ExamTimingState extends State<_ExamTiming> {
     final closesAt = widget.exam.closesAt!;
     final text = AppLocalizations.of(context)!;
     final colors = UiTheme.of(context).colors;
-    final localizations = MaterialLocalizations.of(context);
-    final start = localizations.formatTimeOfDay(
-      TimeOfDay.fromDateTime(opensAt),
-      alwaysUse24HourFormat: true,
-    );
-    final end = localizations.formatTimeOfDay(
-      TimeOfDay.fromDateTime(closesAt),
-      alwaysUse24HourFormat: true,
-    );
-    final timeWindow = text.examTimeWindow(end, start);
-    final status = _now.isBefore(opensAt)
+    final timeWindow = examWindow(context, opensAt, closesAt);
+    final status = widget.exam.status == DashboardExamStatus.closed
+        ? text.examEnded
+        : _now.isBefore(opensAt)
         ? text.examStartsIn(_formatRemaining(opensAt.difference(_now), text))
         : _now.isBefore(closesAt)
         ? text.examRemaining(_formatRemaining(closesAt.difference(_now), text))
@@ -813,8 +1045,10 @@ final class _ExamTimingState extends State<_ExamTiming> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         UiText.small(timeWindow, color: colors.ink2),
-        const SizedBox(height: 3),
-        UiText.small(status, color: colors.ai4),
+        if (widget.exam.status != DashboardExamStatus.draft) ...[
+          const SizedBox(height: 3),
+          UiText.small(status, color: colors.ai4),
+        ],
       ],
     );
   }
@@ -869,17 +1103,15 @@ final class _ExamCode extends StatelessWidget {
                 ],
               ),
             ),
-            IconButton(
+            AppIconButton(
               tooltip: text.copy,
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: code));
                 if (context.mounted) {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text(text.examCodeCopied)));
+                  showAppToast(context, text.examCodeCopied);
                 }
               },
-              icon: const Icon(Icons.copy_rounded),
+              icon: UiIconKind.copy,
             ),
           ],
         ),
@@ -902,7 +1134,7 @@ final class _DashboardError extends StatelessWidget {
         children: [
           Text(text.dashboardError),
           const SizedBox(height: 12),
-          AppAction(label: text.retry, onPressed: onRetry),
+          AppAction(wrapLabel: true, label: text.retry, onPressed: onRetry),
         ],
       ),
     );

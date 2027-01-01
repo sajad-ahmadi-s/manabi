@@ -1,4 +1,4 @@
-import 'package:azmoon_saz/features/exam_creation/models/exam_draft.dart';
+import 'package:manabi/features/exam_creation/models/exam_draft.dart';
 
 sealed class ExamDraftFailure implements Exception {
   const ExamDraftFailure(this.code);
@@ -16,6 +16,10 @@ final class ExamQuotaExceededFailure extends ExamDraftFailure {
 
 final class ExamRemoteFailure extends ExamDraftFailure {
   const ExamRemoteFailure() : super('exam_remote_failure');
+}
+
+final class ExamUnavailableFailure extends ExamDraftFailure {
+  const ExamUnavailableFailure() : super('exam_unavailable');
 }
 
 abstract interface class ExamRepository {

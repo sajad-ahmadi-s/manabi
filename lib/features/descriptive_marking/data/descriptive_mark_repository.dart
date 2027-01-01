@@ -1,15 +1,19 @@
-import 'package:azmoon_saz/core/network/api_models.dart';
 import 'dart:typed_data';
 
+import 'package:manabi/features/descriptive_marking/models/written_submission.dart';
+import 'package:manabi/features/descriptive_marking/logic/mark_rules.dart';
+
 abstract interface class DescriptiveMarkRepository {
-  Future<List<ApiDescriptiveAttempt>> list({required String examId});
-
-  Future<ApiDescriptiveAttempt> mark({
-    required String attemptId,
-    required double? score,
-    required String feedback,
+  Future<List<WrittenSubmission>> list({
+    required String examId,
+    required String organizerId,
   });
-
+  Future<WrittenSubmission> mark({
+    required String examId,
+    required String organizerId,
+    required WrittenSubmission submission,
+    required WrittenMark mark,
+  });
   Future<Uint8List> downloadImage({
     required String attemptId,
     required String imageId,

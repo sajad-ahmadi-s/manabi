@@ -1,11 +1,15 @@
+import 'package:manabi/features/results/data/local_results_repository.dart';
+import 'package:manabi/features/dashboard/models/student_dashboard_attempt.dart';
+import 'package:manabi/features/descriptive_participation/data/local_descriptive_repository.dart';
+import 'package:manabi/features/dashboard/logic/student_progress.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:azmoon_saz/features/exam_participation/data/local_attempt_repository.dart';
-import 'package:azmoon_saz/shared/local_exam_record.dart';
-import 'package:azmoon_saz/features/dashboard/models/dashboard_exam.dart';
-import 'package:azmoon_saz/features/dashboard/models/dashboard_data.dart';
-import 'package:azmoon_saz/features/dashboard/models/dashboard_summary.dart';
-import 'package:azmoon_saz/features/dashboard/data/dashboard_repository.dart';
+import 'package:manabi/features/exam_participation/data/local_attempt_repository.dart';
+import 'package:manabi/shared/local_exam_record.dart';
+import 'package:manabi/features/dashboard/models/dashboard_exam.dart';
+import 'package:manabi/features/dashboard/models/dashboard_data.dart';
+import 'package:manabi/features/dashboard/models/dashboard_summary.dart';
+import 'package:manabi/features/dashboard/data/dashboard_repository.dart';
 
 final class LocalDashboardRepository implements DashboardRepository {
   LocalDashboardRepository({
@@ -38,9 +42,19 @@ final class LocalDashboardRepository implements DashboardRepository {
     final raw = await preferences.getString('local_exams.records');
     if (raw == null || raw.isEmpty) return [];
     final records = LocalExamRecordsMapper.fromJson(raw).records;
-    final completedExamIds = canManageExams
-        ? <String>{}
-        : await _readCompletedExamIds();
+    final progress = canManageExams
+        ? const <String, StudentAttemptStatus>{}
+        : await _readProgress();
+    final savedResults = canManageExams
+        ? null
+        : await preferences.getString('local_results.records');
+    final released = {
+      if (savedResults != null && savedResults.isNotEmpty)
+        for (final result in LocalExamResultsMapper.fromJson(
+          savedResults,
+        ).results)
+          if (result.ownerId == ownerId && result.released) result.examId,
+    };
     return records
         .where((value) {
           if (canManageExams) return value.ownerId == ownerId;
@@ -51,7 +65,14 @@ final class LocalDashboardRepository implements DashboardRepository {
             id: value.id,
             ownerId: value.ownerId,
             title: value.title,
-            status: completedExamIds.contains(value.id)
+            isDescriptive: value.type == 'descriptive',
+            studentStatus: progress[value.id],
+            studentResultReleased: released.contains(value.id)
+                ? true
+                : progress[value.id] == StudentAttemptStatus.submitted
+                ? false
+                : null,
+            status: progress[value.id] == StudentAttemptStatus.submitted
                 ? DashboardExamStatus.closed
                 : value.published
                 ? DashboardExamStatus.scheduled
@@ -60,23 +81,39 @@ final class LocalDashboardRepository implements DashboardRepository {
             questionCount: value.questionCount,
             durationMinutes: value.durationMinutes,
             scheduleLabel: value.scheduleLabel,
+            opensAt: canManageExams ? value.opensAt?.toLocal() : null,
+            closesAt: canManageExams ? value.closesAt?.toLocal() : null,
             bookletFileId: value.bookletFileId,
           );
         })
         .toList();
   }
 
-  Future<Set<String>> _readCompletedExamIds() async {
+  Future<Map<String, StudentAttemptStatus>> _readProgress() async {
     final raw = await preferences.getString('local_attempts.records');
-    if (raw == null || raw.isEmpty) return {};
-    final records = LocalAttemptRecordsMapper.fromJson(raw).records;
-    return records
-        .where(
-          (value) =>
-              value.ownerId == ownerId &&
-              value.status == LocalAttemptStatus.submitted,
-        )
-        .map((value) => value.examId)
-        .toSet();
+    final written = await preferences.getString('local_descriptive.attempts');
+    final now = DateTime.now();
+    return {
+      if (raw != null && raw.isNotEmpty)
+        for (final record in LocalAttemptRecordsMapper.fromJson(raw).records)
+          if (record.ownerId == ownerId)
+            record.examId: studentProgress(
+              now: now,
+              submitted: record.status == LocalAttemptStatus.submitted,
+              expired: record.status == LocalAttemptStatus.timedOut,
+              deadline: record.deadlineAt,
+            ),
+      if (written != null && written.isNotEmpty)
+        for (final record in LocalDescriptiveAttemptsMapper.fromJson(
+          written,
+        ).attempts)
+          if (record.ownerId == ownerId)
+            record.examId: studentProgress(
+              now: now,
+              submitted: record.submitted,
+              expired: record.expired,
+              deadline: record.deadline,
+            ),
+    };
   }
 }

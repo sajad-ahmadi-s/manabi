@@ -10,11 +10,15 @@ final class ParticipantExam with ParticipantExamMappable {
     required this.title,
     required this.questionCount,
     required this.durationSeconds,
+    this.examOwnerId,
+    this.bookletFileId,
     this.isDescriptive = false,
     this.practiceEnabled = false,
     this.practiceAttemptLimit = 0,
   });
 
+  final String? examOwnerId;
+  final String? bookletFileId;
   final String id;
   final String code;
   final String title;

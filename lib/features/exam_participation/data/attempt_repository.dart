@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:azmoon_saz/features/exam_participation/models/attempt_record.dart';
-import 'package:azmoon_saz/features/exam_participation/models/participant_exam.dart';
+import 'package:manabi/features/exam_participation/models/attempt_record.dart';
+import 'package:manabi/features/exam_participation/models/participant_exam.dart';
 
 sealed class AttemptFailure implements Exception {
   const AttemptFailure(this.code);
@@ -25,6 +25,10 @@ final class AttemptExamUnavailableFailure extends AttemptFailure {
   const AttemptExamUnavailableFailure() : super('attempt_exam_unavailable');
 }
 
+final class AttemptRejectedFailure extends AttemptFailure {
+  const AttemptRejectedFailure() : super('attempt_rejected');
+}
+
 final class AttemptRemoteFailure extends AttemptFailure {
   const AttemptRemoteFailure() : super('attempt_remote_failure');
 }
@@ -45,7 +49,14 @@ abstract interface class AttemptRepository {
     required int option,
     required int expectedRevision,
   });
-  Future<AttemptRecord> submit({required String attemptId});
+  Future<AttemptRecord> submit({
+    required String attemptId,
+    int? expectedRevision,
+  });
   Future<AttemptRecord?> read({required String attemptId});
   Future<Uint8List> readBooklet({required String attemptId});
+}
+
+final class ParticipantQuotaFailure extends AttemptFailure {
+  const ParticipantQuotaFailure() : super('participant_quota_exceeded');
 }

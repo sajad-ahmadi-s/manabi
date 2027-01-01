@@ -2,7 +2,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 // ignore_for_file: type=lint
-// ignore_for_file: invalid_use_of_protected_member
 // ignore_for_file: unused_element, unnecessary_cast, override_on_non_overriding_member
 // ignore_for_file: strict_raw_type, inference_failure_on_untyped_parameter
 
@@ -51,6 +50,31 @@ class DashboardExamMapper extends ClassMapperBase<DashboardExam> {
     'durationMinutes',
     _$durationMinutes,
   );
+  static bool _$participantsKnown(DashboardExam v) => v.participantsKnown;
+  static const Field<DashboardExam, bool> _f$participantsKnown = Field(
+    'participantsKnown',
+    _$participantsKnown,
+    opt: true,
+    def: true,
+  );
+  static StudentAttemptStatus? _$studentStatus(DashboardExam v) =>
+      v.studentStatus;
+  static const Field<DashboardExam, StudentAttemptStatus> _f$studentStatus =
+      Field('studentStatus', _$studentStatus, opt: true);
+  static bool? _$studentResultReleased(DashboardExam v) =>
+      v.studentResultReleased;
+  static const Field<DashboardExam, bool> _f$studentResultReleased = Field(
+    'studentResultReleased',
+    _$studentResultReleased,
+    opt: true,
+  );
+  static bool _$isDescriptive(DashboardExam v) => v.isDescriptive;
+  static const Field<DashboardExam, bool> _f$isDescriptive = Field(
+    'isDescriptive',
+    _$isDescriptive,
+    opt: true,
+    def: false,
+  );
   static String? _$scheduleLabel(DashboardExam v) => v.scheduleLabel;
   static const Field<DashboardExam, String> _f$scheduleLabel = Field(
     'scheduleLabel',
@@ -91,6 +115,10 @@ class DashboardExamMapper extends ClassMapperBase<DashboardExam> {
     #participantCount: _f$participantCount,
     #questionCount: _f$questionCount,
     #durationMinutes: _f$durationMinutes,
+    #participantsKnown: _f$participantsKnown,
+    #studentStatus: _f$studentStatus,
+    #studentResultReleased: _f$studentResultReleased,
+    #isDescriptive: _f$isDescriptive,
     #scheduleLabel: _f$scheduleLabel,
     #opensAt: _f$opensAt,
     #closesAt: _f$closesAt,
@@ -107,6 +135,10 @@ class DashboardExamMapper extends ClassMapperBase<DashboardExam> {
       participantCount: data.dec(_f$participantCount),
       questionCount: data.dec(_f$questionCount),
       durationMinutes: data.dec(_f$durationMinutes),
+      participantsKnown: data.dec(_f$participantsKnown),
+      studentStatus: data.dec(_f$studentStatus),
+      studentResultReleased: data.dec(_f$studentResultReleased),
+      isDescriptive: data.dec(_f$isDescriptive),
       scheduleLabel: data.dec(_f$scheduleLabel),
       opensAt: data.dec(_f$opensAt),
       closesAt: data.dec(_f$closesAt),
@@ -185,6 +217,10 @@ abstract class DashboardExamCopyWith<$R, $In extends DashboardExam, $Out>
     int? participantCount,
     int? questionCount,
     int? durationMinutes,
+    bool? participantsKnown,
+    StudentAttemptStatus? studentStatus,
+    bool? studentResultReleased,
+    bool? isDescriptive,
     String? scheduleLabel,
     DateTime? opensAt,
     DateTime? closesAt,
@@ -211,6 +247,10 @@ class _DashboardExamCopyWithImpl<$R, $Out>
     int? participantCount,
     int? questionCount,
     int? durationMinutes,
+    bool? participantsKnown,
+    Object? studentStatus = $none,
+    Object? studentResultReleased = $none,
+    bool? isDescriptive,
     Object? scheduleLabel = $none,
     Object? opensAt = $none,
     Object? closesAt = $none,
@@ -225,6 +265,11 @@ class _DashboardExamCopyWithImpl<$R, $Out>
       if (participantCount != null) #participantCount: participantCount,
       if (questionCount != null) #questionCount: questionCount,
       if (durationMinutes != null) #durationMinutes: durationMinutes,
+      if (participantsKnown != null) #participantsKnown: participantsKnown,
+      if (studentStatus != $none) #studentStatus: studentStatus,
+      if (studentResultReleased != $none)
+        #studentResultReleased: studentResultReleased,
+      if (isDescriptive != null) #isDescriptive: isDescriptive,
       if (scheduleLabel != $none) #scheduleLabel: scheduleLabel,
       if (opensAt != $none) #opensAt: opensAt,
       if (closesAt != $none) #closesAt: closesAt,
@@ -241,6 +286,16 @@ class _DashboardExamCopyWithImpl<$R, $Out>
     participantCount: data.get(#participantCount, or: $value.participantCount),
     questionCount: data.get(#questionCount, or: $value.questionCount),
     durationMinutes: data.get(#durationMinutes, or: $value.durationMinutes),
+    participantsKnown: data.get(
+      #participantsKnown,
+      or: $value.participantsKnown,
+    ),
+    studentStatus: data.get(#studentStatus, or: $value.studentStatus),
+    studentResultReleased: data.get(
+      #studentResultReleased,
+      or: $value.studentResultReleased,
+    ),
+    isDescriptive: data.get(#isDescriptive, or: $value.isDescriptive),
     scheduleLabel: data.get(#scheduleLabel, or: $value.scheduleLabel),
     opensAt: data.get(#opensAt, or: $value.opensAt),
     closesAt: data.get(#closesAt, or: $value.closesAt),

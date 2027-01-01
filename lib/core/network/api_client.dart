@@ -1,12 +1,13 @@
 import 'dart:async';
 import 'dart:developer' as developer;
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
-import 'package:azmoon_saz/core/network/api_configuration.dart';
-import 'package:azmoon_saz/core/network/api_credentials_store.dart';
-import 'package:azmoon_saz/core/network/api_models.dart';
-import 'package:azmoon_saz/core/network/azmoon_saz_api.dart';
+import 'package:manabi/core/network/api_configuration.dart';
+import 'package:manabi/core/network/api_credentials_store.dart';
+import 'package:manabi/core/network/api_models.dart';
+import 'package:manabi/core/network/azmoon_saz_api.dart';
 
 /// Builds the authenticated API client used by every remote repository.
 final class ApiClient {
@@ -15,6 +16,7 @@ final class ApiClient {
   ApiClient({
     required ApiConfiguration configuration,
     required ApiCredentialsStore credentialsStore,
+    HttpClientAdapter? adapter,
   }) : _credentialsStore = credentialsStore,
        _baseUrl = configuration.requiredBaseUri.toString() {
     final options = BaseOptions(
@@ -22,22 +24,27 @@ final class ApiClient {
       connectTimeout: const Duration(seconds: 10),
       sendTimeout: const Duration(seconds: 30),
       receiveTimeout: const Duration(seconds: 30),
+      extra: const {if (kIsWeb) 'withCredentials': true},
       headers: const {
         Headers.acceptHeader: Headers.jsonContentType,
-        'X-Client-Type': 'native',
+        if (!kIsWeb) 'X-Client-Type': 'native',
       },
     );
     _dio = Dio(options);
     final refreshDio = Dio(options);
-    final refresher = _TokenRefresher(
+    if (adapter != null) {
+      _dio.httpClientAdapter = adapter;
+      refreshDio.httpClientAdapter = adapter;
+    }
+    _refresher = _TokenRefresher(
       credentialsStore: credentialsStore,
-      refreshDio: refreshDio,
+      api: AzmoonSazApi(refreshDio),
     );
     _dio.interceptors.add(
       _AuthenticationInterceptor(
         dio: _dio,
         credentialsStore: credentialsStore,
-        refresher: refresher,
+        refresher: _refresher,
       ),
     );
     if (!kReleaseMode) {
@@ -48,32 +55,25 @@ final class ApiClient {
   }
 
   LogInterceptor _dioLogger() => LogInterceptor(
-    requestHeader: true,
-    requestBody: true,
-    responseHeader: true,
-    responseBody: true,
+    requestHeader: false,
+    responseHeader: false,
     logPrint: (message) =>
         developer.log(message.toString(), name: 'AzmoonSaz.Network'),
   );
 
   late final Dio _dio;
+  late final _TokenRefresher _refresher;
   final ApiCredentialsStore _credentialsStore;
   final String _baseUrl;
   late final AzmoonSazApi api;
 
   Future<void> persistSession(ApiSession session) async {
-    final refreshToken = session.refreshToken;
-    if (session.accessToken.isEmpty ||
-        refreshToken == null ||
-        refreshToken.isEmpty) {
-      throw StateError('The API response did not contain a complete session.');
-    }
-    await _credentialsStore.write(
-      ApiCredentials(
-        accessToken: session.accessToken,
-        refreshToken: refreshToken,
-      ),
-    );
+    await _credentialsStore.write(_sessionCredentials(session));
+  }
+
+  Future<bool> restoreCredentials() async {
+    if (await _credentialsStore.read() != null) return true;
+    return kIsWeb && await _refresher.refresh() != null;
   }
 
   Future<String?> accessToken() async =>
@@ -81,14 +81,33 @@ final class ApiClient {
 
   Future<ApiCredentials?> credentials() => _credentialsStore.read();
 
+  Future<void> logout() async {
+    final current = await _credentialsStore.read();
+    if (current == null && !kIsWeb) return;
+    await api.logout(ApiRefreshRequest(refreshToken: current?.refreshToken));
+  }
+
   Future<void> clearCredentials() => _credentialsStore.clear();
 }
 
+ApiCredentials _sessionCredentials(ApiSession session) {
+  final refresh = session.refreshToken;
+  if (session.accessToken.isEmpty ||
+      (!kIsWeb && (refresh == null || refresh.isEmpty))) {
+    throw StateError('The API response did not contain a complete session.');
+  }
+  return ApiCredentials(
+    accountId: session.account.id,
+    accessToken: session.accessToken,
+    refreshToken: kIsWeb ? null : refresh,
+  );
+}
+
 final class _TokenRefresher {
-  _TokenRefresher({required this.credentialsStore, required this.refreshDio});
+  _TokenRefresher({required this.credentialsStore, required this.api});
 
   final ApiCredentialsStore credentialsStore;
-  final Dio refreshDio;
+  final AzmoonSazApi api;
   Future<String?>? _inFlight;
 
   Future<String?> refresh() {
@@ -101,35 +120,31 @@ final class _TokenRefresher {
 
   Future<String?> _refresh() async {
     final current = await credentialsStore.read();
-    if (current == null) return null;
+    if (!kIsWeb && current == null) return null;
     try {
-      final response = await refreshDio.post<Map<String, dynamic>>(
-        '/v1/auth/refresh',
-        data: {'refresh_token': current.refreshToken},
+      final session = await api.refresh(
+        ApiRefreshRequest(refreshToken: current?.refreshToken),
       );
-      final data = response.data;
-      if (data == null) {
+      // A late refresh must not restore a signed-out or replaced session.
+      if ((await credentialsStore.read())?.accessToken !=
+          current?.accessToken) {
+        return null;
+      }
+      // Another browser tab can replace the shared refresh cookie.
+      if (current?.accountId != null &&
+          current?.accountId != session.account.id) {
         await credentialsStore.clear();
         return null;
       }
-      final session = ApiSession.fromJson(data);
-      final refreshToken = session.refreshToken;
-      if (session.accessToken.isEmpty ||
-          refreshToken == null ||
-          refreshToken.isEmpty) {
-        await credentialsStore.clear();
-        return null;
-      }
-      await credentialsStore.write(
-        ApiCredentials(
-          accessToken: session.accessToken,
-          refreshToken: refreshToken,
-        ),
-      );
+      await credentialsStore.write(_sessionCredentials(session));
       return session.accessToken;
     } on DioException catch (error) {
-      if (error.response?.statusCode == 400 ||
-          error.response?.statusCode == 401) {
+      if (error.response?.statusCode != 400 &&
+          error.response?.statusCode != 401) {
+        rethrow;
+      }
+      if ((await credentialsStore.read())?.accessToken ==
+          current?.accessToken) {
         await credentialsStore.clear();
       }
       return null;
@@ -137,7 +152,7 @@ final class _TokenRefresher {
   }
 }
 
-final class _AuthenticationInterceptor extends QueuedInterceptor {
+final class _AuthenticationInterceptor extends Interceptor {
   _AuthenticationInterceptor({
     required this.dio,
     required this.credentialsStore,
@@ -155,7 +170,6 @@ final class _AuthenticationInterceptor extends QueuedInterceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    options.headers['X-Client-Type'] = 'native';
     if (!_isAuthenticationEndpoint(options)) {
       final credentials = await credentialsStore.read();
       if (credentials != null) {
@@ -181,16 +195,21 @@ final class _AuthenticationInterceptor extends QueuedInterceptor {
 
     final credentials = await credentialsStore.read();
     final sentAuthorization = options.headers['Authorization'];
-    final currentAuthorization = credentials == null
-        ? null
-        : 'Bearer ${credentials.accessToken}';
-    final accessToken = sentAuthorization != currentAuthorization
-        ? credentials?.accessToken
-        : await refresher.refresh();
+    if (credentials == null || sentAuthorization == null) {
+      handler.next(error);
+      return;
+    }
+    final String? accessToken;
+    try {
+      accessToken = sentAuthorization != 'Bearer ${credentials.accessToken}'
+          ? credentials.accessToken
+          : await refresher.refresh();
+    } on Object catch (cause, stack) {
+      options.extra[ApiClient.refreshUnavailableExtraKey] = true;
+      handler.next(error.copyWith(error: cause, stackTrace: stack));
+      return;
+    }
     if (accessToken == null) {
-      if (credentials != null && await credentialsStore.read() != null) {
-        options.extra[ApiClient.refreshUnavailableExtraKey] = true;
-      }
       handler.next(error);
       return;
     }

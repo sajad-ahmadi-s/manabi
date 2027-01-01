@@ -1,5 +1,5 @@
 import 'package:ui_kit/ui_kit.dart';
-import 'package:flutter/material.dart'
+import 'package:material_ui/material_ui.dart'
     show
         InputDecoration,
         Material,
@@ -149,10 +149,7 @@ void main() {
   testWidgets('text entry uses extracted input styling', (tester) async {
     await _pumpUiForm(
       tester,
-      const UiTextEntry(
-        placeholder: 'Search',
-        leadingIcon: UiIconKind.search,
-      ),
+      const UiTextEntry(placeholder: 'Search', leadingIcon: UiIconKind.search),
     );
 
     final decoration = _textEntryDecoration(tester);

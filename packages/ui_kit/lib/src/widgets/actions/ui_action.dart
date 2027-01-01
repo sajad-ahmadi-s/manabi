@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show CircularProgressIndicator;
+import 'package:material_ui/material_ui.dart' show CircularProgressIndicator;
 import 'package:flutter/widgets.dart';
 
 import 'package:ui_kit/src/theme/ui_theme.dart';
@@ -122,8 +122,7 @@ final class UiAction extends StatelessWidget {
                       kind: leadingIcon!,
                       color: actionVariant.foregroundColor,
                     ),
-                  if (showLeadingIcon && label.isNotEmpty)
-                    const _UiGap(),
+                  if (showLeadingIcon && label.isNotEmpty) const _UiGap(),
                   Text(
                     label,
                     softWrap: false,
@@ -133,8 +132,7 @@ final class UiAction extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  if (showTrailingIcon && label.isNotEmpty)
-                    const _UiGap(),
+                  if (showTrailingIcon && label.isNotEmpty) const _UiGap(),
                   if (showTrailingIcon)
                     _UiActionIcon(
                       kind: trailingIcon!,
@@ -151,10 +149,7 @@ final class UiAction extends StatelessWidget {
 }
 
 final class _UiActionSizeStyle {
-  const _UiActionSizeStyle({
-    required this.padding,
-    required this.fontSize,
-  });
+  const _UiActionSizeStyle({required this.padding, required this.fontSize});
 
   factory _UiActionSizeStyle.from(UiActionSize size) {
     return switch (size) {

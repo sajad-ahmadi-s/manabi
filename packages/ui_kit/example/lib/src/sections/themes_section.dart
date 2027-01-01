@@ -1,5 +1,5 @@
 import 'package:ui_kit/ui_kit.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../reference_primitives/reference_grid.dart';
 import '../reference_primitives/reference_section.dart';
@@ -21,8 +21,7 @@ final class ThemesSection extends StatelessWidget {
     return ReferenceSection(
       number: '07',
       title: 'Themes',
-      lead:
-          'Theme cards mirror the HTML reference modes: seven light surfaces and three dark surfaces.',
+      lead: 'Theme cards mirror the HTML reference modes: seven light surfaces and three dark surfaces.',
       child: ReferenceGrid(
         minItemWidth: 220,
         children: <Widget>[

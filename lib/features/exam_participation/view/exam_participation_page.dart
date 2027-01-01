@@ -1,483 +1,447 @@
-import 'dart:async';
-import 'dart:typed_data';
+import 'package:manabi/app/widgets/app_page_choice.dart';
+import 'package:manabi/app/widgets/app_toast.dart';
 
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import 'package:azmoon_saz/app/l10n/app_localizations.dart';
-import 'package:azmoon_saz/app/widgets/app_back_button.dart';
-import 'package:azmoon_saz/app/widgets/app_action.dart';
-import 'package:azmoon_saz/app/widgets/app_icon.dart';
-import 'package:azmoon_saz/app/widgets/app_modal.dart';
-import 'package:azmoon_saz/features/authentication/cubit/authentication_cubit.dart';
-import 'package:azmoon_saz/features/exam_creation/data/local_file_storage_repository.dart';
-import 'package:azmoon_saz/features/authentication/view/access_denied_page.dart';
-import 'package:azmoon_saz/features/authentication/models/account_role.dart';
-import 'package:azmoon_saz/features/exam_participation/data/attempt_repository.dart';
-import 'package:azmoon_saz/features/exam_participation/data/local_attempt_repository.dart';
-import 'package:azmoon_saz/features/exam_participation/models/attempt_record.dart';
-import 'package:azmoon_saz/features/exam_participation/widgets/in_app_exam_pdf_viewer.dart';
-import 'package:azmoon_saz/features/results/data/local_results_repository.dart';
-import 'package:azmoon_saz/features/results/view/exam_results_page.dart';
+import 'package:manabi/app/l10n/app_localizations.dart';
+import 'package:manabi/app/widgets/app_back_button.dart';
+import 'package:manabi/app/widgets/app_action.dart';
+import 'package:manabi/app/widgets/app_modal.dart';
+import 'package:manabi/features/authentication/cubit/authentication_cubit.dart';
+import 'package:manabi/features/exam_creation/data/local_file_storage_repository.dart';
+import 'package:manabi/features/authentication/view/access_denied_page.dart';
+import 'package:manabi/features/authentication/models/account_role.dart';
+import 'package:manabi/features/exam_participation/data/attempt_repository.dart';
+import 'package:manabi/features/exam_participation/cubit/participation_cubit.dart';
+import 'package:manabi/features/exam_participation/logic/attempt_rules.dart';
+import 'package:manabi/features/exam_participation/models/attempt_record.dart';
+import 'package:manabi/features/exam_participation/widgets/in_app_exam_pdf_viewer.dart';
+import 'package:manabi/features/results/data/local_results_repository.dart';
+import 'package:manabi/features/results/view/exam_results_page.dart';
 
-final class ExamParticipationPage extends StatefulWidget {
+final class ExamParticipationPage extends StatelessWidget {
   const ExamParticipationPage({
     super.key,
     this.examId = 'algebra-final',
     this.examOwnerId,
+    this.attemptId,
     this.title,
     this.bookletFileId,
     this.questionCount = 10,
     this.durationMinutes = 45,
     this.isPreview = false,
+    this.writtenPreview = false,
     this.practice = false,
   });
 
   final String examId;
   final String? examOwnerId;
+  final String? attemptId;
   final String? title;
   final String? bookletFileId;
   final int questionCount;
   final int durationMinutes;
   final bool isPreview;
+  final bool writtenPreview;
   final bool practice;
 
   @override
-  State<ExamParticipationPage> createState() => _ExamParticipationPageState();
+  Widget build(BuildContext context) {
+    final session = context.select(
+      (AuthenticationCubit auth) => auth.state.session,
+    );
+    if (session == null ||
+        (session.role == AccountRole.organizer) != isPreview ||
+        (isPreview && examOwnerId != null && examOwnerId != session.userId)) {
+      return const AccessDeniedPage();
+    }
+    return BlocProvider(
+      key: ValueKey((
+        session.userId,
+        examId,
+        attemptId,
+        practice,
+        isPreview,
+        writtenPreview,
+        bookletFileId,
+      )),
+      create: (context) => ParticipationCubit(
+        repository: context.read<AttemptRepository>(),
+        results: context.read<ObjectiveResultRepository?>(),
+        files: context.read<FileStorageRepository?>(),
+        ownerId: session.userId,
+        examId: examId,
+        attemptId: attemptId,
+        examOwnerId: examOwnerId,
+        questionCount: questionCount,
+        duration: Duration(minutes: durationMinutes),
+        practice: practice,
+        preview: isPreview,
+        writtenPreview: writtenPreview,
+        bookletFileId: bookletFileId,
+      )..start(),
+      child: _ParticipationView(title: title),
+    );
+  }
 }
 
-final class _ExamParticipationPageState extends State<ExamParticipationPage>
-    with WidgetsBindingObserver {
-  int _question = 1;
-  final Map<int, int> _answers = {};
-  late final AttemptRepository _repository;
-  String? _attemptId;
-  DateTime? _deadlineAt;
-  int _revision = 0;
-  Timer? _timer;
-  Duration _remaining = const Duration(minutes: 45);
-  bool _ready = false;
-  bool _locked = false;
-  bool _saving = false;
-  bool _accessDenied = false;
-  Uint8List? _bookletData;
-  bool _bookletVisible = false;
-  bool _bookletLoading = false;
-  AttemptFailure? _loadFailure;
+final class _ParticipationView extends StatefulWidget {
+  const _ParticipationView({this.title});
+  final String? title;
+  @override
+  State<_ParticipationView> createState() => _ParticipationViewState();
+}
+
+final class _ParticipationViewState extends State<_ParticipationView> {
+  late final Timer _timer;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_ready) return;
-    _ready = true;
-    final session = context.read<AuthenticationCubit>().state.session;
-    if (session == null ||
-        (session.role == AccountRole.organizer && !widget.isPreview)) {
-      _accessDenied = true;
-      return;
-    }
-    _repository = widget.isPreview
-        ? LocalAttemptRepository(SharedPreferencesAsync())
-        : context.read<AttemptRepository>();
-    unawaited(_restoreAttempt());
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _syncTimer();
+    final cubit = context.read<ParticipationCubit>();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => cubit.tick());
+    _lifecycle = AppLifecycleListener(onResume: cubit.resume);
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _timer?.cancel();
+    _timer.cancel();
+    _lifecycle.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (_accessDenied) return const AccessDeniedPage();
-    final text = AppLocalizations.of(context)!;
-    if (_loadFailure case final AttemptFailure failure) {
-      final theme = UiTheme.of(context);
-      return Scaffold(
-        backgroundColor: theme.colors.cream0,
-        appBar: AppBar(
-          automaticallyImplyLeading: false,
-          leading: const AppBackButton(),
-          backgroundColor: theme.colors.cream0,
-          surfaceTintColor: const Color(0x00000000),
-          title: _ExamAppBarTitle(widget.title ?? text.demoExamName),
-        ),
-        body: _AttemptLoadError(
-          message: _messageFor(text, failure),
-          onRetry: _restoreAttempt,
-        ),
-      );
-    }
-    if (_attemptId == null) {
-      return Scaffold(
-        backgroundColor: UiTheme.of(context).colors.cream0,
-        body: const Center(child: UiProgressRing(value: 0, size: 48)),
-      );
-    }
-    final theme = UiTheme.of(context);
-    return Scaffold(
-      backgroundColor: theme.colors.cream0,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        leading: const AppBackButton(),
-        backgroundColor: theme.colors.cream0,
-        surfaceTintColor: const Color(0x00000000),
-        title: _ExamAppBarTitle(widget.title ?? text.demoExamName),
-        actions: [
-          if (_saving)
-            const Padding(
-              padding: EdgeInsetsDirectional.only(end: 12),
-              child: SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            ),
-          _TimerBadge(label: _timerLabel),
-          const SizedBox(width: 16),
-        ],
-      ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final wide = constraints.maxWidth >= 840;
-          final booklet = _bookletData;
-          final content = _AttemptContent(
-            question: _question,
-            selectedAnswer: _answers[_question],
-            onAnswerSelected: _saving ? null : _saveAnswer,
-          );
-          final page = Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1180),
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(
-                  wide ? 32 : 20,
-                  wide ? 32 : 20,
-                  wide ? 32 : 20,
-                  (wide ? 32 : 20) +
-                      MediaQuery.viewPaddingOf(context).bottom +
-                      (_bookletVisible ? 104 : 0),
+  Widget build(BuildContext context) =>
+      BlocConsumer<ParticipationCubit, ParticipationState>(
+        listenWhen: (before, after) =>
+            after.event != null && before.event != after.event,
+        listener: (context, state) {
+          final cubit = context.read<ParticipationCubit>();
+          final event = state.event!;
+          cubit.consumeEvent();
+          final text = AppLocalizations.of(context)!;
+          if (event == ParticipationEvent.previewFinished ||
+              event == ParticipationEvent.practiceFinished) {
+            if (event == ParticipationEvent.practiceFinished) {
+              showAppToast(context, text.practiceFinished);
+            }
+            Navigator.of(context).pop();
+            return;
+          }
+          if (event == ParticipationEvent.results) {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute<void>(
+                builder: (_) => ExamResultsPage(
+                  examId: cubit.examId,
+                  attemptId: cubit.serverBacked ? state.record!.id : null,
+                  examTitle: widget.title,
                 ),
-                children: [
-                  if (wide)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(child: content),
-                        const SizedBox(width: 20),
-                        SizedBox(
-                          width: 300,
-                          child: _BookletPreview(onOpen: _openBooklet),
-                        ),
-                      ],
-                    )
-                  else ...[
-                    _BookletPreview(onOpen: _openBooklet),
-                    const SizedBox(height: 16),
-                    content,
-                  ],
-                  const SizedBox(height: 24),
-                  _QuestionNavigation(
-                    questionCount: widget.questionCount,
-                    question: _question,
-                    answeredQuestions: _answers.keys,
-                    onQuestionSelected: (question) =>
-                        setState(() => _question = question),
-                  ),
-                  const SizedBox(height: 24),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: UiAction.primary(
-                      label: text.submitAttempt,
-                      leadingIcon: UiIconKind.check,
-                      onPressed: _locked || _saving
-                          ? null
-                          : () => _confirmSubmit(context),
-                    ),
-                  ),
-                ],
               ),
-            ),
-          );
-          return Stack(
-            children: [
-              page,
-              if (_bookletVisible)
-                Positioned.fill(
-                  child: InAppExamPdfViewer(
-                    bytes: booklet,
-                    title: text.questionBooklet,
-                    loading: _bookletLoading,
-                    onClose: () => setState(() => _bookletVisible = false),
-                  ),
-                ),
-            ],
+            );
+            return;
+          }
+          final message = switch (event) {
+            ParticipationEvent.stale => text.attemptChanged,
+            ParticipationEvent.closed => text.attemptDeadlinePassed,
+            ParticipationEvent.unavailable => text.examCodeUnavailable,
+            ParticipationEvent.rejected => text.attemptRejected,
+            ParticipationEvent.restored => text.attemptRestored,
+            _ => text.networkUnavailable,
+          };
+          showAppToast(
+            context,
+            message,
+            tone: event == ParticipationEvent.restored
+                ? UiFeedbackTone.info
+                : UiFeedbackTone.warning,
           );
         },
+        builder: (context, state) {
+          final cubit = context.read<ParticipationCubit>();
+          final text = AppLocalizations.of(context)!;
+          if (state.issue case final AttemptIssue failure) {
+            final theme = UiTheme.of(context);
+            return Scaffold(
+              backgroundColor: theme.colors.cream0,
+              appBar: AppBar(
+                automaticallyImplyLeading: false,
+                leading: const AppBackButton(),
+                backgroundColor: theme.colors.cream0,
+                surfaceTintColor: const Color(0x00000000),
+                title: _ExamAppBarTitle(widget.title ?? text.demoExamName),
+              ),
+              body: _AttemptLoadError(
+                message: switch (failure) {
+                  AttemptIssue.quota =>
+                    cubit.practice
+                        ? text.practiceLimitReached
+                        : text.participantQuotaReached,
+                  AttemptIssue.result => text.attemptResultRetry,
+                  AttemptIssue.restore ||
+                  AttemptIssue.verifySubmission => text.attemptRestoreRetry,
+                  AttemptIssue.unavailable => text.examCodeUnavailable,
+                  AttemptIssue.closed => text.attemptDeadlinePassed,
+                  AttemptIssue.rejected => text.attemptRejected,
+                  _ => text.networkUnavailable,
+                },
+                onRetry: cubit.retry,
+              ),
+            );
+          }
+          if (state.record == null) {
+            return Scaffold(
+              backgroundColor: UiTheme.of(context).colors.cream0,
+              body: const Center(child: UiProgressRing(value: 0, size: 48)),
+            );
+          }
+          final theme = UiTheme.of(context);
+          return Scaffold(
+            backgroundColor: theme.colors.cream0,
+            appBar: AppBar(
+              automaticallyImplyLeading: false,
+              leading: const AppBackButton(),
+              backgroundColor: theme.colors.cream0,
+              surfaceTintColor: const Color(0x00000000),
+              title: _ExamAppBarTitle(widget.title ?? text.demoExamName),
+              actions: [
+                if (state.busy)
+                  const Padding(
+                    padding: EdgeInsetsDirectional.only(end: 12),
+                    child: SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  ),
+                AttemptTimer(remaining: state.remaining),
+                const SizedBox(width: 16),
+              ],
+            ),
+            body: _AttemptBody(state: state),
+          );
+        },
+      );
+}
+
+final class _AttemptBody extends StatelessWidget {
+  const _AttemptBody({required this.state});
+  final ParticipationState state;
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<ParticipationCubit>();
+    final text = AppLocalizations.of(context)!;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final padding = constraints.maxWidth >= 840 ? 24.0 : 16.0;
+        final answers = cubit.preview ? state.answers : state.record!.answers;
+        return InAppExamPdfViewer(
+          visible: state.bookletVisible,
+          bytes: state.booklet,
+          title: text.questionBooklet,
+          loading: state.bookletLoading,
+          issue: state.bookletIssue,
+          onRetry: cubit.retryBooklet,
+          onClose: cubit.closeBooklet,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 860),
+              child: SafeArea(
+                top: false,
+                bottom: false,
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: ListView(
+                        padding: EdgeInsets.all(padding),
+                        children: [
+                          if (cubit.preview)
+                            UiText.body(text.previewNotice)
+                          else
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: UiPill(
+                                label: cubit.practice
+                                    ? text.practiceMode
+                                    : text.mainExamMode,
+                                tone: UiPillTone.info,
+                              ),
+                            ),
+                          const SizedBox(height: 12),
+                          if (!state.bookletVisible)
+                            _BookletPreview(onOpen: cubit.openBooklet),
+                          const SizedBox(height: 12),
+                          if (cubit.writtenPreview)
+                            UiSurface(
+                              child: UiText.body(
+                                text.writtenPreviewInstructions,
+                              ),
+                            )
+                          else ...[
+                            _AttemptContent(
+                              question: state.question,
+                              questionCount: cubit.questionCount,
+                              selectedAnswer: state.answers[state.question],
+                              onAnswerSelected: state.canWrite
+                                  ? cubit.answer
+                                  : null,
+                            ),
+                            const SizedBox(height: 12),
+                            _QuestionNavigation(
+                              questionCount: cubit.questionCount,
+                              question: state.question,
+                              answeredQuestions: answers.keys,
+                              onQuestionSelected: cubit.selectQuestion,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    _SubmitPanel(state: state, answered: answers.length),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+final class _SubmitPanel extends StatelessWidget {
+  const _SubmitPanel({required this.state, required this.answered});
+  final ParticipationState state;
+  final int answered;
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<ParticipationCubit>();
+    final text = AppLocalizations.of(context)!;
+    final theme = UiTheme.of(context);
+    final submitted = state.record!.status == AttemptStatus.submitted;
+    final ended =
+        !cubit.preview &&
+        !state.busy &&
+        !state.refreshPending &&
+        !submitted &&
+        state.remaining == Duration.zero;
+    return DecoratedBox(
+      key: const ValueKey('attempt-submit-panel'),
+      decoration: BoxDecoration(
+        color: theme.colors.cream1,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(theme.radius.xl),
+        ),
+        border: Border(top: BorderSide(color: theme.colors.cream2)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (submitted)
+                UiText.body(
+                  cubit.practice
+                      ? text.practiceFinished
+                      : text.studentAttemptSubmitted,
+                )
+              else if (ended) ...[
+                Semantics(liveRegion: true, child: UiText.h3(text.examEnded)),
+                const SizedBox(height: 4),
+              ],
+              if (!cubit.writtenPreview) ...[
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 4,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    UiText.small(
+                      '${text.answeredCount} · \u2066$answered / ${cubit.questionCount}\u2069',
+                    ),
+                    if (state.saving)
+                      UiText.small(text.savingChoice)
+                    else if (state.pendingQuestion case final q?)
+                      UiAction.quiet(
+                        onPressed: () => cubit.selectQuestion(q),
+                        label: '${text.unconfirmedChoice} $q',
+                      )
+                    else if (!cubit.preview && answered > 0)
+                      UiText.small(text.savedChoices),
+                  ],
+                ),
+                const SizedBox(height: 8),
+              ],
+              if (ended)
+                AppAction(
+                  label: text.backToDashboard,
+                  icon: UiIconKind.home,
+                  onPressed: () =>
+                      Navigator.of(context).popUntil((route) => route.isFirst),
+                )
+              else
+                UiAction.primary(
+                  label: cubit.preview
+                      ? text.finishPreview
+                      : text.submitAttempt,
+                  leadingIcon: UiIconKind.check,
+                  isLoading: state.submitting,
+                  onPressed: cubit.preview
+                      ? () => cubit.submit()
+                      : !state.canWrite
+                      ? null
+                      : () => _confirmSubmit(context),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
-  String get _timerLabel {
-    final minutes = _remaining.inMinutes.toString().padLeft(2, '0');
-    final seconds = (_remaining.inSeconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
-  }
-
-  Future<void> _restoreAttempt() async {
-    final session = context.read<AuthenticationCubit>().state.session;
-    if (session == null) return;
-    try {
-      final attempt = await _repository.startOrRestore(
-        ownerId: session.userId,
-        examId: widget.examId,
-        duration: Duration(minutes: widget.durationMinutes),
-        practice: widget.practice,
-      );
-      if (!mounted) return;
-      setState(() {
-        _attemptId = attempt.id;
-        _deadlineAt = attempt.deadlineAt;
-        _answers
-          ..clear()
-          ..addAll(attempt.answers);
-        _revision = attempt.revision;
-        _locked = attempt.status != AttemptStatus.inProgress;
-        _loadFailure = null;
-        final remaining = attempt.deadlineAt.difference(DateTime.now().toUtc());
-        _remaining = remaining.isNegative ? Duration.zero : remaining;
-      });
-      unawaited(_preloadBooklet());
-      if (!_locked) _startTimer();
-    } on AttemptFailure catch (error) {
-      if (mounted) setState(() => _loadFailure = error);
-    } on Object {
-      if (mounted) {
-        setState(() => _loadFailure = const AttemptRemoteFailure());
-      }
-    }
-  }
-
-  void _startTimer() {
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      final deadline = _deadlineAt;
-      if (deadline == null) return;
-      final remaining = deadline.difference(DateTime.now().toUtc());
-      if (remaining.isNegative || remaining == Duration.zero) {
-        _timer?.cancel();
-        if (mounted) {
-          setState(() {
-            _remaining = Duration.zero;
-            _locked = true;
-          });
-        }
-        return;
-      }
-      if (mounted) setState(() => _remaining = remaining);
-    });
-  }
-
-  void _syncTimer() {
-    final deadline = _deadlineAt;
-    if (deadline == null || _locked) return;
-    final remaining = deadline.difference(DateTime.now().toUtc());
-    if (mounted) {
-      setState(
-        () => _remaining = remaining.isNegative ? Duration.zero : remaining,
-      );
-    }
-    if (remaining.isNegative || remaining == Duration.zero) {
-      _timer?.cancel();
-      return;
-    }
-    _startTimer();
-  }
-
-  Future<void> _saveAnswer(int answer) async {
-    final attemptId = _attemptId;
-    if (attemptId == null || _locked) return;
-    final previousAnswer = _answers[_question];
-    final previousRevision = _revision;
-    setState(() {
-      _answers[_question] = answer;
-      _saving = true;
-    });
-    try {
-      final saved = await _repository.saveAnswer(
-        attemptId: attemptId,
-        question: _question,
-        option: answer,
-        expectedRevision: previousRevision,
-      );
-      if (mounted) {
-        setState(() {
-          _revision = saved.revision;
-          _answers
-            ..clear()
-            ..addAll(saved.answers);
-        });
-      }
-    } on AttemptFailure catch (error) {
-      if (mounted) {
-        setState(() {
-          if (previousAnswer == null) {
-            _answers.remove(_question);
-          } else {
-            _answers[_question] = previousAnswer;
-          }
-        });
-      }
-      if (error is AttemptStaleRevisionFailure) await _restoreAttempt();
-      if (mounted) _showAttemptMessage(context, error);
-    } on Object {
-      if (mounted) {
-        _showAttemptMessage(context, const AttemptRemoteFailure());
-      }
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
   Future<void> _confirmSubmit(BuildContext context) async {
     final text = AppLocalizations.of(context)!;
+    final cubit = context.read<ParticipationCubit>();
+    final answered = cubit.state.answers.length;
+    final total = cubit.questionCount;
     final confirmed = await showAppDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(text.submitAttempt),
-        content: Text(text.submitAttemptDescription),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(text.submitAttemptDescription),
+            const SizedBox(height: 12),
+            Text('${text.answeredCount} · \u2066$answered / $total\u2069'),
+            Text('${text.unanswered} · \u2066${total - answered}\u2069'),
+          ],
+        ),
         actions: [
-          TextButton(
+          UiAction.quiet(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(text.cancel),
+            label: text.cancel,
           ),
-          FilledButton(
+          UiAction.primary(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(text.confirm),
+            label: text.confirm,
           ),
         ],
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    final attemptId = _attemptId;
-    if (attemptId == null) return;
-    final session = context.read<AuthenticationCubit>().state.session;
-    try {
-      final submitted = await _repository.submit(attemptId: attemptId);
-      if (session != null && !widget.isPreview && !_repository.isServerBacked) {
-        await LocalResultsRepository(
-          SharedPreferencesAsync(),
-        ).saveObjectiveResult(
-          ownerId: session.userId,
-          examOwnerId: widget.examOwnerId ?? session.userId,
-          examId: widget.examId,
-          answers: _answers,
-          questionCount: widget.questionCount,
-        );
-      }
-      if (mounted) {
-        setState(() {
-          _revision = submitted.revision;
-          _locked = true;
-        });
-      }
-      if (context.mounted) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute<void>(
-            builder: (_) => ExamResultsPage(
-              examId: widget.examId,
-              attemptId: _repository.isServerBacked ? submitted.id : null,
-              examTitle: widget.title,
-            ),
-          ),
-        );
-      }
-    } on AttemptFailure catch (error) {
-      if (context.mounted) _showAttemptMessage(context, error);
-    } on Object {
-      if (context.mounted) {
-        _showAttemptMessage(context, const AttemptRemoteFailure());
-      }
-    }
-  }
-
-  Future<void> _openBooklet() async {
-    if (!mounted) return;
-    setState(() => _bookletVisible = true);
-    if (_bookletData != null || _bookletLoading) return;
-    await _preloadBooklet();
-  }
-
-  Future<void> _preloadBooklet() async {
-    if (_bookletData != null || _bookletLoading) return;
-    if (mounted) setState(() => _bookletLoading = true);
-    try {
-      final bytes = await _bookletBytes();
-      if (bytes != null && mounted) setState(() => _bookletData = bytes);
-    } on AttemptFailure catch (error) {
-      if (mounted) _showAttemptMessage(context, error);
-    } on FileStorageFailure {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.networkUnavailable),
-          ),
-        );
-      }
-    } on Object {
-      if (mounted) {
-        _showAttemptMessage(context, const AttemptRemoteFailure());
-      }
-    } finally {
-      if (mounted) setState(() => _bookletLoading = false);
-    }
-  }
-
-  Future<Uint8List?> _bookletBytes() async {
-    if (_repository.isServerBacked) {
-      final attemptID = _attemptId;
-      if (attemptID == null) return null;
-      return _repository.readBooklet(attemptId: attemptID);
-    }
-    final fileID = widget.bookletFileId;
-    final session = context.read<AuthenticationCubit>().state.session;
-    if (fileID == null || session == null) return null;
-    return context.read<FileStorageRepository>().readBytesForOwner(
-      ownerId: widget.examOwnerId ?? session.userId,
-      fileId: fileID,
+    await context.read<ParticipationCubit>().submit(
+      confirmedRevision: state.record!.revision,
     );
   }
-
-  void _showAttemptMessage(BuildContext context, AttemptFailure failure) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(_messageFor(AppLocalizations.of(context)!, failure)),
-      ),
-    );
-  }
-
-  String _messageFor(AppLocalizations text, AttemptFailure failure) =>
-      switch (failure) {
-        AttemptStaleRevisionFailure() => text.attemptChanged,
-        AttemptExamUnavailableFailure() => text.examCodeUnavailable,
-        AttemptRemoteFailure() => text.networkUnavailable,
-        _ => text.attemptDeadlinePassed,
-      };
 }
 
 final class _ExamAppBarTitle extends StatelessWidget {
@@ -491,6 +455,8 @@ final class _ExamAppBarTitle extends StatelessWidget {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     return Text(
       title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
       style: TextStyle(
         color: theme.colors.ink0,
         fontFamily: isRtl
@@ -529,38 +495,6 @@ final class _AttemptLoadError extends StatelessWidget {
   );
 }
 
-final class _TimerBadge extends StatelessWidget {
-  const _TimerBadge({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.errorContainer,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppIcon(
-              kind: AppIconKind.stopwatch,
-              size: 17,
-              color: colors.onErrorContainer,
-            ),
-            const SizedBox(width: 6),
-            Text(label, style: TextStyle(color: colors.onErrorContainer)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 final class _BookletPreview extends StatelessWidget {
   const _BookletPreview({required this.onOpen});
 
@@ -569,37 +503,21 @@ final class _BookletPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
-    return Card(
-      child: SizedBox(
-        height: 300,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            CircleAvatar(
-              radius: 30,
-              backgroundColor: colors.primaryContainer,
-              child: AppIcon(
-                kind: AppIconKind.doc,
-                size: 28,
-                color: colors.onPrimaryContainer,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              text.questionBooklet,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 6),
-            Text(text.bookletPreviewDescription, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            TextButton.icon(
-              onPressed: onOpen,
-              icon: const AppIcon(kind: AppIconKind.external, size: 17),
-              label: Text(text.openBooklet),
-            ),
-          ],
-        ),
+    return UiSurface(
+      padding: const EdgeInsets.all(14),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        runSpacing: 8,
+        spacing: 12,
+        children: [
+          UiText.h3(text.questionBooklet),
+          UiAction.secondary(
+            label: text.openBooklet,
+            leadingIcon: UiIconKind.eye,
+            onPressed: onOpen,
+          ),
+        ],
       ),
     );
   }
@@ -607,11 +525,13 @@ final class _BookletPreview extends StatelessWidget {
 
 final class _AttemptContent extends StatelessWidget {
   const _AttemptContent({
+    required this.questionCount,
     required this.question,
     required this.selectedAnswer,
     required this.onAnswerSelected,
   });
 
+  final int questionCount;
   final int question;
   final int? selectedAnswer;
   final ValueChanged<int>? onAnswerSelected;
@@ -619,21 +539,24 @@ final class _AttemptContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    return Card(
+    return UiSurface(
+      padding: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${text.question} $question',
+              '${text.question} \u2066$question / $questionCount\u2069',
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(height: 16),
-            Text(
-              text.demoQuestion,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            if (questionCount > 0) ...[
+              const SizedBox(height: UiSpacing.sp2),
+              LinearProgressIndicator(value: question / questionCount),
+            ],
+            const SizedBox(height: UiSpacing.sp4),
+            UiText.h3(text.questionPrompt),
             const SizedBox(height: 24),
             Column(
               children: List.generate(
@@ -680,41 +603,33 @@ final class _AnswerChoice extends StatelessWidget {
       button: true,
       selected: selected,
       label: label,
-      child: InkWell(
+      child: UiPressable(
+        enabled: onTap != null,
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+        child: AnimatedContainer(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : UiTheme.of(context).motion.fast,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected
+                  ? UiTheme.of(context).colors.primary
+                  : Colors.transparent,
+            ),
+            color: selected
+                ? UiTheme.of(context).colors.primary.withValues(alpha: .12)
+                : null,
+          ),
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
           child: Row(
             children: [
-              _AnswerChoiceIndicator(selected: selected),
+              ExcludeSemantics(child: UiRadio(selected: selected)),
               const SizedBox(width: 12),
               Expanded(child: Text(label)),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-final class _AnswerChoiceIndicator extends StatelessWidget {
-  const _AnswerChoiceIndicator({required this.selected});
-
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
-      width: 24,
-      height: 24,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: selected ? colors.primary : colors.outline,
-          width: selected ? 7 : 2,
         ),
       ),
     );
@@ -738,7 +653,8 @@ final class _QuestionNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     final answered = answeredQuestions.toSet();
-    return Card(
+    return UiSurface(
+      padding: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -754,13 +670,11 @@ final class _QuestionNavigation extends StatelessWidget {
               runSpacing: 8,
               children: List.generate(
                 questionCount,
-                (index) => ChoiceChip(
-                  label: Text('${index + 1}'),
+                (index) => AppPageChoice(
+                  label: '${index + 1}',
                   selected: question == index + 1,
-                  avatar: answered.contains(index + 1)
-                      ? const AppIcon(kind: AppIconKind.check, size: 14)
-                      : null,
-                  onSelected: (_) => onQuestionSelected(index + 1),
+                  answered: answered.contains(index + 1),
+                  onPressed: () => onQuestionSelected(index + 1),
                 ),
               ),
             ),

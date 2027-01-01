@@ -1,242 +1,179 @@
-import 'package:flutter/material.dart';
+import 'package:manabi/features/exam_creation/widgets/authoring_header.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import 'package:azmoon_saz/app/l10n/app_localizations.dart';
-import 'package:azmoon_saz/app/widgets/app_back_button.dart';
-import 'package:azmoon_saz/features/authentication/cubit/authentication_cubit.dart';
-import 'package:azmoon_saz/features/exam_creation/cubit/exam_creation_cubit.dart';
-import 'package:azmoon_saz/features/exam_creation/data/exam_repository.dart';
-import 'package:azmoon_saz/features/exam_creation/data/local_answer_key_repository.dart';
-import 'package:azmoon_saz/features/exam_creation/data/local_file_storage_repository.dart';
-import 'package:azmoon_saz/features/exam_creation/models/exam_creation_type.dart';
+import 'package:manabi/app/l10n/app_localizations.dart';
+import 'package:manabi/app/widgets/app_back_button.dart';
+import 'package:manabi/app/widgets/app_action.dart';
+import 'package:manabi/features/exam_creation/cubit/exam_creation_cubit.dart';
+import 'package:manabi/features/exam_creation/data/exam_repository.dart';
+import 'package:manabi/features/exam_creation/models/exam_creation_type.dart';
+import 'package:manabi/features/exam_creation/widgets/authoring_summary.dart';
 
-final class ExamContentPage extends StatefulWidget {
+final class ExamContentPage extends StatelessWidget {
   const ExamContentPage({
     super.key,
     required this.examId,
     required this.questionCount,
   });
-
   final String examId;
   final int questionCount;
 
   @override
-  State<ExamContentPage> createState() => _ExamContentPageState();
-}
-
-final class _ExamContentPageState extends State<ExamContentPage> {
-  bool _bookletAttached = false;
-  String? _bookletName;
-  bool _uploading = false;
-  final Map<int, int> _answers = {};
-
-  @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final isObjective = context.select<ExamCreationCubit, bool>(
-      (cubit) => cubit.state.type == ExamCreationType.multipleChoice,
-    );
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        leading: const AppBackButton(),
-        title: Text(text.contentSetup),
-      ),
-      body: LayoutBuilder(
-        builder: (context, constraints) => Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 860),
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                constraints.maxWidth >= 600 ? 32 : 20,
-                constraints.maxWidth >= 600 ? 32 : 20,
-                constraints.maxWidth >= 600 ? 32 : 20,
-                (constraints.maxWidth >= 600 ? 32 : 20) +
-                    MediaQuery.viewPaddingOf(context).bottom,
-              ),
-              children: [
-                UiText.body(text.contentSetupDescription),
-                const SizedBox(height: 24),
-                _BookletCard(
-                  attached: _bookletAttached,
-                  name: _bookletName,
-                  uploading: _uploading,
-                  onTap: _uploadBooklet,
-                ),
-                if (isObjective) ...[
-                  const SizedBox(height: 28),
-                  UiText.h2(text.answerKey),
-                  const SizedBox(height: 6),
-                  UiText.body(text.answerKeyDescription),
-                  const SizedBox(height: 16),
-                  _AnswerKeyGrid(
-                    questionCount: widget.questionCount,
-                    answers: _answers,
-                    onChanged: (question, option) =>
-                        setState(() => _answers[question] = option),
+    final cubit = context.watch<ExamCreationCubit>();
+    final state = cubit.state;
+    final objective = state.type == ExamCreationType.multipleChoice;
+    final answers = state.answers;
+    final attached = state.bookletFileId != null;
+    final colors = UiTheme.of(context).colors;
+    final error = Theme.of(context).colorScheme.error;
+    return PopScope(
+      canPop: !state.busy,
+      child: Scaffold(
+        appBar: AppBar(
+          leading: const AppBackButton(),
+          title: Text(text.contentSetup),
+        ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 860),
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.all(UiSpacing.sp4),
+                    sliver: SliverList.list(
+                      children: [
+                        AuthoringHeader(
+                          section: text.contentSetup,
+                          position: 3,
+                        ),
+                        const SizedBox(height: UiSpacing.sp4),
+                        UiSurface(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              UiText.h3(text.questionBooklet),
+                              const SizedBox(height: UiSpacing.sp2),
+                              UiText.body(
+                                state.uploading
+                                    ? text.uploading
+                                    : attached
+                                    ? state.bookletName ?? text.attachedUnknown
+                                    : text.bookletMissing,
+                                color: colors.ink2,
+                              ),
+                              if (state.uploadError case final code?)
+                                Text(switch (code) {
+                                  'file_too_large' => text.fileTooLarge,
+                                  'storage_quota_exceeded' =>
+                                    text.storageQuotaExceeded,
+                                  'file_transfer_failed' =>
+                                    text.networkUnavailable,
+                                  'file_access_denied' => text.bookletDenied,
+                                  _ => text.invalidPdf,
+                                }, style: TextStyle(color: error)),
+                              const SizedBox(height: UiSpacing.sp3),
+                              UiAction.secondary(
+                                onPressed: state.busy
+                                    ? null
+                                    : cubit.uploadBooklet,
+                                leadingIcon: UiIconKind.upload,
+                                label: attached
+                                    ? text.replacePdf
+                                    : text.uploadBooklet,
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (state.busy) const LinearProgressIndicator(),
+                        if (objective) ...[
+                          const SizedBox(height: UiSpacing.sp6),
+                          UiText.h2(
+                            '${text.answerKey} · ${state.answered ?? "—"} / $questionCount',
+                          ),
+                          UiText.body(
+                            text.answerKeyDescription,
+                            color: colors.ink2,
+                          ),
+                          if (answers != null && questionCount > 0) ...[
+                            const SizedBox(height: UiSpacing.sp2),
+                            LinearProgressIndicator(
+                              value: (state.answered ?? 0) / questionCount,
+                            ),
+                            const SizedBox(height: UiSpacing.sp2),
+                          ],
+                          if (state.keyError != null) ...[
+                            Text(
+                              text.keyUnavailable,
+                              style: TextStyle(color: error),
+                            ),
+                            UiAction.quiet(
+                              onPressed: state.busy ? null : cubit.loadContent,
+                              label: text.retry,
+                            ),
+                          ],
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (objective && answers != null)
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: UiSpacing.sp4,
+                      ),
+                      sliver: SliverList.builder(
+                        itemCount: questionCount,
+                        itemBuilder: (context, index) => _AnswerRow(
+                          question: index + 1,
+                          selectedOption: answers[index + 1],
+                          onChanged: cubit.selectAnswer,
+                          optionLabels: [
+                            text.optionA,
+                            text.optionB,
+                            text.optionC,
+                            text.optionD,
+                          ],
+                        ),
+                      ),
+                    ),
+                  SliverPadding(
+                    padding: const EdgeInsets.all(UiSpacing.sp4),
+                    sliver: SliverList.list(
+                      children: [
+                        if (state.saveError case final code?)
+                          Text(
+                            draftMessage(text, code),
+                            style: TextStyle(color: error),
+                          ),
+                        AppAction(
+                          label: text.saveContent,
+                          isLoading: state.saving,
+                          onPressed:
+                              state.busy || (objective && answers == null)
+                              ? null
+                              : () async {
+                                  try {
+                                    await cubit.saveDraft();
+                                  } on ExamDraftFailure {
+                                    return;
+                                  }
+                                  if (context.mounted) {
+                                    Navigator.of(context).pop();
+                                  }
+                                },
+                        ),
+                      ],
+                    ),
                   ),
                 ],
-                const SizedBox(height: 28),
-                UiAction.primary(
-                  label: text.saveContent,
-                  leadingIcon: UiIconKind.check,
-                  onPressed: _saveContent,
-                ),
-              ],
+              ),
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Future<void> _uploadBooklet() async {
-    final session = context.read<AuthenticationCubit>().state.session;
-    if (session == null) return;
-    setState(() => _uploading = true);
-    try {
-      final file = await context.read<FileStorageRepository>().pickAndUploadPdf(
-        ownerId: session.userId,
-        examId: widget.examId,
-      );
-      if (!mounted) return;
-      if (file != null) {
-        context.read<ExamCreationCubit>().setBookletFileId(file.id);
-      }
-      setState(() {
-        _bookletAttached = file != null;
-        _bookletName = file?.name;
-        _uploading = false;
-      });
-    } on FileStorageFailure catch (error) {
-      if (!mounted) return;
-      setState(() => _uploading = false);
-      final text = AppLocalizations.of(context)!;
-      final message = switch (error.code) {
-        'file_too_large' => text.fileTooLarge,
-        'storage_quota_exceeded' => text.storageQuotaExceeded,
-        'file_transfer_failed' => text.networkUnavailable,
-        _ => text.invalidPdf,
-      };
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
-    }
-  }
-
-  Future<void> _saveContent() async {
-    final session = context.read<AuthenticationCubit>().state.session;
-    if (session == null) return;
-    try {
-      final cubit = context.read<ExamCreationCubit>();
-      await cubit.saveDraft();
-      if (!mounted) return;
-      if (cubit.state.type == ExamCreationType.multipleChoice) {
-        await context.read<AnswerKeyRepository>().save(
-          ownerId: session.userId,
-          examId: cubit.state.id,
-          answers: _answers,
-        );
-      }
-      if (mounted) Navigator.of(context).pop();
-    } on ExamDraftFailure catch (error) {
-      if (mounted) _showContentError(error.code);
-    } on AnswerKeyFailure catch (error) {
-      if (mounted) _showContentError(error.code);
-    }
-  }
-
-  void _showContentError(String code) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          code.endsWith('remote_failure')
-              ? AppLocalizations.of(context)!.networkUnavailable
-              : AppLocalizations.of(context)!.invalidExamDraft,
-        ),
-      ),
-    );
-  }
-}
-
-final class _BookletCard extends StatelessWidget {
-  const _BookletCard({
-    required this.attached,
-    required this.name,
-    required this.uploading,
-    required this.onTap,
-  });
-
-  final bool attached;
-  final String? name;
-  final bool uploading;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context)!;
-    return UiPressable(
-      onTap: onTap,
-      variant: UiPressableVariant.surface,
-      semanticLabel: attached ? text.bookletAttached : text.uploadBooklet,
-      child: UiSurface(
-        variant: UiSurfaceVariant.row,
-        child: ListTile(
-          contentPadding: const EdgeInsetsDirectional.fromSTEB(20, 12, 16, 12),
-          leading: UiIcon(
-            kind: attached ? UiIconKind.check : UiIconKind.upload,
-            size: 22,
-          ),
-          title: UiText.h3(
-            uploading
-                ? text.uploading
-                : attached
-                ? text.bookletAttached
-                : text.uploadBooklet,
-          ),
-          subtitle: UiText.body(
-            attached ? name ?? text.demoBookletName : text.bookletDescription,
-          ),
-          trailing: const UiIcon(kind: UiIconKind.left),
-        ),
-      ),
-    );
-  }
-}
-
-final class _AnswerKeyGrid extends StatelessWidget {
-  const _AnswerKeyGrid({
-    required this.questionCount,
-    required this.answers,
-    required this.onChanged,
-  });
-
-  final int questionCount;
-  final Map<int, int> answers;
-  final void Function(int question, int option) onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context)!;
-    return UiSurface(
-      child: Column(
-        children: [
-          ...List.generate(
-            questionCount,
-            (index) => _AnswerRow(
-              question: index + 1,
-              selectedOption: answers[index + 1],
-              onChanged: onChanged,
-              optionLabels: [
-                text.optionA,
-                text.optionB,
-                text.optionC,
-                text.optionD,
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -264,6 +201,8 @@ final class _AnswerRow extends StatelessWidget {
           SizedBox(width: 48, child: UiText.h3('$question')),
           Expanded(
             child: UiSegmentedChoice(
+              filled: true,
+              height: 56,
               value: (selectedOption ?? -1).toString(),
               options: [
                 for (var option = 0; option < optionLabels.length; option++)

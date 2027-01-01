@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart'
+import 'package:material_ui/material_ui.dart'
     show PopupMenuItem, RelativeRect, RoundedRectangleBorder, showMenu;
 import 'package:flutter/widgets.dart';
 
@@ -68,9 +68,8 @@ final class UiSelect extends StatelessWidget {
     }
 
     final anchorRenderObject = anchorContext.findRenderObject();
-    final overlayRenderObject = Overlay.maybeOf(
-      anchorContext,
-    )?.context.findRenderObject();
+    final overlayRenderObject = Overlay.maybeOf(anchorContext)?.context
+        .findRenderObject();
     if (anchorRenderObject is! RenderBox || overlayRenderObject is! RenderBox) {
       return;
     }

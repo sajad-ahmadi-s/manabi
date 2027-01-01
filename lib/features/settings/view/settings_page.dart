@@ -1,15 +1,18 @@
-import 'package:flutter/material.dart';
+import 'package:manabi/app/widgets/app_toast.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import 'package:azmoon_saz/app/l10n/app_localizations.dart';
-import 'package:azmoon_saz/app/widgets/app_back_button.dart';
-import 'package:azmoon_saz/app/widgets/app_color_scheme_preview.dart';
-import 'package:azmoon_saz/app/widgets/app_modal.dart';
-import 'package:azmoon_saz/features/settings/cubit/settings_cubit.dart';
-import 'package:azmoon_saz/features/settings/models/app_color_scheme.dart';
-import 'package:azmoon_saz/features/settings/models/app_locale.dart';
-import 'package:azmoon_saz/features/settings/models/app_theme_mode.dart';
+import 'package:manabi/app/l10n/app_localizations.dart';
+import 'package:manabi/features/settings/view/settings_button.dart';
+import 'package:manabi/app/widgets/app_color_scheme_preview.dart';
+import 'package:manabi/app/widgets/app_modal.dart';
+import 'package:manabi/features/settings/cubit/settings_cubit.dart';
+import 'package:manabi/features/settings/models/app_color_scheme.dart';
+import 'package:manabi/features/settings/models/app_locale.dart';
+import 'package:manabi/features/settings/models/app_theme_mode.dart';
+
+const _settingsWidth = 600.0;
 
 final class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -23,44 +26,133 @@ final class SettingsPage extends StatelessWidget {
         backgroundColor: UiTheme.of(context).colors.cream0,
         surfaceTintColor: const Color(0x00000000),
         automaticallyImplyLeading: false,
-        leading: const AppBackButton(),
-        title: Text(text.appTitle),
+        actions: [
+          SettingsButton(
+            close: true,
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+          const SizedBox(width: 8),
+        ],
+        title: Text(text.settings),
       ),
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: constraints.maxWidth > 640 ? 600 : double.infinity,
-              ),
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(
-                  24,
-                  24,
-                  24,
-                  24 + MediaQuery.viewPaddingOf(context).bottom,
-                ),
-                children: [
-                  const SizedBox(height: 4),
-                  UiText.h1(text.welcomeTitle),
-                  const SizedBox(height: 12),
-                  UiText.body(text.welcomeDescription),
-                  const SizedBox(height: 32),
-                  UiText.h3(text.appearance),
-                  const SizedBox(height: 12),
-                  const _ThemeModeSelector(),
-                  const SizedBox(height: 24),
-                  const _ColorSchemeSelector(),
-                  const SizedBox(height: 24),
-                  const _LocaleSelector(),
-                  const SizedBox(height: 16),
-                  const _SettingsFeedback(),
-                ],
-              ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _settingsWidth),
+            child: BlocConsumer<SettingsCubit, SettingsState>(
+              listenWhen: (before, after) =>
+                  before.status == SettingsStatus.saving &&
+                  after.status == SettingsStatus.success,
+              listener: (context, state) {
+                showAppToast(
+                  context,
+                  lookupAppLocalizations(Locale(state.locale.name))
+                      .settingsSaved,
+                );
+              },
+              builder: (context, state) {
+                if (state.errorMessage == 'load') {
+                  return Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          UiText.body(text.settingsReadError),
+                          const SizedBox(height: 16),
+                          UiAction.primary(
+                            label: text.retry,
+                            onPressed: context.read<SettingsCubit>().load,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+                if (state.status == SettingsStatus.loading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                return _Preferences(state: state);
+              },
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+final class _Preferences extends StatelessWidget {
+  const _Preferences({required this.state});
+  final SettingsState state;
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context)!;
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        if (state.status == SettingsStatus.error) ...[
+          Semantics(
+            liveRegion: true,
+            child: UiInlineMessage(
+              title: text.settingsError,
+              tone: UiFeedbackTone.danger,
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+        AbsorbPointer(
+          absorbing: state.status == SettingsStatus.saving,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              UiSurface(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    UiText.h3(text.appearance),
+                    const SizedBox(height: 16),
+                    UiText.small(
+                      text.theme,
+                      color: UiTheme.of(context).colors.ink2,
+                    ),
+                    const SizedBox(height: UiSpacing.sp2),
+                    _ThemeModeSelector(state.themeMode),
+                    const SizedBox(height: 16),
+                    _ColorSchemeSelector(state.colorScheme),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              UiSurface(child: _LocaleSelector(state.locale)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        UiText.h3(text.appearancePreview),
+        const SizedBox(height: 12),
+        UiSurface(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 12,
+                runSpacing: 8,
+                children: [
+                  UiText.h3(text.demoExamName),
+                  UiPill(label: text.examActive, tone: UiPillTone.success),
+                ],
+              ),
+              const SizedBox(height: 8),
+              UiText.body(
+                text.multipleChoice,
+                color: UiTheme.of(context).colors.ai4,
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -92,6 +184,8 @@ final class _BottomSheetSelect extends StatelessWidget {
         final selectedValue = await showAppBottomSheet<String>(
           context: context,
           builder: (sheetContext) => UiBottomSheet(
+            maxWidth: _settingsWidth,
+            maxHeightFactor: .94,
             title: label,
             onClose: () => Navigator.of(sheetContext).pop(),
             child: SingleChildScrollView(
@@ -101,19 +195,23 @@ final class _BottomSheetSelect extends StatelessWidget {
                   final isSelected = option.value == value;
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: UiPressable(
-                      onTap: () => Navigator.of(sheetContext).pop(option.value),
-                      semanticLabel: option.label,
-                      child: UiListItem(
-                        title: option.label,
-                        leading: option.leading,
-                        trailing: isSelected
-                            ? UiIcon(
-                                kind: UiIconKind.check,
-                                size: 18,
-                                color: UiTheme.of(context).colors.sage0,
-                              )
-                            : null,
+                    child: Semantics(
+                      selected: isSelected,
+                      child: UiPressable(
+                        onTap: () =>
+                            Navigator.of(sheetContext).pop(option.value),
+                        semanticLabel: option.label,
+                        child: UiListItem(
+                          title: option.label,
+                          leading: option.leading,
+                          trailing: isSelected
+                              ? UiIcon(
+                                  kind: UiIconKind.check,
+                                  size: 18,
+                                  color: UiTheme.of(context).colors.primary,
+                                )
+                              : null,
+                        ),
                       ),
                     ),
                   );
@@ -122,7 +220,9 @@ final class _BottomSheetSelect extends StatelessWidget {
             ),
           ),
         );
-        if (selectedValue != null && selectedValue != value) {
+        if (context.mounted &&
+            selectedValue != null &&
+            selectedValue != value) {
           onChanged(selectedValue);
         }
       },
@@ -131,182 +231,87 @@ final class _BottomSheetSelect extends StatelessWidget {
 }
 
 final class _ColorSchemeSelector extends StatelessWidget {
-  const _ColorSchemeSelector();
+  const _ColorSchemeSelector(this.selected);
+  final AppColorScheme selected;
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    return BlocBuilder<SettingsCubit, SettingsState>(
-      buildWhen: (previous, current) =>
-          previous.colorScheme != current.colorScheme,
-      builder: (context, state) => _BottomSheetSelect(
-        label: text.colorScheme,
-        value: state.colorScheme.name,
-        options: [
+    return _BottomSheetSelect(
+      label: text.colorScheme,
+      value: selected.name,
+      options: [
+        for (final scheme in AppColorScheme.values)
           UiSelectOption(
-            value: AppColorScheme.paper.name,
-            label: text.paperScheme,
-            leading: const AppColorSchemePreview(
-              colorScheme: AppColorScheme.paper,
-            ),
+            value: scheme.name,
+            leading: AppColorSchemePreview(colorScheme: scheme),
+            label: switch (scheme) {
+              AppColorScheme.paper => text.paperScheme,
+              AppColorScheme.sand => text.sandScheme,
+              AppColorScheme.mist => text.mistScheme,
+              AppColorScheme.sage => text.sageScheme,
+              AppColorScheme.lavender => text.lavenderScheme,
+              AppColorScheme.rose => text.roseScheme,
+              AppColorScheme.porcelain => text.porcelainScheme,
+              AppColorScheme.midnight => text.midnightScheme,
+              AppColorScheme.charcoal => text.charcoalScheme,
+              AppColorScheme.obsidian => text.obsidianScheme,
+            },
           ),
-          UiSelectOption(
-            value: AppColorScheme.sand.name,
-            label: text.sandScheme,
-            leading: const AppColorSchemePreview(
-              colorScheme: AppColorScheme.sand,
-            ),
-          ),
-          UiSelectOption(
-            value: AppColorScheme.mist.name,
-            label: text.mistScheme,
-            leading: const AppColorSchemePreview(
-              colorScheme: AppColorScheme.mist,
-            ),
-          ),
-          UiSelectOption(
-            value: AppColorScheme.sage.name,
-            label: text.sageScheme,
-            leading: const AppColorSchemePreview(
-              colorScheme: AppColorScheme.sage,
-            ),
-          ),
-          UiSelectOption(
-            value: AppColorScheme.lavender.name,
-            label: text.lavenderScheme,
-            leading: const AppColorSchemePreview(
-              colorScheme: AppColorScheme.lavender,
-            ),
-          ),
-          UiSelectOption(
-            value: AppColorScheme.rose.name,
-            label: text.roseScheme,
-            leading: const AppColorSchemePreview(
-              colorScheme: AppColorScheme.rose,
-            ),
-          ),
-          UiSelectOption(
-            value: AppColorScheme.porcelain.name,
-            label: text.porcelainScheme,
-            leading: const AppColorSchemePreview(
-              colorScheme: AppColorScheme.porcelain,
-            ),
-          ),
-          UiSelectOption(
-            value: AppColorScheme.midnight.name,
-            label: text.midnightScheme,
-            leading: const AppColorSchemePreview(
-              colorScheme: AppColorScheme.midnight,
-            ),
-          ),
-          UiSelectOption(
-            value: AppColorScheme.charcoal.name,
-            label: text.charcoalScheme,
-            leading: const AppColorSchemePreview(
-              colorScheme: AppColorScheme.charcoal,
-            ),
-          ),
-          UiSelectOption(
-            value: AppColorScheme.obsidian.name,
-            label: text.obsidianScheme,
-            leading: const AppColorSchemePreview(
-              colorScheme: AppColorScheme.obsidian,
-            ),
-          ),
-        ],
-        onChanged: (value) => context.read<SettingsCubit>().selectColorScheme(
-          AppColorScheme.values.byName(value),
-        ),
+      ],
+      onChanged: (value) => context.read<SettingsCubit>().selectColorScheme(
+        AppColorScheme.values.byName(value),
       ),
     );
   }
 }
 
 final class _ThemeModeSelector extends StatelessWidget {
-  const _ThemeModeSelector();
+  const _ThemeModeSelector(this.selected);
+  final AppThemeMode selected;
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    return BlocBuilder<SettingsCubit, SettingsState>(
-      buildWhen: (previous, current) => previous.themeMode != current.themeMode,
-      builder: (context, state) => UiSegmentedChoice(
-        value: state.themeMode.name,
-        options: [
-          UiSegmentedChoiceOption(
-            value: AppThemeMode.system.name,
-            label: text.systemTheme,
-          ),
-          UiSegmentedChoiceOption(
-            value: AppThemeMode.light.name,
-            label: text.lightTheme,
-          ),
-          UiSegmentedChoiceOption(
-            value: AppThemeMode.dark.name,
-            label: text.darkTheme,
-          ),
-        ],
-        onChanged: (value) => context.read<SettingsCubit>().selectThemeMode(
-          AppThemeMode.values.byName(value),
+    return UiSegmentedChoice(
+      value: selected.name,
+      options: [
+        UiSegmentedChoiceOption(
+          value: AppThemeMode.system.name,
+          label: text.systemTheme,
         ),
+        UiSegmentedChoiceOption(
+          value: AppThemeMode.light.name,
+          label: text.lightTheme,
+        ),
+        UiSegmentedChoiceOption(
+          value: AppThemeMode.dark.name,
+          label: text.darkTheme,
+        ),
+      ],
+      onChanged: (value) => context.read<SettingsCubit>().selectThemeMode(
+        AppThemeMode.values.byName(value),
       ),
     );
   }
 }
 
 final class _LocaleSelector extends StatelessWidget {
-  const _LocaleSelector();
+  const _LocaleSelector(this.selected);
+  final AppLocale selected;
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    return BlocBuilder<SettingsCubit, SettingsState>(
-      buildWhen: (previous, current) => previous.locale != current.locale,
-      builder: (context, state) => _BottomSheetSelect(
-        label: text.language,
-        value: state.locale.name,
-        options: [
-          UiSelectOption(value: AppLocale.fa.name, label: text.persian),
-          UiSelectOption(value: AppLocale.en.name, label: text.english),
-        ],
-        onChanged: (value) => context.read<SettingsCubit>().selectLocale(
-          AppLocale.values.byName(value),
-        ),
-      ),
-    );
-  }
-}
-
-final class _SettingsFeedback extends StatelessWidget {
-  const _SettingsFeedback();
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context)!;
-    return BlocBuilder<SettingsCubit, SettingsState>(
-      buildWhen: (previous, current) => previous.status != current.status,
-      builder: (context, state) => AnimatedSwitcher(
-        duration: const Duration(milliseconds: 260),
-        reverseDuration: const Duration(milliseconds: 180),
-        switchInCurve: Curves.easeOutCubic,
-        switchOutCurve: Curves.easeInCubic,
-        transitionBuilder: (child, animation) => FadeTransition(
-          opacity: animation,
-          child: SizeTransition(sizeFactor: animation, child: child),
-        ),
-        child: switch (state.status) {
-          SettingsStatus.error => UiInlineMessage(
-            key: const ValueKey('settings-error'),
-            title: text.settingsError,
-            tone: UiFeedbackTone.danger,
-          ),
-          SettingsStatus.success => UiInlineMessage(
-            key: const ValueKey('settings-success'),
-            title: text.settingsSaved,
-            tone: UiFeedbackTone.success,
-          ),
-          _ => const SizedBox.shrink(key: ValueKey('settings-hidden')),
-        },
+    return _BottomSheetSelect(
+      label: text.language,
+      value: selected.name,
+      options: [
+        UiSelectOption(value: AppLocale.fa.name, label: text.persian),
+        UiSelectOption(value: AppLocale.en.name, label: text.english),
+      ],
+      onChanged: (value) => context.read<SettingsCubit>().selectLocale(
+        AppLocale.values.byName(value),
       ),
     );
   }

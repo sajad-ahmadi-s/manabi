@@ -1,13 +1,13 @@
 import 'package:dio/dio.dart';
 
-import 'package:azmoon_saz/core/network/api_failure.dart';
-import 'package:azmoon_saz/core/network/api_models.dart';
-import 'package:azmoon_saz/core/network/azmoon_saz_api.dart';
-import 'package:azmoon_saz/features/exam_creation/models/exam_creation_type.dart';
-import 'package:azmoon_saz/features/exam_creation/models/exam_draft.dart';
-import 'package:azmoon_saz/features/exam_creation/data/exam_repository.dart';
+import 'package:manabi/core/network/api_failure.dart';
+import 'package:manabi/core/network/api_models.dart';
+import 'package:manabi/core/network/azmoon_saz_api.dart';
+import 'package:manabi/features/exam_creation/models/exam_creation_type.dart';
+import 'package:manabi/features/exam_creation/models/exam_draft.dart';
+import 'package:manabi/features/exam_creation/data/exam_repository.dart';
 
-/// Persists organizer exam drafts through the Azmoon Saz API.
+/// Persists organizer exam drafts through the Manabi API.
 final class RemoteExamRepository implements ExamRepository {
   RemoteExamRepository(this._api);
 
@@ -141,6 +141,10 @@ final class RemoteExamRepository implements ExamRepository {
 
   ExamDraftFailure _examFailure(ApiFailure failure) => switch (failure.code) {
     'invalid_exam' || 'invalid_request' => const InvalidExamDraftFailure(),
+    'invalid_session' ||
+    'access_denied' ||
+    'exam_not_found' ||
+    'invalid_exam_state' => const ExamUnavailableFailure(),
     'quota_exceeded' => const ExamQuotaExceededFailure(),
     _ => const ExamRemoteFailure(),
   };

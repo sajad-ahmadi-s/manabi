@@ -2,7 +2,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 // ignore_for_file: type=lint
-// ignore_for_file: invalid_use_of_protected_member
 // ignore_for_file: unused_element, unnecessary_cast, override_on_non_overriding_member
 // ignore_for_file: strict_raw_type, inference_failure_on_untyped_parameter
 
@@ -210,6 +209,31 @@ class LocalDescriptiveAttemptMapper
     'submitted',
     _$submitted,
   );
+  static String? _$attemptId(LocalDescriptiveAttempt v) => v.attemptId;
+  static const Field<LocalDescriptiveAttempt, String> _f$attemptId = Field(
+    'attemptId',
+    _$attemptId,
+    opt: true,
+  );
+  static DateTime? _$deadline(LocalDescriptiveAttempt v) => v.deadline;
+  static const Field<LocalDescriptiveAttempt, DateTime> _f$deadline = Field(
+    'deadline',
+    _$deadline,
+    opt: true,
+  );
+  static DateTime? _$serverTime(LocalDescriptiveAttempt v) => v.serverTime;
+  static const Field<LocalDescriptiveAttempt, DateTime> _f$serverTime = Field(
+    'serverTime',
+    _$serverTime,
+    opt: true,
+  );
+  static bool _$expired(LocalDescriptiveAttempt v) => v.expired;
+  static const Field<LocalDescriptiveAttempt, bool> _f$expired = Field(
+    'expired',
+    _$expired,
+    opt: true,
+    def: false,
+  );
 
   @override
   final MappableFields<LocalDescriptiveAttempt> fields = const {
@@ -217,6 +241,10 @@ class LocalDescriptiveAttemptMapper
     #examId: _f$examId,
     #pages: _f$pages,
     #submitted: _f$submitted,
+    #attemptId: _f$attemptId,
+    #deadline: _f$deadline,
+    #serverTime: _f$serverTime,
+    #expired: _f$expired,
   };
 
   static LocalDescriptiveAttempt _instantiate(DecodingData data) {
@@ -225,6 +253,10 @@ class LocalDescriptiveAttemptMapper
       examId: data.dec(_f$examId),
       pages: data.dec(_f$pages),
       submitted: data.dec(_f$submitted),
+      attemptId: data.dec(_f$attemptId),
+      deadline: data.dec(_f$deadline),
+      serverTime: data.dec(_f$serverTime),
+      expired: data.dec(_f$expired),
     );
   }
 
@@ -309,6 +341,10 @@ abstract class LocalDescriptiveAttemptCopyWith<
     String? examId,
     List<LocalAnswerImage>? pages,
     bool? submitted,
+    String? attemptId,
+    DateTime? deadline,
+    DateTime? serverTime,
+    bool? expired,
   });
   LocalDescriptiveAttemptCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(
     Then<$Out2, $R2> t,
@@ -341,12 +377,20 @@ class _LocalDescriptiveAttemptCopyWithImpl<$R, $Out>
     String? examId,
     List<LocalAnswerImage>? pages,
     bool? submitted,
+    Object? attemptId = $none,
+    Object? deadline = $none,
+    Object? serverTime = $none,
+    bool? expired,
   }) => $apply(
     FieldCopyWithData({
       if (ownerId != null) #ownerId: ownerId,
       if (examId != null) #examId: examId,
       if (pages != null) #pages: pages,
       if (submitted != null) #submitted: submitted,
+      if (attemptId != $none) #attemptId: attemptId,
+      if (deadline != $none) #deadline: deadline,
+      if (serverTime != $none) #serverTime: serverTime,
+      if (expired != null) #expired: expired,
     }),
   );
   @override
@@ -355,6 +399,10 @@ class _LocalDescriptiveAttemptCopyWithImpl<$R, $Out>
     examId: data.get(#examId, or: $value.examId),
     pages: data.get(#pages, or: $value.pages),
     submitted: data.get(#submitted, or: $value.submitted),
+    attemptId: data.get(#attemptId, or: $value.attemptId),
+    deadline: data.get(#deadline, or: $value.deadline),
+    serverTime: data.get(#serverTime, or: $value.serverTime),
+    expired: data.get(#expired, or: $value.expired),
   );
 
   @override

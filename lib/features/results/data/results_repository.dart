@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:azmoon_saz/features/results/models/organizer_exam_results.dart';
-import 'package:azmoon_saz/features/results/models/student_exam_result.dart';
+import 'package:manabi/features/results/models/organizer_exam_results.dart';
+import 'package:manabi/features/results/models/student_exam_result.dart';
 
 sealed class ResultsFailure implements Exception {
   const ResultsFailure(this.code);

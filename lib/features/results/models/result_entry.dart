@@ -27,4 +27,5 @@ final class ResultEntry with ResultEntryMappable {
   final int wrongCount;
   final int unansweredCount;
   final int rank;
+  bool get hasQuestionCounts => correctCount + wrongCount + unansweredCount > 0;
 }

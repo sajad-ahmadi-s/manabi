@@ -1,4 +1,8 @@
 import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:manabi/features/descriptive_participation/logic/written_rules.dart';
+import 'package:manabi/features/exam_creation/data/local_file_storage_repository.dart';
 
 import 'package:dart_mappable/dart_mappable.dart';
 import 'package:file_picker/file_picker.dart';
@@ -30,12 +34,20 @@ final class LocalDescriptiveAttempt with LocalDescriptiveAttemptMappable {
     required this.examId,
     required this.pages,
     required this.submitted,
+    this.attemptId,
+    this.deadline,
+    this.serverTime,
+    this.expired = false,
   });
 
   final String ownerId;
   final String examId;
   final List<LocalAnswerImage> pages;
   final bool submitted;
+  final bool expired;
+  final String? attemptId;
+  final DateTime? deadline;
+  final DateTime? serverTime;
 }
 
 @MappableClass()
@@ -45,51 +57,59 @@ final class LocalDescriptiveAttempts with LocalDescriptiveAttemptsMappable {
   final List<LocalDescriptiveAttempt> attempts;
 }
 
-sealed class DescriptiveStorageFailure implements Exception {
-  const DescriptiveStorageFailure(this.code);
+typedef AnswerUpload = ({String name, Uint8List bytes, String mediaType});
 
-  final String code;
-}
-
-final class InvalidAnswerImageFailure extends DescriptiveStorageFailure {
-  const InvalidAnswerImageFailure() : super('invalid_image');
-}
-
-final class AnswerImageTooLargeFailure extends DescriptiveStorageFailure {
-  const AnswerImageTooLargeFailure() : super('image_too_large');
+Future<AnswerUpload?> pickAnswerPage() async {
+  final file = await FilePicker.pickFile(
+    type: FileType.custom,
+    allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
+  );
+  if (file == null) return null;
+  if ((await file.length() ?? 0) > maxPageBytes) throw WrittenIssue.tooLarge;
+  final bytes = await file.readAsBytes();
+  final mediaType = answerMediaType(bytes);
+  if (mediaType == null) throw WrittenIssue.invalidImage;
+  return (name: file.name, bytes: bytes, mediaType: mediaType);
 }
 
 abstract interface class DescriptiveRepository {
+  Future<Uint8List> readPage(
+    LocalDescriptiveAttempt attempt,
+    LocalAnswerImage page,
+  );
   Future<LocalDescriptiveAttempt> read({
     required String ownerId,
     required String examId,
+    String? attemptId,
   });
-  Future<LocalDescriptiveAttempt?> pickAndAddImage({
-    required String ownerId,
-    required String examId,
+  Future<Uint8List?> booklet(
+    LocalDescriptiveAttempt attempt, {
+    String? fileId,
+    String? examOwnerId,
   });
-  Future<LocalDescriptiveAttempt> removeImage({
-    required String ownerId,
-    required String examId,
-    required int index,
-  });
-  Future<LocalDescriptiveAttempt> submit({
-    required String ownerId,
-    required String examId,
-  });
+  Future<void> add(LocalDescriptiveAttempt attempt, AnswerUpload upload);
+  Future<void> removeImage(LocalDescriptiveAttempt attempt, String imageId);
+  Future<void> submit(LocalDescriptiveAttempt attempt);
 }
 
 final class LocalDescriptiveRepository implements DescriptiveRepository {
-  LocalDescriptiveRepository(this._preferences);
+  LocalDescriptiveRepository(this._preferences, this._files);
+  final FileStorageRepository _files;
 
+  @override
+  Future<Uint8List> readPage(
+    LocalDescriptiveAttempt attempt,
+    LocalAnswerImage page,
+  ) async => base64Decode(page.content);
   static const _key = 'local_descriptive.attempts';
-  static const _maxImageBytes = 10 * 1024 * 1024;
+
   final SharedPreferencesAsync _preferences;
 
   @override
   Future<LocalDescriptiveAttempt> read({
     required String ownerId,
     required String examId,
+    String? attemptId,
   }) async {
     return (await _readAttempts())
             .where(
@@ -99,84 +119,54 @@ final class LocalDescriptiveRepository implements DescriptiveRepository {
         LocalDescriptiveAttempt(
           ownerId: ownerId,
           examId: examId,
+
           pages: const [],
           submitted: false,
         );
   }
 
   @override
-  Future<LocalDescriptiveAttempt?> pickAndAddImage({
-    required String ownerId,
-    required String examId,
+  Future<Uint8List?> booklet(
+    LocalDescriptiveAttempt attempt, {
+    String? fileId,
+    String? examOwnerId,
   }) async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['jpg', 'jpeg', 'png'],
-      withData: true,
+    final id = fileId;
+    if (id == null) return null;
+    return _files.readBytesForOwner(
+      ownerId: examOwnerId ?? attempt.ownerId,
+      fileId: id,
+      examId: attempt.examId,
     );
-    if (result == null || result.files.isEmpty) return null;
-    final file = result.files.single;
-    final bytes = file.bytes;
-    if (bytes == null || bytes.isEmpty) throw const InvalidAnswerImageFailure();
-    if (file.size > _maxImageBytes) throw const AnswerImageTooLargeFailure();
-    final extension = file.extension?.toLowerCase();
-    final mimeType = extension == 'png' ? 'image/png' : 'image/jpeg';
-    final current = await read(ownerId: ownerId, examId: examId);
-    if (current.submitted) return current;
-    final updated = LocalDescriptiveAttempt(
-      ownerId: ownerId,
-      examId: examId,
-      pages: [
-        ...current.pages,
-        LocalAnswerImage(
-          id: 'image-${DateTime.now().microsecondsSinceEpoch}',
-          name: file.name,
-          mimeType: mimeType,
-          sizeBytes: file.size,
-          content: base64Encode(bytes),
+  }
+
+  @override
+  Future<void> add(LocalDescriptiveAttempt attempt, AnswerUpload upload) async {
+    final page = LocalAnswerImage(
+      id: 'image-${DateTime.now().microsecondsSinceEpoch}',
+      name: upload.name,
+      mimeType: upload.mediaType,
+      sizeBytes: upload.bytes.length,
+      content: base64Encode(upload.bytes),
+    );
+    await _save(attempt.copyWith(pages: [...attempt.pages, page]));
+  }
+
+  @override
+  Future<void> removeImage(LocalDescriptiveAttempt attempt, String imageId) =>
+      _save(
+        attempt.copyWith(
+          pages: attempt.pages.where((p) => p.id != imageId).toList(),
         ),
-      ],
-      submitted: false,
-    );
-    await _save(updated);
-    return updated;
-  }
-
+      );
   @override
-  Future<LocalDescriptiveAttempt> removeImage({
-    required String ownerId,
-    required String examId,
-    required int index,
-  }) async {
-    final current = await read(ownerId: ownerId, examId: examId);
-    if (current.submitted) return current;
-    final pages = [...current.pages]..removeAt(index);
-    final updated = LocalDescriptiveAttempt(
-      ownerId: ownerId,
-      examId: examId,
-      pages: pages,
-      submitted: false,
-    );
-    await _save(updated);
-    return updated;
-  }
+  Future<void> submit(LocalDescriptiveAttempt attempt) =>
+      _save(attempt.copyWith(submitted: true));
 
-  @override
-  Future<LocalDescriptiveAttempt> submit({
-    required String ownerId,
-    required String examId,
-  }) async {
-    final current = await read(ownerId: ownerId, examId: examId);
-    final updated = LocalDescriptiveAttempt(
-      ownerId: ownerId,
-      examId: examId,
-      pages: current.pages,
-      submitted: true,
-    );
-    await _save(updated);
-    return updated;
-  }
-
+  Future<List<LocalDescriptiveAttempt>> submittedForExam(String examId) async =>
+      (await _readAttempts())
+          .where((a) => a.examId == examId && a.submitted)
+          .toList(growable: false);
   Future<List<LocalDescriptiveAttempt>> _readAttempts() async {
     final raw = await _preferences.getString(_key);
     if (raw == null || raw.isEmpty) return [];

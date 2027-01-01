@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:azmoon_saz/core/network/api_client.dart';
-import 'package:azmoon_saz/core/network/api_configuration.dart';
-import 'package:azmoon_saz/core/network/api_credentials_store.dart';
-import 'package:azmoon_saz/features/exam_creation/data/remote_exam_repository.dart';
-import 'package:azmoon_saz/features/exam_creation/models/exam_creation_type.dart';
-import 'package:azmoon_saz/features/exam_creation/models/exam_draft.dart';
+import 'package:manabi/core/network/api_client.dart';
+import 'package:manabi/core/network/api_configuration.dart';
+import 'package:manabi/core/network/api_credentials_store.dart';
+import 'package:manabi/features/exam_creation/data/remote_exam_repository.dart';
+import 'package:manabi/features/exam_creation/models/exam_creation_type.dart';
+import 'package:manabi/features/exam_creation/models/exam_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

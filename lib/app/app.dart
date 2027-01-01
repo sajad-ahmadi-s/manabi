@@ -1,24 +1,26 @@
-import 'package:flutter/material.dart';
+import 'package:manabi/app/widgets/app_toast.dart';
+import 'package:manabi/app/widgets/app_action.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import 'package:azmoon_saz/features/settings/cubit/settings_cubit.dart';
-import 'package:azmoon_saz/core/connectivity/connectivity_cubit.dart';
-import 'package:azmoon_saz/features/authentication/cubit/authentication_cubit.dart';
-import 'package:azmoon_saz/features/authentication/models/account_role.dart';
-import 'package:azmoon_saz/features/authentication/view/authentication_page.dart';
-import 'package:azmoon_saz/features/settings/models/app_theme_mode.dart';
-import 'package:azmoon_saz/features/settings/models/app_color_scheme.dart';
-import 'package:azmoon_saz/features/dashboard/cubit/dashboard_cubit.dart';
-import 'package:azmoon_saz/features/dashboard/data/dashboard_repository.dart';
-import 'package:azmoon_saz/features/dashboard/data/local_dashboard_repository.dart';
-import 'package:azmoon_saz/features/dashboard/view/dashboard_page.dart';
-import 'package:azmoon_saz/app/app_dependencies.dart';
-import 'package:azmoon_saz/app/l10n/app_localizations.dart';
-import 'package:azmoon_saz/app/theme/app_theme.dart';
-import 'package:azmoon_saz/app/theme/no_overscroll_scroll_behavior.dart';
-import 'package:azmoon_saz/app/theme/tokens/app_color_tokens.dart';
+import 'package:manabi/features/settings/cubit/settings_cubit.dart';
+import 'package:manabi/core/connectivity/connectivity_cubit.dart';
+import 'package:manabi/features/authentication/cubit/authentication_cubit.dart';
+import 'package:manabi/features/authentication/models/account_role.dart';
+import 'package:manabi/features/authentication/view/authentication_page.dart';
+import 'package:manabi/features/settings/models/app_theme_mode.dart';
+import 'package:manabi/features/dashboard/cubit/dashboard_cubit.dart';
+import 'package:manabi/features/dashboard/data/dashboard_repository.dart';
+import 'package:manabi/features/dashboard/data/local_dashboard_repository.dart';
+import 'package:manabi/features/dashboard/view/dashboard_page.dart';
+import 'package:manabi/app/app_dependencies.dart';
+import 'package:manabi/app/widgets/startup_page.dart';
+import 'package:manabi/app/l10n/app_localizations.dart';
+import 'package:manabi/app/theme/app_theme.dart';
+import 'package:manabi/app/theme/no_overscroll_scroll_behavior.dart';
+import 'package:manabi/app/theme/tokens/app_color_tokens.dart';
 
 final class AzmoonSazApp extends StatelessWidget {
   const AzmoonSazApp({
@@ -42,13 +44,37 @@ final class AzmoonSazApp extends StatelessWidget {
                     DashboardCubit(DemoDashboardRepository())..load(),
                 child: const DashboardPage(),
               )
-            : BlocBuilder<AuthenticationCubit, AuthenticationState>(
+            : BlocConsumer<AuthenticationCubit, AuthenticationState>(
                 bloc: authenticationCubit,
+                listenWhen: (before, after) =>
+                    before.session != null &&
+                    (after.session == null ||
+                        after.status == AuthenticationStatus.error),
+                listener: (context, state) {
+                  if (state.session == null) {
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                    return;
+                  }
+                  final text = AppLocalizations.of(context)!;
+                  showAppToast(
+                    context,
+                    text.networkUnavailable,
+                    tone: UiFeedbackTone.warning,
+                    actionLabel: text.offlineRetry,
+                    onAction: authenticationCubit!.restoreSession,
+                  );
+                },
+                buildWhen: (before, after) {
+                  if (after.status == AuthenticationStatus.restoring) {
+                    return before.status == AuthenticationStatus.initial;
+                  }
+                  return after.status != AuthenticationStatus.error ||
+                      after.session == null;
+                },
                 builder: (context, authentication) =>
                     switch (authentication.status) {
                       AuthenticationStatus.initial ||
-                      AuthenticationStatus.restoring =>
-                        const _AuthenticationLoadingPage(),
+                      AuthenticationStatus.restoring => const StartupPage(),
                       AuthenticationStatus.loading ||
                       AuthenticationStatus.error => const AuthenticationPage(),
                       AuthenticationStatus.success
@@ -80,36 +106,45 @@ final class AzmoonSazApp extends StatelessWidget {
                                 canManageExams:
                                     authentication.session!.role.canManageExams,
                               ),
+                          exams: authentication.session!.role.canManageExams
+                              ? dependencies?.examRepository
+                              : null,
                         )..load(),
                         child: DashboardPage(
                           canManageExams:
                               authentication.session!.role.canManageExams,
-                          examRepository: dependencies?.examRepository,
+                          examRepository:
+                              authentication.session!.role.canManageExams
+                              ? dependencies?.examRepository
+                              : null,
                         ),
                       ),
                     },
               );
-        return UiTheme(
-          data: _uiThemeFor(settings.colorScheme, settings.themeMode),
-          child: MaterialApp(
-            debugShowCheckedModeBanner: false,
-            scrollBehavior: const NoOverscrollScrollBehavior(),
-            onGenerateTitle: (context) =>
-                AppLocalizations.of(context)!.appTitle,
-            locale: Locale(settings.locale.name),
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            theme: AppTheme.light(settings.colorScheme),
-            darkTheme: AppTheme.dark(settings.colorScheme),
-            themeMode: switch (settings.themeMode) {
-              AppThemeMode.system => ThemeMode.system,
-              AppThemeMode.light => ThemeMode.light,
-              AppThemeMode.dark => ThemeMode.dark,
-            },
-            home: connectivityCubit == null
-                ? home
-                : _ConnectivityAwareHome(child: home),
+        return MaterialApp(
+          builder: (context, navigator) => UiTheme(
+            data: AppColorTokens.theme(
+              settings.colorScheme,
+              Theme.of(context).brightness,
+            ),
+            child: connectivityCubit == null
+                ? navigator!
+                : _ConnectivityAwareHome(child: navigator!),
           ),
+          debugShowCheckedModeBanner: false,
+          scrollBehavior: const NoOverscrollScrollBehavior(),
+          onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
+          locale: Locale(settings.locale.name),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: AppTheme.light(settings.colorScheme),
+          darkTheme: AppTheme.dark(settings.colorScheme),
+          themeMode: switch (settings.themeMode) {
+            AppThemeMode.system => ThemeMode.system,
+            AppThemeMode.light => ThemeMode.light,
+            AppThemeMode.dark => ThemeMode.dark,
+          },
+          home: home,
         );
       },
     );
@@ -127,8 +162,14 @@ final class _ConnectivityAwareHome extends StatelessWidget {
       builder: (context, connectivity) {
         return Column(
           children: [
-            if (connectivity.isDisconnected) const _OfflineBanner(),
-            Expanded(child: child),
+            if (connectivity.isDisconnected)
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(context).height * .32,
+                ),
+                child: const SingleChildScrollView(child: _OfflineBanner()),
+              ),
+            Expanded(key: const ValueKey('routes'), child: child),
           ],
         );
       },
@@ -148,7 +189,12 @@ final class _OfflineBanner extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            UiSpacing.sp4,
+            UiSpacing.sp2,
+            UiSpacing.sp2,
+            UiSpacing.sp2,
+          ),
           child: Row(
             children: [
               Icon(Icons.wifi_off_rounded, color: scheme.onErrorContainer),
@@ -159,9 +205,13 @@ final class _OfflineBanner extends StatelessWidget {
                   style: TextStyle(color: scheme.onErrorContainer),
                 ),
               ),
-              TextButton(
-                onPressed: () => context.read<ConnectivityCubit>().check(),
-                child: Text(text.offlineRetry),
+              Flexible(
+                fit: FlexFit.loose,
+                child: AppAction(
+                  variant: AppActionVariant.quiet,
+                  onPressed: () => context.read<ConnectivityCubit>().check(),
+                  label: text.offlineRetry,
+                ),
               ),
             ],
           ),
@@ -169,45 +219,4 @@ final class _OfflineBanner extends StatelessWidget {
       ),
     );
   }
-}
-
-UiThemeData _uiThemeFor(AppColorScheme scheme, AppThemeMode mode) {
-  final isDark = switch (mode) {
-    AppThemeMode.dark => true,
-    AppThemeMode.light => false,
-    AppThemeMode.system =>
-      WidgetsBinding.instance.platformDispatcher.platformBrightness ==
-          Brightness.dark,
-  };
-  if (isDark) {
-    return UiThemeData.darkFrom(
-      accentColor: AppColorTokens.resolve(scheme).seed,
-    );
-  }
-  return _uiLightThemeFor(scheme);
-}
-
-UiThemeData _uiLightThemeFor(AppColorScheme scheme) {
-  return switch (scheme) {
-    AppColorScheme.paper => const UiThemeData.paper(),
-    AppColorScheme.sand => const UiThemeData.sand(),
-    AppColorScheme.mist => const UiThemeData.mist(),
-    AppColorScheme.sage => const UiThemeData.sage(),
-    AppColorScheme.lavender => const UiThemeData.lavender(),
-    AppColorScheme.rose => const UiThemeData.rose(),
-    AppColorScheme.porcelain => const UiThemeData.porcelain(),
-    AppColorScheme.midnight => const UiThemeData.midnight(),
-    AppColorScheme.charcoal => const UiThemeData.charcoal(),
-    AppColorScheme.obsidian => const UiThemeData.obsidian(),
-  };
-}
-
-final class _AuthenticationLoadingPage extends StatelessWidget {
-  const _AuthenticationLoadingPage();
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: UiTheme.of(context).colors.cream0,
-    body: const Center(child: CircularProgressIndicator()),
-  );
 }
