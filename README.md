@@ -40,7 +40,7 @@ The app, backend and shared UI kit are available on GitHub. A hosted demo has no
 
 Create exams, submit answers and review results. Try the [offline classroom](DEMO.md) without an account or backend.
 
-Manabi and Tsuishin share the same [UI Kit](https://github.com/sajad-ahmadi-s/ui_kit). Flutter resolves it from `../ui_kit`. The old `packages/ui_kit` directory is inactive.
+Manabi and Tsuishin share the same [UI Kit](https://github.com/sajad-ahmadi-s/ui_kit). Flutter resolves it from `../ui_kit`.
 
 ## Shared UI Kit setup
 

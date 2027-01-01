@@ -32,7 +32,6 @@ docs/
 .pub-cache/
 .pub/
 /build/
-/packages/ui_kit/build/
 /android/.kotlin/
 /coverage/
 

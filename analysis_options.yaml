@@ -11,8 +11,6 @@ include: package:flutter_lints/flutter.yaml
 
 analyzer:
   exclude:
-    # Retained for its pending edits. The app resolves ../ui_kit.
-    - packages/ui_kit/**
     - build/**
     - android/**
     - web/**
